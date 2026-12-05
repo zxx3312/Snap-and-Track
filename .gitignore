@@ -4,8 +4,14 @@ __pycache__/
 pytest-cache-files-*/
 .ipynb_checkpoints/
 *.pyc
-# Large generated training assets should live in Colab/Drive, not in git.
-data/
+# Keep receipt data and model weights local; commit only the folder guides.
+/data/*
+!/data/README.md
+/models/*
+!/models/README.md
+/archive/
+/testset.pdf
+*_model.zip
 runs/
 model_export/
 *.safetensors

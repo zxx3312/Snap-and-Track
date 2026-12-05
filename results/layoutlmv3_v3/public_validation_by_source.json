@@ -1,0 +1,18 @@
+{
+  "cord": {
+    "word_accuracy": 0.9771300448430493,
+    "field_micro_precision": 0.9707057256990679,
+    "field_micro_recall": 0.9687707641196013,
+    "field_micro_f1": 0.969737279680745,
+    "field_macro_f1_fixed_schema": 0.5245330693464737,
+    "supervised_words": 2230
+  },
+  "wildreceipt": {
+    "word_accuracy": 0.9690498297740637,
+    "field_micro_precision": 0.9664873810508895,
+    "field_micro_recall": 0.9713097713097714,
+    "field_micro_f1": 0.9688925756947325,
+    "field_macro_f1_fixed_schema": 0.41564362046320796,
+    "supervised_words": 3231
+  }
+}

@@ -1,0 +1,516 @@
+{
+  "wildreceipt": {
+    "url": "https://download.openmmlab.com/mmocr/data/wildreceipt.tar",
+    "archive_sha256": "f47646e16033d95c85a0b3a180a39d90cc354a729e51a280211b2fe7cae532bd",
+    "read_split": "train.txt only; deterministic 90/10 receipt split",
+    "class_names": {
+      "0": "Ignore",
+      "1": "Store_name_value",
+      "2": "Store_name_key",
+      "3": "Store_addr_value",
+      "4": "Store_addr_key",
+      "5": "Tel_value",
+      "6": "Tel_key",
+      "7": "Date_value",
+      "8": "Date_key",
+      "9": "Time_value",
+      "10": "Time_key",
+      "11": "Prod_item_value",
+      "12": "Prod_item_key",
+      "13": "Prod_quantity_value",
+      "14": "Prod_quantity_key",
+      "15": "Prod_price_value",
+      "16": "Prod_price_key",
+      "17": "Subtotal_value",
+      "18": "Subtotal_key",
+      "19": "Tax_value",
+      "20": "Tax_key",
+      "21": "Tips_value",
+      "22": "Tips_key",
+      "23": "Total_value",
+      "24": "Total_key",
+      "25": "Others"
+    },
+    "geometry_audit": {
+      "original_receipts": 1267,
+      "accepted_receipts": 1267,
+      "accepted_size_mismatches": 16,
+      "quarantined_receipts": 0,
+      "events": [
+        {
+          "id": "wild:image_files/Image_62/3/3845.jpeg",
+          "declared_size": [
+            550,
+            412
+          ],
+          "decoded_size": [
+            412,
+            550
+          ],
+          "size_mismatch": true,
+          "exif_orientation": 6,
+          "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+          "status": "accepted",
+          "border_clipped_annotations": []
+        },
+        {
+          "id": "wild:image_files/Image_62/3/43b2d91a8890d532f45970813720e7d8779e1ee3.jpeg",
+          "declared_size": [
+            550,
+            309
+          ],
+          "decoded_size": [
+            309,
+            550
+          ],
+          "size_mismatch": true,
+          "exif_orientation": 6,
+          "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+          "status": "accepted",
+          "border_clipped_annotations": []
+        },
+        {
+          "id": "wild:image_files/Image_19/12/4008.jpeg",
+          "declared_size": [
+            535,
+            400
+          ],
+          "decoded_size": [
+            400,
+            535
+          ],
+          "size_mismatch": true,
+          "exif_orientation": 8,
+          "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+          "status": "accepted",
+          "border_clipped_annotations": []
+        },
+        {
+          "id": "wild:image_files/Image_76/6/8a9553d144a873c47aabe1b8e685ec0673768618.jpeg",
+          "declared_size": [
+            1024,
+            768
+          ],
+          "decoded_size": [
+            768,
+            1024
+          ],
+          "size_mismatch": true,
+          "exif_orientation": 8,
+          "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+          "status": "accepted",
+          "border_clipped_annotations": []
+        },
+        {
+          "id": "wild:image_files/Image_49/19/2949.jpeg",
+          "declared_size": [
+            550,
+            309
+          ],
+          "decoded_size": [
+            309,
+            550
+          ],
+          "size_mismatch": true,
+          "exif_orientation": 6,
+          "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+          "status": "accepted",
+          "border_clipped_annotations": []
+        },
+        {
+          "id": "wild:image_files/Image_22/13/2009919dd1534713536fbd1ab82a8128fa7dd986.jpeg",
+          "declared_size": [
+            550,
+            412
+          ],
+          "decoded_size": [
+            412,
+            550
+          ],
+          "size_mismatch": true,
+          "exif_orientation": 8,
+          "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+          "status": "accepted",
+          "border_clipped_annotations": []
+        },
+        {
+          "id": "wild:image_files/Image_43/17/990.jpeg",
+          "declared_size": [
+            550,
+            412
+          ],
+          "decoded_size": [
+            412,
+            550
+          ],
+          "size_mismatch": true,
+          "exif_orientation": 6,
+          "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+          "status": "accepted",
+          "border_clipped_annotations": []
+        },
+        {
+          "id": "wild:image_files/Image_60/20/e410ab0cf95a1dd4121eb60ff2ac16ecb19693d6.jpeg",
+          "declared_size": [
+            550,
+            309
+          ],
+          "decoded_size": [
+            309,
+            550
+          ],
+          "size_mismatch": true,
+          "exif_orientation": 6,
+          "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+          "status": "accepted",
+          "border_clipped_annotations": []
+        },
+        {
+          "id": "wild:image_files/Image_19/12/6a04d01795598db29fdfc9c29be1d86e8269bb11.jpeg",
+          "declared_size": [
+            338,
+            450
+          ],
+          "decoded_size": [
+            450,
+            338
+          ],
+          "size_mismatch": true,
+          "exif_orientation": 8,
+          "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+          "status": "accepted",
+          "border_clipped_annotations": []
+        },
+        {
+          "id": "wild:image_files/Image_76/6/819a724c7a241efc6ad025ac2430a5833056c761.jpeg",
+          "declared_size": [
+            1440,
+            1079
+          ],
+          "decoded_size": [
+            1079,
+            1440
+          ],
+          "size_mismatch": true,
+          "exif_orientation": 6,
+          "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+          "status": "accepted",
+          "border_clipped_annotations": []
+        },
+        {
+          "id": "wild:image_files/Image_52/19/8f4600e1f4ad7565604b1813b7139b61f5e75e13.jpeg",
+          "declared_size": [
+            2048,
+            1536
+          ],
+          "decoded_size": [
+            1536,
+            2048
+          ],
+          "size_mismatch": true,
+          "exif_orientation": 6,
+          "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+          "status": "accepted",
+          "border_clipped_annotations": []
+        },
+        {
+          "id": "wild:image_files/Image_59/20/a1c43f6c632841c318af73fd876e24d49f022074.jpeg",
+          "declared_size": [
+            3072,
+            2304
+          ],
+          "decoded_size": [
+            2304,
+            3072
+          ],
+          "size_mismatch": true,
+          "exif_orientation": 8,
+          "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+          "status": "accepted",
+          "border_clipped_annotations": []
+        },
+        {
+          "id": "wild:image_files/Image_62/3/3078.jpeg",
+          "declared_size": [
+            533,
+            400
+          ],
+          "decoded_size": [
+            400,
+            533
+          ],
+          "size_mismatch": true,
+          "exif_orientation": 8,
+          "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+          "status": "accepted",
+          "border_clipped_annotations": []
+        },
+        {
+          "id": "wild:image_files/Image_43/17/598aa4b8f621027f7c4045bc13b053675e701135.jpeg",
+          "declared_size": [
+            550,
+            365
+          ],
+          "decoded_size": [
+            365,
+            550
+          ],
+          "size_mismatch": true,
+          "exif_orientation": 6,
+          "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+          "status": "accepted",
+          "border_clipped_annotations": []
+        },
+        {
+          "id": "wild:image_files/Image_56/2/ee02c9e40dcd5f6c091546fd62851edd50d9f312.jpeg",
+          "declared_size": [
+            1000,
+            747
+          ],
+          "decoded_size": [
+            747,
+            1000
+          ],
+          "size_mismatch": true,
+          "exif_orientation": 8,
+          "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+          "status": "accepted",
+          "border_clipped_annotations": []
+        },
+        {
+          "id": "wild:image_files/Image_46/18/3925c8adb2cf39858ddf23c647d037aa63828ad4.jpeg",
+          "declared_size": [
+            800,
+            600
+          ],
+          "decoded_size": [
+            600,
+            800
+          ],
+          "size_mismatch": true,
+          "exif_orientation": 6,
+          "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+          "status": "accepted",
+          "border_clipped_annotations": []
+        }
+      ]
+    },
+    "note": "archive contains test.txt, but this notebook never reads it"
+  },
+  "cord": {
+    "repo": "naver-clova-ix/cord-v2",
+    "revision": "7f0115a4b758a71d6473b8d085751692da2fef98",
+    "splits": [
+      "train",
+      "validation"
+    ],
+    "license": "CC-BY-4.0",
+    "schema_audit": {
+      "splits": {
+        "train": {
+          "receipts": 800,
+          "annotated_lines": 10987
+        },
+        "validation": {
+          "receipts": 100,
+          "annotated_lines": 1219
+        }
+      },
+      "raw_category_counts": {
+        "menu.cnt": 2113,
+        "menu.discountprice": 101,
+        "menu.etc": 6,
+        "menu.itemsubtotal": 1,
+        "menu.nm": 2322,
+        "menu.num": 98,
+        "menu.price": 2313,
+        "menu.sub.cnt": 174,
+        "menu.sub.nm": 368,
+        "menu.sub.price": 137,
+        "menu.sub.unitprice": 14,
+        "menu.unitprice": 671,
+        "menu.vatyn": 3,
+        "sub_total.discount_price": 74,
+        "sub_total.etc": 114,
+        "sub_total.othersvc_price": 2,
+        "sub_total.service_price": 111,
+        "sub_total.subtotal_price": 608,
+        "sub_total.tax_price": 409,
+        "total.cashprice": 590,
+        "total.changeprice": 566,
+        "total.creditcardprice": 139,
+        "total.emoneyprice": 51,
+        "total.menuqty_cnt": 259,
+        "total.menutype_cnt": 46,
+        "total.total_etc": 32,
+        "total.total_price": 882,
+        "void_menu.nm": 1,
+        "void_menu.price": 1
+      },
+      "canonical_category_counts": {
+        "menu.cnt": 2113,
+        "menu.discountprice": 101,
+        "menu.etc": 6,
+        "menu.itemsubtotal": 1,
+        "menu.nm": 2322,
+        "menu.num": 98,
+        "menu.price": 2313,
+        "menu.sub_cnt": 174,
+        "menu.sub_nm": 368,
+        "menu.sub_price": 137,
+        "menu.sub_unitprice": 14,
+        "menu.unitprice": 671,
+        "menu.vatyn": 3,
+        "sub_total.discount_price": 74,
+        "sub_total.etc": 114,
+        "sub_total.othersvc_price": 2,
+        "sub_total.service_price": 111,
+        "sub_total.subtotal_price": 608,
+        "sub_total.tax_price": 409,
+        "total.cashprice": 590,
+        "total.changeprice": 566,
+        "total.creditcardprice": 139,
+        "total.emoneyprice": 51,
+        "total.menuqty_cnt": 259,
+        "total.menutype_cnt": 46,
+        "total.total_etc": 32,
+        "total.total_price": 882,
+        "void_menu.nm": 1,
+        "void_menu.price": 1
+      },
+      "unknown_category_counts": {},
+      "aliases": {
+        "subtotal.subtotal_price": "sub_total.subtotal_price",
+        "subtotal.discount_price": "sub_total.discount_price",
+        "subtotal.tax_price": "sub_total.tax_price",
+        "subtotal.service_price": "sub_total.service_price",
+        "subtotal.othersvc_price": "sub_total.othersvc_price",
+        "subtotal.etc": "sub_total.etc",
+        "menu.sub.nm": "menu.sub_nm",
+        "menu.sub.cnt": "menu.sub_cnt",
+        "menu.sub.unitprice": "menu.sub_unitprice",
+        "menu.sub.price": "menu.sub_price",
+        "menu.sub.etc": "menu.sub_etc"
+      },
+      "mapping": {
+        "menu.cnt": {
+          "recognized": true,
+          "target": "QUANTITY"
+        },
+        "menu.discountprice": {
+          "recognized": true,
+          "target": "ITEM_DISCOUNT_UNSPECIFIED"
+        },
+        "menu.etc": {
+          "recognized": true,
+          "target": null
+        },
+        "menu.itemsubtotal": {
+          "recognized": true,
+          "target": "ITEM_NET_AMOUNT"
+        },
+        "menu.nm": {
+          "recognized": true,
+          "target": "ITEM_NAME"
+        },
+        "menu.num": {
+          "recognized": true,
+          "target": "O"
+        },
+        "menu.price": {
+          "recognized": true,
+          "target": "LINE_AMOUNT"
+        },
+        "menu.sub_cnt": {
+          "recognized": true,
+          "target": "SUBITEM_QUANTITY"
+        },
+        "menu.sub_nm": {
+          "recognized": true,
+          "target": "SUBITEM_NAME"
+        },
+        "menu.sub_price": {
+          "recognized": true,
+          "target": "SUBITEM_AMOUNT"
+        },
+        "menu.sub_unitprice": {
+          "recognized": true,
+          "target": "SUBITEM_UNIT_PRICE"
+        },
+        "menu.unitprice": {
+          "recognized": true,
+          "target": "UNIT_PRICE"
+        },
+        "menu.vatyn": {
+          "recognized": true,
+          "target": "O"
+        },
+        "sub_total.discount_price": {
+          "recognized": true,
+          "target": "RECEIPT_DISCOUNT_UNSPECIFIED"
+        },
+        "sub_total.etc": {
+          "recognized": true,
+          "target": null
+        },
+        "sub_total.othersvc_price": {
+          "recognized": true,
+          "target": "OTHER_CHARGE"
+        },
+        "sub_total.service_price": {
+          "recognized": true,
+          "target": "SERVICE_CHARGE"
+        },
+        "sub_total.subtotal_price": {
+          "recognized": true,
+          "target": "SUBTOTAL"
+        },
+        "sub_total.tax_price": {
+          "recognized": true,
+          "target": "TAX"
+        },
+        "total.cashprice": {
+          "recognized": true,
+          "target": "O"
+        },
+        "total.changeprice": {
+          "recognized": true,
+          "target": "O"
+        },
+        "total.creditcardprice": {
+          "recognized": true,
+          "target": "O"
+        },
+        "total.emoneyprice": {
+          "recognized": true,
+          "target": "O"
+        },
+        "total.menuqty_cnt": {
+          "recognized": true,
+          "target": "O"
+        },
+        "total.menutype_cnt": {
+          "recognized": true,
+          "target": "O"
+        },
+        "total.total_etc": {
+          "recognized": true,
+          "target": null
+        },
+        "total.total_price": {
+          "recognized": true,
+          "target": "TOTAL"
+        },
+        "void_menu.nm": {
+          "recognized": true,
+          "target": null
+        },
+        "void_menu.price": {
+          "recognized": true,
+          "target": null
+        }
+      }
+    },
+    "image_decoding": "embedded bytes or local path -> RGB, no EXIF transpose"
+  }
+}

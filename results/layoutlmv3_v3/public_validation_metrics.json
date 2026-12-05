@@ -1,0 +1,12 @@
+{
+  "public_validation_loss": 0.14142993092536926,
+  "public_validation_word_accuracy": 0.9723493865592382,
+  "public_validation_field_micro_precision": 0.968104108190865,
+  "public_validation_field_micro_recall": 0.9703324808184143,
+  "public_validation_field_micro_f1": 0.969217013667135,
+  "public_validation_field_macro_f1_fixed_schema": 0.697497606065528,
+  "public_validation_supervised_words": 5461,
+  "public_validation_runtime": 23.328,
+  "public_validation_samples_per_second": 9.731,
+  "public_validation_steps_per_second": 9.731
+}

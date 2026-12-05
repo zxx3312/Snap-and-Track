@@ -1,0 +1,25 @@
+{
+  "requested": {
+    "seed": 42,
+    "model_name": "microsoft/layoutlmv3-base",
+    "use_wild": true,
+    "use_cord": true,
+    "smoke_test": false,
+    "max_length": 512,
+    "stride": 128,
+    "batch_size": 1,
+    "gradient_accumulation": 16,
+    "epochs": 5,
+    "learning_rate": 3e-05
+  },
+  "model_revision": "cfbbbff0762e6aab37086fdd4739ad14fe7d5db4",
+  "cord_revision": "7f0115a4b758a71d6473b8d085751692da2fef98",
+  "gpu": "Tesla T4",
+  "torch": "2.14.1+cu130",
+  "transformers": "4.57.3",
+  "checkpoint_selection": "public-validation field_micro_f1; NOT receipt item-F1",
+  "training_receipts": 1938,
+  "validation_receipts": 227,
+  "train_windows": 1946,
+  "validation_windows": 227
+}

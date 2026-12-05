@@ -1,0 +1,12 @@
+[
+  {
+    "id": "cord:train:0109",
+    "split": "train",
+    "same_as": "cord:train:0058"
+  },
+  {
+    "id": "cord:train:0285",
+    "split": "train",
+    "same_as": "cord:train:0265"
+  }
+]

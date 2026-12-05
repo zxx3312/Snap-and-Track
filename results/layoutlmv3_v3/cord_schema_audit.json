@@ -1,0 +1,206 @@
+{
+  "splits": {
+    "train": {
+      "receipts": 800,
+      "annotated_lines": 10987
+    },
+    "validation": {
+      "receipts": 100,
+      "annotated_lines": 1219
+    }
+  },
+  "raw_category_counts": {
+    "menu.cnt": 2113,
+    "menu.discountprice": 101,
+    "menu.etc": 6,
+    "menu.itemsubtotal": 1,
+    "menu.nm": 2322,
+    "menu.num": 98,
+    "menu.price": 2313,
+    "menu.sub.cnt": 174,
+    "menu.sub.nm": 368,
+    "menu.sub.price": 137,
+    "menu.sub.unitprice": 14,
+    "menu.unitprice": 671,
+    "menu.vatyn": 3,
+    "sub_total.discount_price": 74,
+    "sub_total.etc": 114,
+    "sub_total.othersvc_price": 2,
+    "sub_total.service_price": 111,
+    "sub_total.subtotal_price": 608,
+    "sub_total.tax_price": 409,
+    "total.cashprice": 590,
+    "total.changeprice": 566,
+    "total.creditcardprice": 139,
+    "total.emoneyprice": 51,
+    "total.menuqty_cnt": 259,
+    "total.menutype_cnt": 46,
+    "total.total_etc": 32,
+    "total.total_price": 882,
+    "void_menu.nm": 1,
+    "void_menu.price": 1
+  },
+  "canonical_category_counts": {
+    "menu.cnt": 2113,
+    "menu.discountprice": 101,
+    "menu.etc": 6,
+    "menu.itemsubtotal": 1,
+    "menu.nm": 2322,
+    "menu.num": 98,
+    "menu.price": 2313,
+    "menu.sub_cnt": 174,
+    "menu.sub_nm": 368,
+    "menu.sub_price": 137,
+    "menu.sub_unitprice": 14,
+    "menu.unitprice": 671,
+    "menu.vatyn": 3,
+    "sub_total.discount_price": 74,
+    "sub_total.etc": 114,
+    "sub_total.othersvc_price": 2,
+    "sub_total.service_price": 111,
+    "sub_total.subtotal_price": 608,
+    "sub_total.tax_price": 409,
+    "total.cashprice": 590,
+    "total.changeprice": 566,
+    "total.creditcardprice": 139,
+    "total.emoneyprice": 51,
+    "total.menuqty_cnt": 259,
+    "total.menutype_cnt": 46,
+    "total.total_etc": 32,
+    "total.total_price": 882,
+    "void_menu.nm": 1,
+    "void_menu.price": 1
+  },
+  "unknown_category_counts": {},
+  "aliases": {
+    "subtotal.subtotal_price": "sub_total.subtotal_price",
+    "subtotal.discount_price": "sub_total.discount_price",
+    "subtotal.tax_price": "sub_total.tax_price",
+    "subtotal.service_price": "sub_total.service_price",
+    "subtotal.othersvc_price": "sub_total.othersvc_price",
+    "subtotal.etc": "sub_total.etc",
+    "menu.sub.nm": "menu.sub_nm",
+    "menu.sub.cnt": "menu.sub_cnt",
+    "menu.sub.unitprice": "menu.sub_unitprice",
+    "menu.sub.price": "menu.sub_price",
+    "menu.sub.etc": "menu.sub_etc"
+  },
+  "mapping": {
+    "menu.cnt": {
+      "recognized": true,
+      "target": "QUANTITY"
+    },
+    "menu.discountprice": {
+      "recognized": true,
+      "target": "ITEM_DISCOUNT_UNSPECIFIED"
+    },
+    "menu.etc": {
+      "recognized": true,
+      "target": null
+    },
+    "menu.itemsubtotal": {
+      "recognized": true,
+      "target": "ITEM_NET_AMOUNT"
+    },
+    "menu.nm": {
+      "recognized": true,
+      "target": "ITEM_NAME"
+    },
+    "menu.num": {
+      "recognized": true,
+      "target": "O"
+    },
+    "menu.price": {
+      "recognized": true,
+      "target": "LINE_AMOUNT"
+    },
+    "menu.sub_cnt": {
+      "recognized": true,
+      "target": "SUBITEM_QUANTITY"
+    },
+    "menu.sub_nm": {
+      "recognized": true,
+      "target": "SUBITEM_NAME"
+    },
+    "menu.sub_price": {
+      "recognized": true,
+      "target": "SUBITEM_AMOUNT"
+    },
+    "menu.sub_unitprice": {
+      "recognized": true,
+      "target": "SUBITEM_UNIT_PRICE"
+    },
+    "menu.unitprice": {
+      "recognized": true,
+      "target": "UNIT_PRICE"
+    },
+    "menu.vatyn": {
+      "recognized": true,
+      "target": "O"
+    },
+    "sub_total.discount_price": {
+      "recognized": true,
+      "target": "RECEIPT_DISCOUNT_UNSPECIFIED"
+    },
+    "sub_total.etc": {
+      "recognized": true,
+      "target": null
+    },
+    "sub_total.othersvc_price": {
+      "recognized": true,
+      "target": "OTHER_CHARGE"
+    },
+    "sub_total.service_price": {
+      "recognized": true,
+      "target": "SERVICE_CHARGE"
+    },
+    "sub_total.subtotal_price": {
+      "recognized": true,
+      "target": "SUBTOTAL"
+    },
+    "sub_total.tax_price": {
+      "recognized": true,
+      "target": "TAX"
+    },
+    "total.cashprice": {
+      "recognized": true,
+      "target": "O"
+    },
+    "total.changeprice": {
+      "recognized": true,
+      "target": "O"
+    },
+    "total.creditcardprice": {
+      "recognized": true,
+      "target": "O"
+    },
+    "total.emoneyprice": {
+      "recognized": true,
+      "target": "O"
+    },
+    "total.menuqty_cnt": {
+      "recognized": true,
+      "target": "O"
+    },
+    "total.menutype_cnt": {
+      "recognized": true,
+      "target": "O"
+    },
+    "total.total_etc": {
+      "recognized": true,
+      "target": null
+    },
+    "total.total_price": {
+      "recognized": true,
+      "target": "TOTAL"
+    },
+    "void_menu.nm": {
+      "recognized": true,
+      "target": null
+    },
+    "void_menu.price": {
+      "recognized": true,
+      "target": null
+    }
+  }
+}

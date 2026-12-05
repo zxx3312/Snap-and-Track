@@ -16,14 +16,20 @@ def code(text):
 
 
 md("""
-# Snap-and-Track：LayoutLMv3 小票字段提取训练（Colab T4）
+# Snap-and-Track：LayoutLMv3 小票字段提取训练 v3（Colab T4）
 
 **只需上传本 notebook，不需要上传仓库里的 Python 文件。** 数据、预训练权重均在 Colab 下载。
+
+**v3 已集成修复：WildReceipt 尺寸元数据、CORD 图片字典解码、CORD `sub_total.*` 标签映射。**
+图像转换前会预检全部训练/验证标注的类别，保存实际标签与映射表；已知的 30 类均有明确处理。
+运行过程中不会要求上传 `.py`、数据、权重或补丁文件。所有辅助代码都内嵌在 notebook 中。
 
 1. Colab 菜单选择 **运行时 → 更改运行时类型 → T4 GPU**，使用新的运行时。
 2. 从上到下运行。默认 `SMOKE_TEST=False`：完整公开数据训练，最多 5 个 epoch，验证不再改善时提前停止。
 3. 最后的单元会生成并提供 ZIP 下载，里面有模型、processor/tokenizer、标签说明、验证结果和推理函数。
 4. 推荐打开可选的 Google Drive 保存，以免断线丢失 checkpoint。ZIP 较大，下载时请保留页面。
+
+公开资源无需 HF_TOKEN；如果出现缺少 token 的黄色提示，它不是错误。网络限流与鉴权错误需另行判断。
 
 **本阶段训练任务**：给 OCR 文字标注 `ITEM_NAME`、`TOTAL` 等字段。这里的字段标签不是 DistilBERT 的 12 个消费类别。
 这是公开数据上的初始模型，不包括商品/价格关联、货币解析、DistilBERT 或完整应用。
@@ -81,13 +87,14 @@ assert torch.cuda.is_available(), "请先在 Colab 的运行时类型里选择 T
 print("GPU:", torch.cuda.get_device_name(0))
 print("VRAM (GiB):", round(torch.cuda.get_device_properties(0).total_memory / 2**30, 1))
 print("Python / torch:", platform.python_version(), torch.__version__)
+print("Notebook version: v3 — geometry, image decoding, and full CORD label preflight")
 
 USE_GOOGLE_DRIVE = False
 USE_WILDRECEIPT = True
 USE_CORD = True
 SMOKE_TEST = False
 RESUME_FROM_CHECKPOINT = False
-RUN_NAME = "layoutlmv3_receipts_v1"  # 新实验请更换名字
+RUN_NAME = "layoutlmv3_receipts_v3"  # 新实验请更换名字
 SEED = 42
 MODEL_NAME = "microsoft/layoutlmv3-base"
 MODEL_REVISION = None  # 首次运行解析为精确 commit 并保存
@@ -149,14 +156,27 @@ cells.append(nbf.v4.new_code_cell("%%writefile /content/receipt_layoutlmv3.py\n"
 code('''
 if "/content" not in sys.path:
     sys.path.insert(0, "/content")
+import importlib
+import receipt_layoutlmv3
+importlib.reload(receipt_layoutlmv3)  # 重跑第 3 节时使用刚写出的新版本，避免导入缓存
 from receipt_layoutlmv3 import (
-    LABELS, LABEL2ID, ID2LABEL, WILD_MAP, CORD_MAP,
+    LABELS, LABEL2ID, ID2LABEL, WILD_MAP, CORD_MAP, CORD_ALIASES,
     load_public_data, unique_receipts, ReceiptWindows,
     tagging_metrics, merge_window_predictions, predict_ocr_words,
-    dump_json, file_sha256,
+    dump_json, file_sha256, decode_receipt_image,
 )
 print("字段类别数（含 O）:", len(LABELS))
 display(pd.DataFrame({"label_id": range(len(LABELS)), "field_label": LABELS}))
+
+# 下载真实数据前验证 CORD 的 {bytes, path} 图片存储可以解码。
+from io import BytesIO
+from PIL import Image
+buffer = BytesIO()
+Image.new("RGB", (16, 24), "white").save(buffer, format="PNG")
+decoded = decode_receipt_image({"bytes": buffer.getvalue(), "path": "not_a_local_file.png"})
+assert decoded.size == (16, 24) and decoded.mode == "RGB"
+decoded.close()
+print("CORD Parquet 图片字典解码自检通过。")
 ''')
 
 md("""
@@ -179,6 +199,20 @@ CORD 含印尼小票，与目标美国英语小票有域差异。WildReceipt 的
 
 下载可能需要几分钟及数 GB 云端磁盘。WildReceipt 压缩包自带 test.txt，但代码从不读取它。
 精确图像重复会被移除，优先保留验证集；近似照片不由此自动保证去重。
+
+WildReceipt 的尺寸元数据可能与实际图片不同。代码以解码图片的尺寸归一化原始像素框，
+记录差异，不因尺寸不等就中止，也不推测旋转或缩放。仅允许很小的边界裁剪；
+明显越界或无效的框会使该公开训练样本进入审计隔离列表。隔离超过 5% 时暂停，要求先检查数据。
+审计保存在 `data/wildreceipt_geometry_audit.json`，并随报告导出。
+
+CORD 的 Parquet 图片可能是 PIL 对象，也可能是 `{"bytes": ..., "path": ...}` 字典。
+这里显式解码内嵌图片字节，兼容这两种返回方式，并保留与标注一致的原始像素方向。
+已下载的 Parquet 和完整的图片缓存会在同一运行时中复用。
+
+实际标签使用 `sub_total.subtotal_price` 等名称；映射也兼容文档里的 `subtotal.*` 拼法。
+`menu.sub_nm` 与层级式 `menu.sub.nm` 会归一到相同的子商品字段。解码图片前先扫描全部
+train / validation 的文字标注，保存 `cord_schema_audit.json`，一次检查所有标签。
+未知类别不会被自动猜成 O；如果数据源未来增加类别，预检会一次列出全部缺失映射。
 """)
 code('''
 train_records, val_records, provenance = load_public_data(
@@ -195,9 +229,13 @@ if SMOKE_TEST:
     val_records = rng.sample(val_records, min(8, len(val_records)))
 
 dump_json(REPORT_DIR / "data_provenance.json", provenance)
+if "wildreceipt" in provenance:
+    dump_json(REPORT_DIR / "wildreceipt_geometry_audit.json", provenance["wildreceipt"]["geometry_audit"])
+if "cord" in provenance:
+    dump_json(REPORT_DIR / "cord_schema_audit.json", provenance["cord"]["schema_audit"])
 dump_json(REPORT_DIR / "duplicate_audit.json", duplicate_audit)
 dump_json(REPORT_DIR / "label_schema.json", {
-    "id2label": ID2LABEL, "wildreceipt": WILD_MAP, "cord": CORD_MAP,
+    "id2label": ID2LABEL, "wildreceipt": WILD_MAP, "cord": CORD_MAP, "cord_aliases": CORD_ALIASES,
     "ignore_index": -100, "scheme": "field labels, not BIO/entity relations",
     "input_mode": "dataset-provided transcription and boxes; not PaddleOCR predictions",
 })
@@ -579,6 +617,8 @@ PaddleOCR 可能输出文字行框；本函数按空白拆词，并让词继承�
 - [WildReceipt 标签定义](https://github.com/open-mmlab/mmocr/blob/main/mmocr/datasets/wildreceipt_dataset.py)
 - [CORD 原始说明与字段定义](https://github.com/clovaai/cord)
 - [CORD v2 数据](https://huggingface.co/datasets/naver-clova-ix/cord-v2)
+- [CORD 已发布的 30 类标签配置（去掉 BIO 前缀）](https://huggingface.co/nielsr/layoutlmv3-finetuned-cord/raw/main/config.json)
+- [Hugging Face 图片对象与 bytes/path 存储](https://huggingface.co/docs/datasets/image_load)
 - [LayoutLMv3 模型](https://huggingface.co/microsoft/layoutlmv3-base)
 - [Transformers 4.57.3 Trainer](https://huggingface.co/docs/transformers/v4.57.3/en/main_classes/trainer)
 ''')
@@ -590,8 +630,8 @@ notebook.metadata = {
     "accelerator": "GPU",
     "colab": {"name": "01_train_layoutlmv3_colab.ipynb", "provenance": [], "gpuType": "T4"},
 }
+nbf.validate(notebook)
 destination = ROOT / "notebooks" / "01_train_layoutlmv3_colab.ipynb"
 destination.parent.mkdir(parents=True, exist_ok=True)
-nbf.validate(notebook)
 nbf.write(notebook, destination)
 print(f"Wrote {destination} ({len(cells)} cells)")

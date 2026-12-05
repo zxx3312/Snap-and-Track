@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from functools import lru_cache
+from io import BytesIO
 from pathlib import Path
 import hashlib
 import json
@@ -56,17 +57,78 @@ CORD_MAP = {
     "menu.sub_nm": "SUBITEM_NAME", "menu.sub_cnt": "SUBITEM_QUANTITY",
     "menu.sub_unitprice": "SUBITEM_UNIT_PRICE",
     "menu.sub_price": "SUBITEM_AMOUNT",
-    "subtotal.subtotal_price": "SUBTOTAL",
-    "subtotal.discount_price": "RECEIPT_DISCOUNT_UNSPECIFIED",
-    "subtotal.tax_price": "TAX", "subtotal.service_price": "SERVICE_CHARGE",
-    "subtotal.othersvc_price": "OTHER_CHARGE", "total.total_price": "TOTAL",
+    "sub_total.subtotal_price": "SUBTOTAL",
+    "sub_total.discount_price": "RECEIPT_DISCOUNT_UNSPECIFIED",
+    "sub_total.tax_price": "TAX", "sub_total.service_price": "SERVICE_CHARGE",
+    "sub_total.othersvc_price": "OTHER_CHARGE", "total.total_price": "TOTAL",
     "menu.num": "O", "menu.vatyn": "O",
     "total.cashprice": "O", "total.changeprice": "O",
     "total.creditcardprice": "O", "total.emoneyprice": "O",
     "total.menutype_cnt": "O", "total.menuqty_cnt": "O",
-    "menu.etc": None, "menu.sub_etc": None, "subtotal.etc": None,
+    "menu.etc": None, "menu.sub_etc": None, "sub_total.etc": None,
     "total.total_etc": None, "void_menu.nm": None, "void_menu.price": None,
 }
+# CORD's released token categories use sub_total.*, whereas the original
+# README's table spells the same family subtotal.*. Keep both spellings valid.
+# gt_parse also nests submenu fields as menu.sub.*, so support that exact alias
+# without conflating subitems with main items or inventing labels for unknowns.
+CORD_ALIASES = {
+    **{name.replace("sub_total.", "subtotal.", 1): name
+       for name in CORD_MAP if name.startswith("sub_total.")},
+    **{name.replace("menu.sub_", "menu.sub.", 1): name
+       for name in CORD_MAP if name.startswith("menu.sub_")},
+}
+
+
+def canonical_cord_category(category):
+    if not isinstance(category, str) or not category.strip():
+        raise ValueError(f"Invalid CORD category: {category!r}")
+    category = category.strip().lower()
+    return CORD_ALIASES.get(category, category)
+
+
+def audit_cord_schema(corpus, audit_path):
+    """Check ALL loaded train/validation labels before decoding any images.
+
+    Reading only ground_truth avoids the image feature's eager decoding. Every
+    missing category is reported together, rather than failing once per rerun.
+    Unknown labels remain errors; they are never silently converted to O.
+    """
+    raw_counts, canonical_counts, unknown_counts = Counter(), Counter(), Counter()
+    splits = {}
+    for split in ("train", "validation"):
+        rows = corpus[split].select_columns(["ground_truth"])
+        line_count = 0
+        for row_index, row in enumerate(rows):
+            gt = row["ground_truth"]
+            gt = json.loads(gt) if isinstance(gt, str) else gt
+            if not isinstance(gt, dict) or not isinstance(gt.get("valid_line"), list):
+                raise ValueError(f"CORD {split} row {row_index} has no valid_line list")
+            for line in gt["valid_line"]:
+                raw = line["category"]
+                canonical = canonical_cord_category(raw)
+                raw_counts[raw] += 1
+                canonical_counts[canonical] += 1
+                if canonical not in CORD_MAP:
+                    unknown_counts[canonical] += 1
+                line_count += 1
+        splits[split] = {"receipts": len(rows), "annotated_lines": line_count}
+    audit = {
+        "splits": splits, "raw_category_counts": dict(sorted(raw_counts.items())),
+        "canonical_category_counts": dict(sorted(canonical_counts.items())),
+        "unknown_category_counts": dict(sorted(unknown_counts.items())),
+        "aliases": CORD_ALIASES,
+        "mapping": {name: {"recognized": name in CORD_MAP, "target": CORD_MAP.get(name)}
+                    for name in sorted(canonical_counts)},
+    }
+    dump_json(audit_path, audit)
+    if unknown_counts:
+        missing = ", ".join(f"{name} ({count} lines)" for name, count in sorted(unknown_counts.items()))
+        raise ValueError(f"CORD schema preflight found all unmapped categories: {missing}. "
+                         f"Review {audit_path}; no images were decoded and no labels were guessed.")
+    print(f"CORD schema preflight: {sum(s['receipts'] for s in splits.values())} receipts, "
+          f"{len(canonical_counts)} observed categories, 0 unmapped. Audit: {audit_path}")
+    return audit
 
 
 def dump_json(path, obj):
@@ -139,6 +201,14 @@ def make_record(receipt_id, source, image_path, regions):
             "words": words, "boxes": boxes, "labels": targets, "region_ids": region_ids}
 
 
+class WildReceiptGeometryError(ValueError):
+    """An annotated receipt cannot be safely used with its decoded image."""
+
+    def __init__(self, message, audit):
+        super().__init__(message)
+        self.audit = audit
+
+
 def convert_wild(raw, class_names, root):
     relative = Path(raw["file_name"])
     root = Path(root).resolve()
@@ -147,17 +217,55 @@ def convert_wild(raw, class_names, root):
         raise ValueError(f"Missing/unsafe WildReceipt image: {relative}")
     with Image.open(path) as image:
         width, height = image.size
-    if (width, height) != (raw["width"], raw["height"]):
-        raise ValueError(f"Image/annotation size mismatch: {relative}")
+        orientation = image.getexif().get(274, 1)
+    declared_size = [raw.get("width"), raw.get("height")]
+    audit = {
+        "id": "wild:" + relative.as_posix(),
+        "declared_size": declared_size, "decoded_size": [width, height],
+        "size_mismatch": declared_size != [width, height],
+        "exif_orientation": orientation,
+        "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+        "status": "accepted", "border_clipped_annotations": [],
+    }
+    # Stored width/height are metadata, not necessarily the decoded image size.
+    # As in the HF WildReceipt loader, raw annotation coordinates are normalized
+    # by the actual decoded image. A metadata mismatch alone is not a failure.
+    # Do not guess a resize/rotation from the two sizes or silently clamp gross
+    # coordinate errors: quarantine that PUBLIC training receipt for review.
+    tolerance_x, tolerance_y = max(2.0, width * 0.005), max(2.0, height * 0.005)
     regions = []
     for i, ann in enumerate(raw["annotations"]):
+        if not ann["text"].strip():
+            continue
+        points = np.asarray(ann["box"], dtype=float).reshape(-1)
+        reason = None
+        if points.size not in (4, 8) or not np.isfinite(points).all():
+            reason = "malformed_or_nonfinite_box"
+        else:
+            xs, ys = points[0::2], points[1::2]
+            if xs.max() <= xs.min() or ys.max() <= ys.min():
+                reason = "zero_area_box"
+            elif (xs.min() < -tolerance_x or ys.min() < -tolerance_y or
+                  xs.max() > width + tolerance_x or ys.max() > height + tolerance_y):
+                reason = "box_outside_decoded_image"
+            elif xs.min() < 0 or ys.min() < 0 or xs.max() > width or ys.max() > height:
+                audit["border_clipped_annotations"].append(i)
+        if reason:
+            audit.update(status="quarantined", reason=reason, annotation_index=i,
+                         offending_box=ann["box"])
+            raise WildReceiptGeometryError(
+                f"Unsafe WildReceipt geometry ({reason}): {relative}; "
+                f"declared={declared_size}, decoded={[width, height]}", audit,
+            )
         name = class_names[int(ann["label"])]
         if name not in WILD_MAP:
             raise ValueError(f"Unmapped WildReceipt class: {name}")
         regions.append({"text": ann["text"],
                         "box": normalize_box(ann["box"], width, height),
                         "label": WILD_MAP[name], "region_id": str(i)})
-    return make_record("wild:" + relative.as_posix(), "wildreceipt", path, regions)
+    record = make_record("wild:" + relative.as_posix(), "wildreceipt", path, regions)
+    record["geometry_audit"] = audit
+    return record
 
 
 def convert_cord(ground_truth, image_path, receipt_id):
@@ -168,7 +276,7 @@ def convert_cord(ground_truth, image_path, receipt_id):
         width, height = image.size
     regions = []
     for line_i, line in enumerate(gt["valid_line"]):
-        category = line["category"]
+        category = canonical_cord_category(line["category"])
         if category not in CORD_MAP:
             raise ValueError(f"Unmapped CORD class {category!r}; inspect before extending CORD_MAP")
         for word_i, word in enumerate(line["words"]):
@@ -180,6 +288,68 @@ def convert_cord(ground_truth, image_path, receipt_id):
                             "region_id": f"{line_i}:{word_i}"})
     # Unannotated areas of the image are NOT manufactured as O tokens.
     return make_record(receipt_id, "cord", image_path, regions)
+
+
+def decode_receipt_image(value):
+    """Decode PIL or Parquet {bytes, path} storage into an independent RGB image.
+
+    Generic Parquet loading may preserve the Arrow struct rather than infer the
+    datasets.Image feature. Embedded bytes take priority over a producer's path,
+    which often does not exist on the current machine. Do not EXIF-transpose:
+    the receipt's annotation coordinates refer to the stored pixel orientation.
+    """
+    if isinstance(value, Image.Image):
+        return value.convert("RGB")
+    if isinstance(value, dict):
+        payload, path = value.get("bytes"), value.get("path")
+        if isinstance(payload, (bytes, bytearray, memoryview)) and len(payload):
+            value = BytesIO(bytes(payload))
+        elif path:
+            value = Path(path)
+        else:
+            raise ValueError("Image dict has neither usable embedded bytes nor a local path")
+    elif isinstance(value, (bytes, bytearray, memoryview)):
+        value = BytesIO(bytes(value))
+    elif isinstance(value, str):
+        value = Path(value)
+    elif not isinstance(value, Path):
+        raise TypeError(f"Unsupported image storage type: {type(value).__name__}")
+    with Image.open(value) as image:
+        return image.convert("RGB")
+
+
+def prepare_cord_records(dataset, split, image_dir):
+    """Materialize one CORD split from typed or plain Parquet image fields."""
+    from datasets import Image as DatasetImage
+    from tqdm.auto import tqdm
+    # If metadata inferred Image, request its raw storage too: this makes EXIF
+    # handling consistent with plain Arrow structs and our annotation geometry.
+    if isinstance(dataset.features.get("image"), DatasetImage):
+        dataset = dataset.cast_column("image", DatasetImage(decode=False))
+    image_dir = Path(image_dir)
+    image_dir.mkdir(parents=True, exist_ok=True)
+    records = []
+    for i, example in enumerate(tqdm(dataset, desc=f"CORD {split}")):
+        path = image_dir / f"{split}_{i:04d}.png"
+        cached = False
+        if path.is_file():
+            try:
+                with Image.open(path) as image:
+                    image.verify()
+                cached = True
+            except OSError:
+                pass  # Repair only this interrupted/corrupt cache entry.
+        if not cached:
+            try:
+                image = decode_receipt_image(example["image"])
+                temporary = path.with_suffix(".png.part")
+                image.save(temporary, format="PNG")
+                image.close()
+                temporary.replace(path)
+            except (OSError, TypeError, ValueError) as error:
+                raise ValueError(f"Cannot decode CORD {split} row {i}: {error}") from error
+        records.append(convert_cord(example["ground_truth"], path, f"cord:{split}:{i:04d}"))
+    return records
 
 
 def download_file(url, destination):
@@ -253,7 +423,31 @@ def load_public_data(data_dir, seed=42, use_wild=True, use_cord=True, cord_revis
                 classes[int(i)] = name.strip()
         with (root / "train.txt").open(encoding="utf-8") as stream:
             raw_records = [json.loads(line) for line in stream if line.strip()]
-        records = [convert_wild(raw, classes, root) for raw in tqdm(raw_records, desc="WildReceipt annotations")]
+        records, geometry_events = [], []
+        for raw in tqdm(raw_records, desc="WildReceipt annotations"):
+            try:
+                record = convert_wild(raw, classes, root)
+            except WildReceiptGeometryError as error:
+                geometry_events.append(error.audit)
+                continue
+            records.append(record)
+            audit = record["geometry_audit"]
+            if audit["size_mismatch"] or audit["border_clipped_annotations"]:
+                geometry_events.append(audit)
+        quarantined = sum(event["status"] == "quarantined" for event in geometry_events)
+        metadata_mismatches = sum(event["status"] == "accepted" and event["size_mismatch"]
+                                  for event in geometry_events)
+        geometry_audit = {"original_receipts": len(raw_records), "accepted_receipts": len(records),
+                          "accepted_size_mismatches": metadata_mismatches,
+                          "quarantined_receipts": quarantined, "events": geometry_events}
+        audit_path = data_dir / "wildreceipt_geometry_audit.json"
+        dump_json(audit_path, geometry_audit)
+        print(f"WildReceipt: {len(records)}/{len(raw_records)} accepted; "
+              f"{metadata_mismatches} metadata size mismatches; {quarantined} quarantined. "
+              f"Audit: {audit_path}")
+        if len(records) < 2 or quarantined / len(raw_records) > 0.05:
+            raise ValueError("Too many unsafe WildReceipt images (over 5%, or fewer than 2 usable); "
+                             f"inspect {audit_path} before training. No automatic coordinate rescaling was applied.")
         records.sort(key=lambda r: r["id"])
         random.Random(seed).shuffle(records)
         n_val = max(1, round(0.1 * len(records)))
@@ -262,6 +456,7 @@ def load_public_data(data_dir, seed=42, use_wild=True, use_cord=True, cord_revis
         provenance["wildreceipt"] = {"url": url, "archive_sha256": file_sha256(archive),
                                      "read_split": "train.txt only; deterministic 90/10 receipt split",
                                      "class_names": classes,
+                                     "geometry_audit": geometry_audit,
                                      "note": "archive contains test.txt, but this notebook never reads it"}
     if use_cord:
         from datasets import load_dataset
@@ -279,16 +474,15 @@ def load_public_data(data_dir, seed=42, use_wild=True, use_cord=True, cord_revis
                                  for f in matches]
         # Explicit files: do not download or load CORD's test parquet.
         corpus = load_dataset("parquet", data_files=data_files)
+        schema_audit = audit_cord_schema(corpus, data_dir / "cord_schema_audit.json")
         image_dir = data_dir / "cord_images" / revision
         image_dir.mkdir(parents=True, exist_ok=True)
         for split, destination in (("train", training), ("validation", validation)):
-            for i, example in enumerate(tqdm(corpus[split], desc=f"CORD {split}")):
-                path = image_dir / f"{split}_{i:04d}.png"
-                if not path.is_file():
-                    example["image"].convert("RGB").save(path)
-                destination.append(convert_cord(example["ground_truth"], path, f"cord:{split}:{i:04d}"))
+            destination.extend(prepare_cord_records(corpus[split], split, image_dir))
         provenance["cord"] = {"repo": repo, "revision": revision,
-                               "splits": ["train", "validation"], "license": "CC-BY-4.0"}
+                               "splits": ["train", "validation"], "license": "CC-BY-4.0",
+                               "schema_audit": schema_audit,
+                               "image_decoding": "embedded bytes or local path -> RGB, no EXIF transpose"}
     if not training or not validation:
         raise ValueError("At least one dataset must be enabled")
     return training, validation, provenance

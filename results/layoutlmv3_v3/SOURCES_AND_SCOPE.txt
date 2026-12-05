@@ -1,0 +1,11 @@
+Data and pretrained-model attribution:
+WildReceipt / OpenMMLab: https://mmocr.readthedocs.io/en/stable/user_guides/data_prepare/kie.html
+CORD: https://github.com/clovaai/cord (CC-BY-4.0)
+CORD v2: https://huggingface.co/datasets/naver-clova-ix/cord-v2
+LayoutLMv3: https://huggingface.co/microsoft/layoutlmv3-base (model card: CC-BY-NC-SA-4.0)
+HF implementation: https://huggingface.co/docs/transformers/v4.57.3/en/model_doc/layoutlmv3
+
+This export is a field tagger trained using annotated words and boxes.
+It is not an end-to-end OCR or item extraction evaluation.
+WildReceipt product prices retain unspecified semantics.
+No claim is made that public-data metrics generalize to the team's own receipts.

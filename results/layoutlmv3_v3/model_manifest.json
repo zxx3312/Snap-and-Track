@@ -1,0 +1,40 @@
+{
+  "task": "receipt word/region field tagging",
+  "smoke_test_only": false,
+  "model_name": "microsoft/layoutlmv3-base",
+  "model_revision": "cfbbbff0762e6aab37086fdd4739ad14fe7d5db4",
+  "best_checkpoint": "/content/snap_and_track/runs/layoutlmv3_receipts_v3/checkpoints/checkpoint-610",
+  "best_public_validation_field_micro_f1": 0.969217013667135,
+  "labels": [
+    "O",
+    "MERCHANT",
+    "DATE",
+    "ITEM_NAME",
+    "QUANTITY",
+    "UNIT_PRICE",
+    "LINE_AMOUNT",
+    "ITEM_NET_AMOUNT",
+    "ITEM_PRICE_UNSPECIFIED",
+    "ITEM_DISCOUNT_UNSPECIFIED",
+    "RECEIPT_DISCOUNT_UNSPECIFIED",
+    "SUBTOTAL",
+    "TAX",
+    "TIP",
+    "TOTAL",
+    "SERVICE_CHARGE",
+    "OTHER_CHARGE",
+    "SUBITEM_NAME",
+    "SUBITEM_QUANTITY",
+    "SUBITEM_UNIT_PRICE",
+    "SUBITEM_AMOUNT"
+  ],
+  "max_length": 512,
+  "stride": 128,
+  "weights_sha256": "df0a2f575ebded17afd750566faff8c4779d96412746e8e9de4b4c412bbc2283",
+  "not_included": [
+    "OCR engine",
+    "item-price association",
+    "expense classifier",
+    "final test results"
+  ]
+}

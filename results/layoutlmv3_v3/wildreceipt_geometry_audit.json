@@ -1,0 +1,264 @@
+{
+  "original_receipts": 1267,
+  "accepted_receipts": 1267,
+  "accepted_size_mismatches": 16,
+  "quarantined_receipts": 0,
+  "events": [
+    {
+      "id": "wild:image_files/Image_62/3/3845.jpeg",
+      "declared_size": [
+        550,
+        412
+      ],
+      "decoded_size": [
+        412,
+        550
+      ],
+      "size_mismatch": true,
+      "exif_orientation": 6,
+      "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+      "status": "accepted",
+      "border_clipped_annotations": []
+    },
+    {
+      "id": "wild:image_files/Image_62/3/43b2d91a8890d532f45970813720e7d8779e1ee3.jpeg",
+      "declared_size": [
+        550,
+        309
+      ],
+      "decoded_size": [
+        309,
+        550
+      ],
+      "size_mismatch": true,
+      "exif_orientation": 6,
+      "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+      "status": "accepted",
+      "border_clipped_annotations": []
+    },
+    {
+      "id": "wild:image_files/Image_19/12/4008.jpeg",
+      "declared_size": [
+        535,
+        400
+      ],
+      "decoded_size": [
+        400,
+        535
+      ],
+      "size_mismatch": true,
+      "exif_orientation": 8,
+      "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+      "status": "accepted",
+      "border_clipped_annotations": []
+    },
+    {
+      "id": "wild:image_files/Image_76/6/8a9553d144a873c47aabe1b8e685ec0673768618.jpeg",
+      "declared_size": [
+        1024,
+        768
+      ],
+      "decoded_size": [
+        768,
+        1024
+      ],
+      "size_mismatch": true,
+      "exif_orientation": 8,
+      "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+      "status": "accepted",
+      "border_clipped_annotations": []
+    },
+    {
+      "id": "wild:image_files/Image_49/19/2949.jpeg",
+      "declared_size": [
+        550,
+        309
+      ],
+      "decoded_size": [
+        309,
+        550
+      ],
+      "size_mismatch": true,
+      "exif_orientation": 6,
+      "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+      "status": "accepted",
+      "border_clipped_annotations": []
+    },
+    {
+      "id": "wild:image_files/Image_22/13/2009919dd1534713536fbd1ab82a8128fa7dd986.jpeg",
+      "declared_size": [
+        550,
+        412
+      ],
+      "decoded_size": [
+        412,
+        550
+      ],
+      "size_mismatch": true,
+      "exif_orientation": 8,
+      "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+      "status": "accepted",
+      "border_clipped_annotations": []
+    },
+    {
+      "id": "wild:image_files/Image_43/17/990.jpeg",
+      "declared_size": [
+        550,
+        412
+      ],
+      "decoded_size": [
+        412,
+        550
+      ],
+      "size_mismatch": true,
+      "exif_orientation": 6,
+      "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+      "status": "accepted",
+      "border_clipped_annotations": []
+    },
+    {
+      "id": "wild:image_files/Image_60/20/e410ab0cf95a1dd4121eb60ff2ac16ecb19693d6.jpeg",
+      "declared_size": [
+        550,
+        309
+      ],
+      "decoded_size": [
+        309,
+        550
+      ],
+      "size_mismatch": true,
+      "exif_orientation": 6,
+      "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+      "status": "accepted",
+      "border_clipped_annotations": []
+    },
+    {
+      "id": "wild:image_files/Image_19/12/6a04d01795598db29fdfc9c29be1d86e8269bb11.jpeg",
+      "declared_size": [
+        338,
+        450
+      ],
+      "decoded_size": [
+        450,
+        338
+      ],
+      "size_mismatch": true,
+      "exif_orientation": 8,
+      "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+      "status": "accepted",
+      "border_clipped_annotations": []
+    },
+    {
+      "id": "wild:image_files/Image_76/6/819a724c7a241efc6ad025ac2430a5833056c761.jpeg",
+      "declared_size": [
+        1440,
+        1079
+      ],
+      "decoded_size": [
+        1079,
+        1440
+      ],
+      "size_mismatch": true,
+      "exif_orientation": 6,
+      "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+      "status": "accepted",
+      "border_clipped_annotations": []
+    },
+    {
+      "id": "wild:image_files/Image_52/19/8f4600e1f4ad7565604b1813b7139b61f5e75e13.jpeg",
+      "declared_size": [
+        2048,
+        1536
+      ],
+      "decoded_size": [
+        1536,
+        2048
+      ],
+      "size_mismatch": true,
+      "exif_orientation": 6,
+      "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+      "status": "accepted",
+      "border_clipped_annotations": []
+    },
+    {
+      "id": "wild:image_files/Image_59/20/a1c43f6c632841c318af73fd876e24d49f022074.jpeg",
+      "declared_size": [
+        3072,
+        2304
+      ],
+      "decoded_size": [
+        2304,
+        3072
+      ],
+      "size_mismatch": true,
+      "exif_orientation": 8,
+      "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+      "status": "accepted",
+      "border_clipped_annotations": []
+    },
+    {
+      "id": "wild:image_files/Image_62/3/3078.jpeg",
+      "declared_size": [
+        533,
+        400
+      ],
+      "decoded_size": [
+        400,
+        533
+      ],
+      "size_mismatch": true,
+      "exif_orientation": 8,
+      "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+      "status": "accepted",
+      "border_clipped_annotations": []
+    },
+    {
+      "id": "wild:image_files/Image_43/17/598aa4b8f621027f7c4045bc13b053675e701135.jpeg",
+      "declared_size": [
+        550,
+        365
+      ],
+      "decoded_size": [
+        365,
+        550
+      ],
+      "size_mismatch": true,
+      "exif_orientation": 6,
+      "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+      "status": "accepted",
+      "border_clipped_annotations": []
+    },
+    {
+      "id": "wild:image_files/Image_56/2/ee02c9e40dcd5f6c091546fd62851edd50d9f312.jpeg",
+      "declared_size": [
+        1000,
+        747
+      ],
+      "decoded_size": [
+        747,
+        1000
+      ],
+      "size_mismatch": true,
+      "exif_orientation": 8,
+      "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+      "status": "accepted",
+      "border_clipped_annotations": []
+    },
+    {
+      "id": "wild:image_files/Image_46/18/3925c8adb2cf39858ddf23c647d037aa63828ad4.jpeg",
+      "declared_size": [
+        800,
+        600
+      ],
+      "decoded_size": [
+        600,
+        800
+      ],
+      "size_mismatch": true,
+      "exif_orientation": 6,
+      "coordinate_policy": "raw image pixels; normalize by decoded size; no rotation or rescaling",
+      "status": "accepted",
+      "border_clipped_annotations": []
+    }
+  ]
+}
