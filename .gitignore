@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+.test_runs/
+pytest-cache-files-*/
+.ipynb_checkpoints/
+*.pyc
+# Large generated training assets should live in Colab/Drive, not in git.
+data/
+runs/
+model_export/
+*.safetensors
