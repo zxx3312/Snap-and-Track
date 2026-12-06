@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="430" viewBox="0 0 1000 430">
+<style>text{font-family:Arial,"Noto Sans CJK TC",sans-serif;fill:#172033}.title{font-size:24px;font-weight:700}.sub{font-size:14px;fill:#526077}.label{font-size:14px}.small{font-size:12px;fill:#526077}.grid{stroke:#dbe2ea;stroke-width:1}.axis{stroke:#64748b;stroke-width:1.2}</style>
+<rect width="1000" height="430" fill="#ffffff"/>
+<text class="title" x="40" y="38">Categorization baseline: model comparison</text>
+<text class="sub" x="40" y="62">Validation scores; bars are percentages. Macro F1 present averages only classes with validation examples.</text>
+<line class="grid" x1="245.0" y1="108" x2="245.0" y2="350"/>
+<text class="small" text-anchor="middle" x="245.0" y="372">0%</text>
+<line class="grid" x1="376.0" y1="108" x2="376.0" y2="350"/>
+<text class="small" text-anchor="middle" x="376.0" y="372">20%</text>
+<line class="grid" x1="507.0" y1="108" x2="507.0" y2="350"/>
+<text class="small" text-anchor="middle" x="507.0" y="372">40%</text>
+<line class="grid" x1="638.0" y1="108" x2="638.0" y2="350"/>
+<text class="small" text-anchor="middle" x="638.0" y="372">60%</text>
+<line class="grid" x1="769.0" y1="108" x2="769.0" y2="350"/>
+<text class="small" text-anchor="middle" x="769.0" y="372">80%</text>
+<line class="grid" x1="900.0" y1="108" x2="900.0" y2="350"/>
+<text class="small" text-anchor="middle" x="900.0" y="372">100%</text>
+<text class="label" text-anchor="end" x="233" y="154">Lookup</text>
+<rect x="245" y="120" width="236.4" height="16" rx="3" fill="#005A9C" stroke="#172033" stroke-width="0.8"/>
+<text class="small" x="488.4" y="131">36.1%</text>
+<rect x="245" y="139" width="183.1" height="16" rx="3" fill="#7A1FA2" stroke="#172033" stroke-width="0.8"/>
+<text class="small" x="435.1" y="150">28.0%</text>
+<rect x="245" y="158" width="152.6" height="16" rx="3" fill="#C2410C" stroke="#172033" stroke-width="0.8"/>
+<text class="small" x="404.6" y="169">23.3%</text>
+<text class="label" text-anchor="end" x="233" y="229">TF-IDF + LogReg (item only)</text>
+<rect x="245" y="195" width="521.3" height="16" rx="3" fill="#005A9C" stroke="#172033" stroke-width="0.8"/>
+<text class="small" x="773.3" y="206">79.6%</text>
+<rect x="245" y="214" width="497.1" height="16" rx="3" fill="#7A1FA2" stroke="#172033" stroke-width="0.8"/>
+<text class="small" x="749.1" y="225">75.9%</text>
+<rect x="245" y="233" width="414.3" height="16" rx="3" fill="#C2410C" stroke="#172033" stroke-width="0.8"/>
+<text class="small" x="666.3" y="244">63.2%</text>
+<text class="label" text-anchor="end" x="233" y="304">TF-IDF + LogReg (store + item)</text>
+<rect x="245" y="270" width="548.1" height="16" rx="3" fill="#005A9C" stroke="#172033" stroke-width="0.8"/>
+<text class="small" x="800.1" y="281">83.7%</text>
+<rect x="245" y="289" width="525.8" height="16" rx="3" fill="#7A1FA2" stroke="#172033" stroke-width="0.8"/>
+<text class="small" x="777.8" y="300">80.3%</text>
+<rect x="245" y="308" width="438.2" height="16" rx="3" fill="#C2410C" stroke="#172033" stroke-width="0.8"/>
+<text class="small" x="690.2" y="319">66.9%</text>
+<rect x="265" y="87" width="16" height="16" fill="#005A9C" stroke="#172033" stroke-width="0.8"/>
+<text class="small" x="285" y="100">Accuracy</text>
+<rect x="485" y="87" width="16" height="16" fill="#7A1FA2" stroke="#172033" stroke-width="0.8"/>
+<text class="small" x="505" y="100">Macro F1 (present)</text>
+<rect x="735" y="87" width="16" height="16" fill="#C2410C" stroke="#172033" stroke-width="0.8"/>
+<text class="small" x="755" y="100">Macro F1 (fixed 12)</text>
+<line class="axis" x1="245" y1="350" x2="900" y2="350"/>
+</svg>

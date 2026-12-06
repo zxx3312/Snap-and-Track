@@ -1,0 +1,23 @@
+{
+  "smoke_test": false,
+  "seed": 42,
+  "train_size": 15538,
+  "val_size": 3884,
+  "lookup": {
+    "accuracy": 0.3609680741503605,
+    "macro_f1_present": 0.2795800502237299,
+    "macro_f1_fixed_12": 0.2329833751864416,
+    "exact_hit_rate": 0.15447991761071062
+  },
+  "tfidf_logreg": {
+    "accuracy": 0.8367662203913491,
+    "macro_f1_present": 0.802805681469706,
+    "macro_f1_fixed_12": 0.6690047345580883,
+    "weighted_f1": 0.8362411258102278
+  },
+  "tfidf_logreg_item_only": {
+    "accuracy": 0.7958290422245108,
+    "macro_f1_present": 0.7589628196527968,
+    "macro_f1_fixed_12": 0.6324690163773307
+  }
+}

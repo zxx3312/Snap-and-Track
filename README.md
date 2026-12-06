@@ -7,16 +7,20 @@ CS 441 小票识别项目。第一阶段已完成 LayoutLMv3 在 WildReceipt + C
 
 ```text
 Snap-and-Track/
-├── notebooks/01_train_layoutlmv3_colab.ipynb  # 唯一的 Colab 训练入口
-├── src/receipt_layoutlmv3.py                 # 数据转换、指标和推理代码
-├── scripts/build_layoutlmv3_notebook.py      # 将源码嵌入训练 notebook
-├── tests/test_layoutlmv3_pipeline.py         # 离线检查
-├── results/layoutlmv3_v3/                    # 已运行 notebook、真实指标和图表
-├── docs/project_proposal.docx               # 项目 proposal
-├── models/                                 # 本地模型 ZIP；权重不进入 Git
-├── data/raw/                               # 后续原始小票；数据不进入 Git
-├── archive/notebooks/                       # 原 v2/v3 notebook 副本，仅本地保留
-└── testset.pdf                             # 已跟踪的旧文件，当前被占用，暂留原位
+├── notebooks/01_train_layoutlmv3_colab.ipynb              # 唯一的 Stage 1 Colab 训练入口
+├── notebooks/02_train_categorization_baseline_colab.ipynb  # Stage 2 消费分类 baseline Colab 入口
+├── src/receipt_layoutlmv3.py                               # Stage 1 数据转换、指标和推理代码
+├── src/expense_categorizer_baseline.py                     # Stage 2 12 类映射、查表法、TF-IDF+LR 与商品配对原型
+├── scripts/build_layoutlmv3_notebook.py                    # 将 Stage 1 源码嵌入训练 notebook
+├── scripts/build_categorizer_notebook.py                   # 将 Stage 2 baseline 源码嵌入训练 notebook
+├── tests/test_layoutlmv3_pipeline.py                       # Stage 1 离线检查
+├── tests/test_categorizer_baseline.py                      # Stage 2 baseline 离线检查
+├── results/layoutlmv3_v3/                                  # 已运行 notebook、真实指标和图表
+├── docs/project_proposal.docx                              # 项目 proposal
+├── models/                                                 # 本地模型 ZIP；权重不进入 Git
+├── data/raw/                                               # 后续原始小票；数据不进入 Git
+├── archive/notebooks/                                      # 原 v2/v3 notebook 副本，仅本地保留
+└── testset.pdf                                             # 已跟踪的旧文件，当前被占用，暂留原位
 ```
 
 ## 在 Colab 训练
@@ -80,3 +84,17 @@ python -m pytest tests/test_layoutlmv3_pipeline.py -q -p no:cacheprovider
 
 构建只更新唯一训练入口，不覆盖 `results/` 中的已完成运行。测试使用合成数据、小词表和随机初始化的极小模型，
 不下载训练数据或预训练权重。下一阶段先验证真实 OCR 到字段预测的流程，再完成商品金额配对、分类 baseline / DistilBERT 和自采数据评估。
+
+## Stage 2 消费分类 Baseline（已新增可运行模板）
+
+只上传 [`notebooks/02_train_categorization_baseline_colab.ipynb`](notebooks/02_train_categorization_baseline_colab.ipynb) 到 Colab（CPU 运行时即可，无需 GPU），从上到下运行：
+
+- **12 类标签体系（C01–C12）**：`C01` 新鲜水果、`C02` 新鲜蔬菜、`C03` 冷冻蔬菜、`C04` 零售肉禽水产及加工肉、`C05` 乳制品、鸡蛋与豆腐、`C06` 粮谷、烘焙与甜食、`C07` 面条与速食主餐、`C08` 果汁与饮用水、`C09` 调味品、涂抹酱与食用油、`C10` 现制肉禽水产菜肴、`C11` 现制主食、汤菜与套餐、`C12` 非食品生活用品。
+- **数据源**：支持直接上传你们的 `.xlsx` / `.csv` 标注表（填入 `CUSTOM_LABELED_FILE_PATH`，尤其用于补充 `C10`/`C11` 现制菜肴与真实小票文本），同时支持通过 DuckDB 远程抽样 `openfoodfacts/product-database`（`C01`–`C09`、`C12`）、流式抽样 `McAuley-Lab/Amazon-Reviews-2023` 元数据，以及导出 `WildReceipt` 商品待标注 CSV。
+- **模型对照组**：对比 **Lookup Baseline（精确查表）** 与 **Character n-gram TF-IDF (3-5) + Logistic Regression**（含带店名 / 不带店名消融），输出 12 类评估指标、混淆矩阵图、置信度阈值报告以及导出 ZIP。
+- **离线构建与测试**：
+
+```bash
+python3 scripts/build_categorizer_notebook.py
+python3 -m unittest tests/test_categorizer_baseline.py -v
+```
