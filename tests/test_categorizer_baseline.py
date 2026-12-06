@@ -278,6 +278,10 @@ class CategorizerBaselineTests(unittest.TestCase):
         self.assertIn('WORK_DIR / "expense_categorizer_baseline.py"', loader_source)
 
         cells_by_id = {cell.get("id"): cell for cell in nb["cells"]}
+        fetch_source = "".join(cells_by_id["a0645fba"]["source"])
+        self.assertIn("HF_TOKEN = get_token()", fetch_source)
+        self.assertIn("CREATE SECRET hf_auth", fetch_source)
+        self.assertIn("headers=headers", fetch_source)
         split_source = "".join(cells_by_id["e1ac7c31"]["source"])
         self.assertLess(
             split_source.index("cat.split_records_stratified_by_group"),
