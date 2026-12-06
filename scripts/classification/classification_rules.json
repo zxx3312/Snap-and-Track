@@ -1,0 +1,64 @@
+{
+  "C01": {
+    "name": "新鲜水果",
+    "tags": ["fresh-fruits"],
+    "items": "Bananas|Banana|YellowBananas|BananasLoose|BananasYellow|BananaCavendish|BananasPerKg|OrgBananas|F/LBANANAS|PinkLadyApple|APPLEREDDEL|Grapes|1.5LBGRAPES|Blueberries|Raspberries|Strawberries|Avocados|APPLES:BRAEBURN|REDDELICAPPLES3MVP|AOYALGALAAPPLES|APPLESMCINTOSHMICHIGAN|APPLES,FUJI,LARGE|A-APPLEEACHORGPINKLADY|KIWIBERRY125GRAM|RASPBERRIES125GRAM|OGBARTLETTPEARS|A-APPLEBAGORGGRANNYSMITH2|APPLESMCINTOSHLG|PEARSBARTLETT|GRAPESGREEN"
+  },
+  "C02": {
+    "name": "新鲜蔬菜",
+    "tags": ["fresh-vegetables"],
+    "items": "Carrots|Lettuce|Broccoli|BABYSPINACH|ROMAINELETTUCE|GREENLEAFLETTUCEMVP|ICEBERGLETTUCE|BABYSPINACHBAG2.5lb|1LBCELLOCARROT|ORGANICSPINACH|FlatLeafSpinach|Broccoli1000g|BABYCARROTS081239601402|LETTUCEICEBERG|LETTUCELEAF|ArtisanLettuce|POTATOES|ONIONS|YELLOWONION|REDBELLPEPPERS|GREENBELLPEPPERS|Multi-ColorPeppers|PEPPERSMIXED|ONIONLSE|REDONIONS1KG|REDONION|YELLOWONIONS|ONIONS:VIDALIA|WTONIONSYLW|GREENPEPPER|MEDIUMCELERY|GREENPEPPERS|YELLOWONIONS3LBMVP|POTATORUSSETRA|RUSSETPOTATOES10LB|ONIONSSPANISH|ONIONS,YELLOW/BROWN|ONIONSPANISH|A-ONIONSEACHJUMBOSWEET|CAULIFLOWER|CELERYHEART|ORGBABYCARR|GREENPEPPER|TOMATOESGRAPE"
+  },
+  "C03": {
+    "name": "冷冻蔬菜",
+    "tags": ["frozen-vegetables","frozen-peas","frozen-spinachs","frozen-broccoli"],
+    "items": "FrozenPeas|FRZVEGETABLES|FROZVEG"
+  },
+  "C04": {
+    "name": "零售肉禽水产及加工肉",
+    "tags": ["fresh-meats","raw-meats","smoked-salmons","canned-tunas","canned-sardines","sliced-hams","salamis","bacons","frozen-fishes"],
+    "items": "FROZENSMALLSQUID|GRNDTURKEYF|CANNEDTURKEY|BACONAPPLEWOODUNCURED|SHPERSVALUSALAMI|CDPORKCHOP"
+  },
+  "C05": {
+    "name": "乳制品、鸡蛋与豆腐",
+    "tags": ["milks","yogurts","cheeses","butters","chicken-eggs","tofus","tofu"],
+    "items": "LargeEggs|SOFTCHEESE|GGDSYOGURT|SMOKEDCHEESE|FRESHMILK|SkimMilk|SHREDCHEESE|KEDSCHOCMILK|LARGEAAEGGS|FRIGOCHEESE|WRSEMISKIMMEDMILK|BRKSTNSOURCRM"
+  },
+  "C06": {
+    "name": "粮谷、烘焙与甜食",
+    "tags": ["breads","cakes","biscuits","chocolates","candies","flours","rolled-oats","breakfast-cereals","rices"],
+    "items": "CUPCAKE6CTDEC|WhiteBread|CarrotCake|CAKEROLLSLICE-DOUBLEDUTCH|Cheesecake|BCCHOCCUPCAKES|CROISSANT|BUTRCROISSANT|JAFFACAKES#|OldFashionedOats|3Cookies|STEELCUTOATS|RedbeanBread|OATS|PanBread|UDISBREAD|SNACKCAKE|LavaCake|ButteryCroissant|CUBWHITEBREAD|ChocChipCookie|ITALIANFRENCHBREAD|SOFT10GRAINBREAD|RedVelvetCake|REESESCOOKIE|GVA/PFLOUR|CO-OPCookies|AllPurposeFlour|SLICEBREAD|*ChocolateCake|GLAZEDDONUT"
+  },
+  "C07": {
+    "name": "面条与速食主食",
+    "tags": ["dry-pastas","instant-noodles","instant-rice","instant-mashed-potatoes","frozen-pizzas"],
+    "items": "WGPENNE|EESPAGHETTIPASTA|MAMAINSTFLATNOODLESCLEAR|MAMAINSTCHANDNOODLE1.93|PCBARILLAPASTA|TOTINOSPIZZA|FROZENPIZZA|MRCHNINSTLUNCH"
+  },
+  "C08": {
+    "name": "果汁与饮用水",
+    "tags": ["fruit-juices","mineral-waters","spring-waters","drinking-waters","sparkling-waters"],
+    "items": "STILLWATER|MineralWater|OrangeJuice|PineappleJuice|EVIANWATER1.5LTR|AppleJuice|FijiWater|BOTTLEDWATERLARGE|FRESHAPPLEJUICE(2@5.30)|FRESHORANGEJUICE(2@5.30)|BottledWater|56MINRALWATER|Water(Joy)-Bottled|FRUITJUICE|BottleWater|LGWATER|ICEWATER|FRESHWATERMELONJUICE|SmallOrangeJuice|POMEGRANATEJUICE|MineralWaterlarge|Water/Filtered|GlassWater|TapWaterGlass|NESTLEWATER|FRESHORANGEJUICE|BigBottleWater|SparklingWater|24PkSpringWater|StillWater500ml|AQUAFINAWATER|F.ORANGEJUICE|OJTROPPURE"
+  },
+  "C09": {
+    "name": "调味品、涂抹酱与食用油",
+    "tags": ["olive-oils","sunflower-oils","rapeseed-oils","soy-sauces","ketchups","mustards","mayonnaises","peanut-butters","jams","vinegars"],
+    "items": "OLIVEOIL2F|CreamyPeanutBtr|SWEETSOYSAUCE|Mustard|PureOliveOil|200SHMAYONNAISE:LEM350GRAM|SOYSAUCE|Ketchup|ABCSWEETSOYSAUCE20OZ|HEINZKETCHU200|GrapeJelly"
+  },
+  "C10": {
+    "name": "现制肉禽水产菜肴",
+    "more_items": "ChickenRoulad|Smallshrimpsinbeer|Prawn-Boiled|MixedTikka5pcs|PepperChicken|ShrimpPoppers|MOJOCHICKEN|HaveliMixGrilLPlater(familyStyle)|ShrimpCoconut|CRISPYCHICKEN|Chicken20Nugge|Pan-FriedMisoPorkBe|PANDANCHICKEN|ChickenT,Masala|Bone-InRibeye(2@68.00)|CHICKENMASALA|MIXEDGRILL|CrispyTigerPrawns|SaltedEggPrawn(L)|PandanChicken(L)|LargeShrimpTeriyaki|P:PestoChicken|CURRYCHICKEN-KATSU|JamJerkShrimp|WasabiPrawn|S&SChicken|DoubleCutporkChops|CHICKENPARMIGIANA|PrawnMasala|Ch.Tikka4pc|HaryaliTikka4pcs|KadahiPrawns|SetSalmonSkewer|SetPorkChop|StuffedChicken|ChkNuggets5|MURGHTIKKAMain|TeriyaklChickenPO|StirFryChicken|Piri-PiriChickenhalf|D-ChiliShrimp|JumboCoconutShrimp|ChickenChop(unit)|tastyduckinpot",
+    "tags": [],
+    "items": "GrillPorkRibs|ChickenTikkaMasala|BBQRibs|SHAKESASHIMI3PCS|SASHIMIMORIZEN|CHICKENFRIEDCHICKEN|HalfRackRibsHoneyBBQ|GrilledSalmon|GRILLCHICKENBREAST|RoastLamb|5SashimiPlatter|S32SakeSashimi|FireGrilledRibeye|SashimiDinner|GrillBeef(SliceBeef)|RoastedLambRack|HOPFRIEDCHKN|GrilledLambChops|SashimiCarte|GrilledChicken|KidsChickenFingers|ChickenTikka|ChickenFingers|ChickenKorma|ButterChickenMasala|SALMONALACARTE|PopcornShrimpAppetizer|ChickenKarahi|DuckConfit|SearedSalmon|ChkTikkaMasala|TUNACEVICHE|FishnChips"
+  },
+  "C11": {
+    "name": "现制主食、汤菜与套餐",
+    "more_items": "85.PulavuRice|BAKSOMEATBALLSOUP|3PSTRIPCOMBO|Farmer'sBiscuitSandwich|FRIEDSHRIMPSANDWICH|RiceSandwichsalmon|CHKSOUPCUP|SteamRice|SteamRiceLarge|BurgerMealDeal1Sep18=|ChickenSandwich|STEAMEDFRAGRANTRICE|ComboSetLunchHomeCookCurr|PilauRice|MushroomRice|Cheeseburger(@7.99)|SantaFeBBQCknSandwich|Combo#2SuperSonic-Med|SOUP,SALADBREADSTICXS|CrabRice|SteamedBasmathiRice|ChickenRice|Soup&Saled|chickenCadillacSandwich|MEDIUMSOUP|PULLEDPORKSANDWICH|BERYPANCAKCOMBO|10ThinHawalianPizza|GNJIRAMENMINIVEGGIE|SEAFOODNOODLE|SuperRedBurger|SetSoup|VongoleSoup|ChickenPizza|DBLShackBurger|DBLBurger|CubanPressSandwich|BuffaloBurger|LemonRice|RiceIdli|CHZBURGER|GARLICNOODLES|BisonBurger|MargheritaPizza|Maker'sMarkBurger|LentilSoup|kingfriedrice(unit)|ButterflyBurger|Rice/ChknP.Ssg&Mush|BkRice/PorkChop|BHDBLDELUXEBURGER|SmTomYamSoup|BLTSandwich|FINGERCOMBO|Bill'sBurger|MixedFriedRice|Lnch/DnrCombo|PorkBurger|Rice-FriedSide|PelmeniSoupSmall|GoulashRice|ChickenBurger|FriedRiceChicken|TailgateBurger|ChickenFettAlfredo|ChickenRisotto|DuckConfitTaco|ChickenNuggets&Fries|LobsterFettuccine|ChickenDonerRoll|Vermicelliwithspicymincedpork",
+    "tags": [],
+    "items": "ChkFajBowl|SteakBowl|BeefLoklakwithRice|CajunBurger|BeefBurger|Soup&Salad|Cheeseburger|MargaritaPizza|DailySoup|SpicyGarlicMisoRamen|BaconBurger|UltimateBurger|CustomRamen|LambBurger|(7)MexiBurgerConR|:MexicanaBurger|HILLBILLYBURGER|PestoBurger|AlpineBurger|BREWHOUSEBURGER|BurgerTrio|HHTokyoRamen|BurgerElBario|CLCHZBURGER|ShackBurger|SpicyChipotleChknPizza|BaconPizza|SupremePizza|PepperoniPizza|CheesePizza|LemongrassSoup|VeggieBurger|FriedRice|SkinnyHamburger|SOUP,SALADBREADSTICKS|CalabresePizza|BisonSwiss&MushBurger|PLAINBURGER|GorgonzolaBaconBurger|ChurrascoBurger|ChickenPestoPasta|CrabmeatPasta|ChilliCrabPasta|SteamedNoodles|DuckNoodles|FRIEDNOODLES|LobsterPennePasta|Spaghetti/PorkChop|Spaghetti/FishFillet|SeafoodPasta|DanDanNoodles*|Carrot&GingerSoup|CurryChickenRice|ChickenWrapFull|McChicken|QtrPounderCheese"
+  },
+  "C12": {
+    "name": "非食品生活用品",
+    "tags": ["shampoos","soaps","toothpastes","deodorants","shower-gels","body-lotions","hand-creams","face-creams","lipsticks"],
+    "items": "SHAMPOO|REACHFLOSSWAXD|FLOSS|HEFTYFOAMPLATE/PC|BATHTOWEL|DENTALFLOSS|Towel|SOFTSOAPLHS|BATHTISSUE|WALLPLATE|KLEENEXTISSUE|ORALBFLOSS|BATTERIES|STEELWOOLSOAPPD|SPONGE|SCRUBSPONGE|NAILPOLISH|BAKEWARE|ESFREBOMRUBBERGLOVES[LARG|WHITEPEARLERASER|INDOORMAT*"
+  }
+}

@@ -1,7 +1,6 @@
 # Snap-and-Track
 
-CS 441 小票识别项目。第一阶段已完成 LayoutLMv3 在 WildReceipt + CORD 上的微调，
-后续接入真实 OCR、商品与金额配对、DistilBERT 消费分类和自采测试集评估。
+CS 441 小票识别项目。LayoutLMv3 用于识别小票字段，DistilBERT 用于将商品行分到 12 个类别。两个模型均已在公开数据上完成微调。真实 OCR 接入、商品与金额配对及自采小票评估仍待完成。
 
 ## 文件位置
 
@@ -10,6 +9,10 @@ Snap-and-Track/
 ├── notebooks/01_train_layoutlmv3_colab.ipynb  # 唯一的 Colab 训练入口
 ├── src/receipt_layoutlmv3.py                 # 数据转换、指标和推理代码
 ├── scripts/build_layoutlmv3_notebook.py      # 将源码嵌入训练 notebook
+├── scripts/classification/                  # 商品分类的数据构建、重标、分词、训练和绘图
+├── docs/item_labeling_guidelines.md          # C01–C12 标注规范
+├── results/distilbert_items_v1/              # 首轮分类实验与标签审查
+├── results/distilbert_items_v1_1/            # 新版分类实验、基线比较与曲线
 ├── tests/test_layoutlmv3_pipeline.py         # 离线检查
 ├── results/layoutlmv3_v3/                    # 已运行 notebook、真实指标和图表
 ├── docs/project_proposal.docx               # 项目 proposal
@@ -19,7 +22,17 @@ Snap-and-Track/
 └── testset.pdf                             # 已跟踪的旧文件，当前被占用，暂留原位
 ```
 
-## 在 Colab 训练
+## DistilBERT 商品分类
+
+最新版使用 3,750 条训练样本和 666 条验证样本。在同一验证集上，微调前准确率为 11.86%，微调后为 92.19%。其中 79 条 WildReceipt 商品行有 43 条预测正确。详见[模型对比](results/distilbert_items_v1_1/model_comparison.png)和[训练曲线](results/distilbert_items_v1_1/training_curves.png)。
+
+在仓库根目录运行分类脚本。本地准备好 `data/classification_v1_1/`、`models/distilbert-base-uncased/` 和 CUDA 环境后，可用新的运行名称复现训练：
+
+```powershell
+python scripts/classification/train_item_classifier.py --data data/classification_v1_1 --run distilbert_items_repeat_v1_1
+```
+
+## 在 Colab 训练 LayoutLMv3
 
 只上传 [`notebooks/01_train_layoutlmv3_colab.ipynb`](notebooks/01_train_layoutlmv3_colab.ipynb)，
 选择 **T4 GPU**，从上到下运行。不需要上传其他文件；WildReceipt、CORD 和预训练权重
@@ -79,4 +92,4 @@ python -m pytest tests/test_layoutlmv3_pipeline.py -q -p no:cacheprovider
 ```
 
 构建只更新唯一训练入口，不覆盖 `results/` 中的已完成运行。测试使用合成数据、小词表和随机初始化的极小模型，
-不下载训练数据或预训练权重。下一阶段先验证真实 OCR 到字段预测的流程，再完成商品金额配对、分类 baseline / DistilBERT 和自采数据评估。
+不下载训练数据或预训练权重。下一阶段先验证真实 OCR 到字段预测的流程，再完成商品金额配对和自采数据评估。

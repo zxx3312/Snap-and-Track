@@ -1,0 +1,16 @@
+{"train_jsonl_line":38,"current":"C04","status":"建议改标","candidate":"C10","item":"CDPORKCHOP","evidence":"Cracker Barrel 的同张小票只列两份猪排、水和咖啡，支持餐馆现制猪排。"}
+{"train_jsonl_line":85,"current":"C10","status":"待统一口径","candidate":"C11","item":"FishnChips","evidence":"与训练第327行 ChickenNuggets&Fries 对照，两者都是肉或鱼加薯条，应确定组合餐的优先级。"}
+{"train_jsonl_line":307,"current":"C06","status":"保留标签，复核输入文本","candidate":"C06","item":"Hit Drinking Chocolate","evidence":"通用商品名及目录均明确为夹心饼干，英文名却像饮品，不应据此改标签。"}
+{"train_jsonl_line":327,"current":"C11","status":"待统一口径","candidate":"C10","item":"ChickenNuggets&Fries","evidence":"与第85行成对复核。"}
+{"train_jsonl_line":518,"current":"C09","status":"建议移出训练","candidate":null,"item":"Peanut butter plant based protein drink mix, peanut butter","evidence":"实际是花生风味蛋白饮料粉；主要成分为豌豆和南瓜籽蛋白，12 类无合适去处。"}
+{"train_jsonl_line":699,"current":"C11","status":"待复核","candidate":"C07","item":"GNJIRAMENMINIVEGGIE","evidence":"Whole Foods 小票同时购买了梨和大米，门店可以销售冷藏包装拉面和现制主食。"}
+{"train_jsonl_line":1160,"current":"C06","status":"建议改标","candidate":"C09","item":"iSpread Chocolate Hazelnut","evidence":"商品主体为巧克力榛子涂抹酱；目录标签仅反映巧克力。"}
+{"train_jsonl_line":1752,"current":"C10","status":"待统一口径","candidate":null,"item":"SetSalmonSkewer","evidence":"与第3401行同票；单凭 Set 前缀无法确认整份套餐。"}
+{"train_jsonl_line":1784,"current":"C02","status":"待复核","candidate":null,"item":"LETTUCE","evidence":"SEOULGARDEN 同票出现 RAMYEON，可能是餐馆配菜或加料，需核实销售形态。"}
+{"train_jsonl_line":1828,"current":"C06","status":"建议改标","candidate":"C09","item":"Buff Bake, Cookie Protein Almond Spread","evidence":"名称明确为杏仁涂抹酱，原料首项是烘烤杏仁，Cookie 是口味。"}
+{"train_jsonl_line":2262,"current":"C07","status":"建议改标","candidate":"C09","item":"Instant Ramen Seasoning","evidence":"商品是拉面调味料；配料以麦芽糊精、盐、酵母提取物和香辛料为主。"}
+{"train_jsonl_line":2279,"current":"C04","status":"待统一口径","candidate":null,"item":"Tuna & crackers snack pack Mayonnaise and Corn","evidence":"金枪鱼与饼干组成零售组合包，需定义是否按主料归类。"}
+{"train_jsonl_line":2339,"current":"C03","status":"待复核","candidate":"C02","item":"Fresh organic baby petites carrots","evidence":"商品名指向新鲜，目录标签指向冷冻，配料只有胡萝卜，无法判别保存状态。"}
+{"train_jsonl_line":2370,"current":"C08","status":"待统一口径","candidate":null,"item":"blackcurrant juice syrup","evidence":"目录同时标有糖浆和果汁，配料首项蔗糖，果汁占20.8%；需定义冲调糖浆是否纳入。"}
+{"train_jsonl_line":2768,"current":"C06","status":"建议改标","candidate":"C07","item":"Ready Rice Whole Grain Brown","evidence":"即食糙米饭，品牌 Ben’s Original，配料为水、预煮糙米及少量油，应按速食主食处理。"}
+{"train_jsonl_line":3401,"current":"C10","status":"待统一口径","candidate":null,"item":"SetPorkChop","evidence":"同票出现 SETDINNER、DailySoup 和 SetDessert，需判断单行是套餐组成菜还是独立计价套餐。"}
