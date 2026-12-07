@@ -50,6 +50,9 @@ OCR 内部旋转、去畸变关闭，避免坐标与输入图不一致；需要�
 与字段模型分数分开保存，二者均不等于已校准的正确率。
 金额、日期等标点片段按 OCR 原文的空格边界重新组合；倾斜行的词框依据检测四边形重新映射，
 修正 PaddleX 3.3 水平词框过扁的问题。原始词框仍保存在 JSON 中供核对。
+溢出的词框与检测行取交集，裁剪记录在 `paddle_word_tokens[].geometry_adjustments` 并标记
+`needs_review`。完全无交集或无法定位的词保存在 `rejected_words`，不伪造坐标、不送入字段模型。
+字段预测和 CSV 同样保留待复核标记；非有限坐标、缺少词框或数组长度不匹配仍会报错。
 
 结果目录包含：
 
@@ -70,9 +73,14 @@ python -m pip install -r requirements-ocr.txt
 python scripts/run_receipt_ocr.py --input data/testset.pdf --model models/layoutlmv3_receipts_v3_model.zip --pages 1 --output runs/ocr_page1
 # 只检查 OCR：
 python scripts/run_receipt_ocr.py --input data/testset.pdf --ocr-only --pages 1 --output runs/ocr_only_page1
+# 从已中断的目录续跑：新目录中保留已完成页，只计算剩余页。
+python scripts/run_receipt_ocr.py --input data/testset.pdf --model models/layoutlmv3_receipts_v3_model.zip --resume-from runs/previous_run
 ```
 
 输出目录必须是新的，防止覆盖已有实验。遇到错误会保留失败清单并明确报错；空白/未识别页记为 `no_text`，不编造结果。
+续跑会校验输入哈希、OCR 设置、图像参数、字段模型权重及已保存页的文件；旧目录不变。
+省略 `--pages` 时续跑全部页。Notebook 中对应设置是 `RESUME_FROM`。不同处理版本的复用记录逐页保存。
+`complete` 表示全部所选页处理完毕，`needs_review` 页仍需人工检查；二者不等于评估通过。
 开发与最终测试小票应事先分开，最终测试结果不能用于调参。以上输出是预测，不是 ground truth 或最终评估分数。
 
 ## DistilBERT 商品分类

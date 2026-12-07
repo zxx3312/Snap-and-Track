@@ -92,13 +92,59 @@ def test_alignment_fallback_preserves_observed_words():
     assert parsed["units"][1]["text"] == "3.48"
 
 
-@pytest.mark.parametrize("mutation", ["orientation", "missing_words", "length", "bounds", "nan", "score"])
+@pytest.mark.parametrize("side", ["left", "right"])
+def test_word_edge_intersection_is_clipped_and_audited(side):
+    # Synthetic 247px-wide sloped line: 5px overshoot is just beyond 2%.
+    # Keep the intersecting part and make the geometry uncertainty visible.
+    polygon = [[10,40],[257,36],[258,99],[11,103]]
+    box = [[251,40],[262,40],[262,99],[251,99]] if side == "right" else [
+        [5,40],[16,40],[16,99],[5,99]]
+    raw = {"rec_texts":[":"], "rec_scores":[0.9], "rec_polys":[polygon],
+           "text_word":[[":"]], "text_word_region":[[box]]}
+    parsed = ocr.adapt_paddle_result(raw, (300,150))
+    atom = parsed["lines"][0]["paddle_word_tokens"][0]
+    assert atom["native_paddle_box"] == box
+    assert atom["geometry_adjustments"][0][side + "_overhang_pixels"] == 5.0
+    assert atom["geometry_adjustments"][0]["retained_width_fraction"] == pytest.approx(6/11)
+    assert parsed["needs_review"] and parsed["units"][0]["needs_review"]
+    x0,y0,x1,y1 = parsed["units"][0]["box"]
+    assert 10 <= x0 < x1 <= 258 and 36 <= y0 < y1 <= 103
+
+
+@pytest.mark.parametrize("span", [(258,262), (16,5)])
+def test_word_edge_clipping_rejects_disjoint_and_inverted_spans(span):
+    polygon = [[10,40],[257,36],[258,99],[11,103]]
+    with pytest.raises(ocr.UnusableWordBox, match="no positive intersection"):
+        ocr._project_paddle_word_box([span[0],40,span[1],99], polygon)
+
+
+def test_short_line_eight_pixel_overshoot_is_not_a_page_failure():
+    raw = {"rec_texts":["1.7"], "rec_scores":[.9],
+           "rec_polys":[[[10,20],[88,20],[88,85],[10,85]]],
+           "text_word":[["1.7"]], "text_word_boxes":[[[20,20,96,85]]]}
+    parsed = ocr.adapt_paddle_result(raw, (100,150))
+    assert parsed["units"][0]["box"] == [20,20,88,85]
+    assert parsed["adjusted_word_count"] == 1
+    assert parsed["lines"][0]["paddle_word_tokens"][0]["geometry_adjustments"][0]["retained_width_fraction"] == pytest.approx(68/76)
+
+
+def test_unpositionable_words_are_preserved_for_review_not_given_fake_boxes():
+    raw = result()
+    raw["text_word_boxes"][0][0] = [91,20,99,40]
+    parsed = ocr.adapt_paddle_result(raw, (100,150))
+    assert [u["text"] for u in parsed["units"]] == ["3.48"]
+    assert parsed["rejected_words"][0]["text"] == "MILK"
+    assert parsed["lines"][0]["text"] == "MILK 3.48"
+    assert parsed["lines"][0]["word_alignment"] == "incomplete_geometry"
+    assert parsed["needs_review"]
+
+
+@pytest.mark.parametrize("mutation", ["orientation", "missing_words", "length", "nan", "score"])
 def test_invalid_ocr_fails_instead_of_silent_misalignment(mutation):
     raw = result()
     if mutation == "orientation": raw["model_settings"]["use_doc_preprocessor"] = True
     if mutation == "missing_words": del raw["text_word"]
     if mutation == "length": raw["rec_scores"] = []
-    if mutation == "bounds": raw["text_word_boxes"][0][0,2] = 999
     if mutation == "nan": raw["text_word_boxes"] = [[[10,20,float("nan"),40],[60,20,90,40]]]
     if mutation == "score": raw["rec_scores"] = [1.5]
     with pytest.raises(ValueError): ocr.adapt_paddle_result(raw, (100,150))
@@ -193,6 +239,100 @@ def test_failed_run_has_audit(scratch):
     with pytest.raises(RuntimeError, match="engine failure"):
         ocr.run_pipeline(source,scratch/"failed",ocr_engine=BrokenOCR())
     assert json.loads((scratch/"failed/run_manifest.json").read_text())["status"] == "failed"
+
+
+def test_resume_reuses_complete_pages_and_runs_only_remaining_pages(scratch):
+    source = scratch / "receipts.pdf"
+    document = pymupdf.open()
+    for _ in range(3): document.new_page(width=100,height=150)
+    document.save(source)
+    document.close()
+    class Interrupted(FakeOCR):
+        def predict(self, **kwargs):
+            if Path(kwargs["input"]).stem == "page_0002": raise RuntimeError("interrupted")
+            return super().predict(**kwargs)
+    previous = scratch / "previous"
+    with pytest.raises(RuntimeError, match="interrupted"):
+        ocr.run_pipeline(source, previous, dpi=72, ocr_engine=Interrupted())
+    old_manifest = (previous / "run_manifest.json").read_bytes()
+    old_result = (previous / "page_0001/ocr.json").read_bytes()
+    class Counting(FakeOCR):
+        def __init__(self): super().__init__(); self.called = []
+        def predict(self, **kwargs):
+            self.called.append(Path(kwargs["input"]).stem)
+            return super().predict(**kwargs)
+    engine = Counting()
+    new = scratch / "resumed"
+    summary = ocr.run_pipeline(source,new,dpi=72,ocr_engine=engine,resume_from=previous)
+    assert engine.called == ["page_0002", "page_0003"]
+    assert summary["status"] == "complete" and [p["page"] for p in summary["pages"]] == [1,2,3]
+    assert summary["pages"][1]["duplicate_of_page"] == 1
+    assert (previous / "run_manifest.json").read_bytes() == old_manifest
+    assert (new / "page_0001/ocr.json").read_bytes() == old_result
+    # A fully finished run can be reused without invoking OCR at all.
+    engine.called.clear()
+    ocr.run_pipeline(source,scratch/"copied",dpi=72,ocr_engine=engine,resume_from=new)
+    assert engine.called == []
+
+
+@pytest.mark.parametrize("mismatch", ["input", "dpi", "rotation", "mode", "weights", "missing", "image"])
+def test_resume_rejects_changed_inputs_and_incomplete_artifacts(scratch, mismatch):
+    source = scratch / "photo.png"
+    Image.new("RGB", (100,150), "white").save(source)
+    previous = scratch / "previous"
+    ocr.run_pipeline(source,previous,ocr_engine=FakeOCR())
+    options = {}
+    if mismatch == "input": Image.new("RGB",(100,150),"black").save(source)
+    if mismatch == "dpi": options["dpi"] = 144
+    if mismatch == "rotation": options["rotation"] = 90
+    if mismatch == "mode": options["field_predictor"] = lambda *args: []
+    if mismatch == "weights":
+        manifest=json.loads((previous/"run_manifest.json").read_text())
+        manifest["layoutlmv3"]={"weights_sha256":"different"}
+        ocr.dump_json(previous/"run_manifest.json",manifest)
+    if mismatch == "missing": (previous/"page_0001/ocr.json").rename(previous/"page_0001/ocr.backup")
+    if mismatch == "image": Image.new("RGB",(100,150),"black").save(previous/"images/page_0001.png")
+    with pytest.raises(ValueError,match="Cannot resume"):
+        ocr.run_pipeline(source,scratch/"resumed",ocr_engine=FakeOCR(),resume_from=previous,**options)
+
+
+def test_all_unpositioned_words_are_needs_review_not_blank(scratch):
+    source=scratch/"photo.png"
+    Image.new("RGB",(100,150),"white").save(source)
+    class Unpositioned(FakeOCR):
+        def predict(self, **kwargs):
+            raw=result()
+            raw["text_word_boxes"]=[[[91,20,95,40],[96,20,99,40]]]
+            return [raw]
+    def predictor(*args): raise AssertionError("Unpositioned words must not reach field model")
+    summary=ocr.run_pipeline(source,scratch/"review",ocr_engine=Unpositioned(),field_predictor=predictor)
+    assert summary["status"] == "complete"
+    assert summary["pages"][0]["status"] == "needs_review"
+    assert summary["pages"][0]["unpositioned_word_count"] == 2
+
+
+def test_resume_recovers_review_flags_from_legacy_word_edits(scratch):
+    source=scratch/"photo.png"
+    Image.new("RGB",(100,150),"white").save(source)
+    class Clipped(FakeOCR):
+        def predict(self, **kwargs):
+            raw=result()
+            raw["text_word_boxes"][0][1,2] = 95
+            return [raw]
+    previous=scratch/"previous"
+    ocr.run_pipeline(source,previous,ocr_engine=Clipped())
+    manifest=json.loads((previous/"run_manifest.json").read_text())
+    for key in ("needs_review","adjusted_word_count","unpositioned_word_count"):
+        manifest["pages"][0].pop(key,None)
+    ocr.dump_json(previous/"run_manifest.json",manifest)
+    observation=json.loads((previous/"page_0001/ocr.json").read_text())
+    for key in ("needs_review","adjusted_word_count","rejected_words"):
+        observation.pop(key,None)
+    ocr.dump_json(previous/"page_0001/ocr.json",observation)
+    resumed=ocr.run_pipeline(source,scratch/"resumed",ocr_engine=FakeOCR(),resume_from=previous)
+    assert resumed["pages"][0]["needs_review"]
+    assert resumed["pages"][0]["adjusted_word_count"] == 1
+    assert resumed["review_page_count"] == 1
 
 
 def make_export(path, wrong_hash=False):

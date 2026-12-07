@@ -88,6 +88,7 @@ DPI = 300
 ROTATION_CCW = 0
 OCR_ONLY = False
 LAYOUT_DEVICE = "auto"
+RESUME_FROM = None  # 可填已有结果目录 Path("/content/.../runs/...")，复用已完成页到新目录。
 
 WORK_ROOT = Path("/content/snap_and_track_ocr")
 run_name = "paddle_layout_" + datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:6]
@@ -136,9 +137,11 @@ summary = receipt_ocr.run_pipeline(
     rotation=ROTATION_CCW,
     ocr_config=receipt_ocr.OCRConfig(),
     layout_device=LAYOUT_DEVICE,
+    resume_from=RESUME_FROM,
 )
 print("Status:", summary["status"])
-display(pd.DataFrame(summary["pages"])[["page", "status", "ocr_lines", "ocr_words", "field_tokens", "elapsed_seconds", "duplicate_of_page"]])
+display(pd.DataFrame(summary["pages"])[["page", "status", "needs_review", "ocr_lines", "ocr_words", "field_tokens", "elapsed_seconds", "duplicate_of_page"]])
+print("Geometry review pages:", summary["review_page_count"])
 ''')
 
 md('''
@@ -147,6 +150,8 @@ md('''
 图中的编号对应 JSON/CSV 的顺序。`field_candidates` 仅合并同一 OCR 行中相邻的同标签词，
 尚未确定最终店名/日期/总额，也未把商品名与价格关联。`ITEM_PRICE_UNSPECIFIED` 仍是不确定的价格字段。
 若 OCR 漏字或错字，后面的字段模型通常不能恢复正确原文。
+`needs_review` 表示词框被裁剪或部分词无法定位；无法定位的词保存在 `ocr.json` 的 `rejected_words`，
+不会伪造坐标送入字段模型。`complete` 仅表示所有页处理完毕，不表示识别正确或无需复核。
 ''')
 code('''
 import json
