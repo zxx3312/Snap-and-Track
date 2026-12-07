@@ -1,13 +1,18 @@
 # Snap-and-Track
 
-CS 441 小票识别项目。LayoutLMv3 用于识别小票字段，DistilBERT 用于将商品行分到 12 个类别。两个模型均已在公开数据上完成微调。真实 OCR 接入、商品与金额配对及自采小票评估仍待完成。
+CS 441 小票识别项目。LayoutLMv3 用于识别小票字段，DistilBERT 用于将商品行分到 12 个类别。两个模型均已在公开数据上完成微调。当前分支新增 PaddleOCR → LayoutLMv3 推理接口，支持真实 PDF/图片；商品与金额配对、分类器连接及自采小票评估仍待完成。
 
 ## 文件位置
 
 ```text
 Snap-and-Track/
 ├── notebooks/01_train_layoutlmv3_colab.ipynb  # 唯一的 Colab 训练入口
+├── notebooks/03_paddleocr_layoutlmv3_colab.ipynb # 真实小票 OCR 与字段推理（自包含）
 ├── src/receipt_layoutlmv3.py                 # 数据转换、指标和推理代码
+├── src/receipt_ocr.py                        # PDF/图片、PaddleOCR 词框、模型加载与结果导出
+├── scripts/run_receipt_ocr.py                # 本地 OCR 推理入口
+├── scripts/build_ocr_notebook.py             # 构建自包含 OCR notebook
+├── requirements-ocr.txt                     # 固定版本 CPU OCR / Transformers 依赖
 ├── scripts/build_layoutlmv3_notebook.py      # 将源码嵌入训练 notebook
 ├── scripts/classification/                  # 商品分类的数据构建、重标、分词、训练和绘图
 ├── docs/item_labeling_guidelines.md          # C01–C12 标注规范
@@ -19,8 +24,56 @@ Snap-and-Track/
 ├── models/                                 # 本地模型 ZIP；权重不进入 Git
 ├── data/raw/                               # 后续原始小票；数据不进入 Git
 ├── archive/notebooks/                       # 原 v2/v3 notebook 副本，仅本地保留
-└── testset.pdf                             # 已跟踪的旧文件，当前被占用，暂留原位
+└── data/testset.pdf                         # 本地自采小票 PDF，不进入 Git
 ```
+
+## 真实小票：PaddleOCR → LayoutLMv3
+
+上传 [`notebooks/03_paddleocr_layoutlmv3_colab.ipynb`](notebooks/03_paddleocr_layoutlmv3_colab.ipynb)
+到新的 Colab T4 运行时。所有辅助代码已内嵌，不需要上传 Python 文件或推送这个分支。
+
+自己的 PDF 和已训练模型 ZIP 需要从 Google Drive 读取；它们不在公开仓库中。默认路径如下，
+也可以在 notebook 中把 `INPUT_PATH` 和 `MODEL_PATH` 改为已有文件的实际位置：
+
+```text
+MyDrive/Snap-and-Track/data/testset.pdf
+MyDrive/Snap-and-Track/models/layoutlmv3_receipts_v3_model.zip
+```
+
+默认 `PAGE_NUMBERS=[1, 2, 3]`，检查前 3 页的连接；设为 `None` 处理全部页。
+`OCR_ONLY=True` 时不加载 LayoutLMv3。OCR 模型在云端自动下载，OCR 运行在 CPU，
+LayoutLMv3 使用 T4；不安装第二套 CUDA 依赖，也不重新训练模型。
+
+处理流程：PDF 渲染或图片 EXIF 校正 → PaddleOCR 英文词级识别 → 相同图片/坐标输入 LayoutLMv3。
+OCR 内部旋转、去畸变关闭，避免坐标与输入图不一致；需要时在输入阶段设置统一旋转。
+默认使用 `PP-OCRv5_mobile_det` 和 `en_PP-OCRv5_mobile_rec`。OCR 分数按文字行继承给词，
+与字段模型分数分开保存，二者均不等于已校准的正确率。
+金额、日期等标点片段按 OCR 原文的空格边界重新组合；倾斜行的词框依据检测四边形重新映射，
+修正 PaddleX 3.3 水平词框过扁的问题。原始词框仍保存在 JSON 中供核对。
+
+结果目录包含：
+
+- `run_manifest.json`：输入哈希、设置、版本、页码、精确重复图像记录及运行状态。
+- `images/page_XXXX.png`：OCR 与字段模型共用的坐标基准图。
+- `page_XXXX/ocr.json`、`ocr_boxes.png`：识别文字、像素词框、识别分数与标框图。
+- `page_XXXX/fields.json`、`tokens.csv`、`field_boxes.png`：字段预测和归一化坐标。
+
+`field_candidates` 仅合并同一 OCR 行中的相邻同标签词，不保证是最终交易字段，
+不完成商品价格配对或消费分类。`ITEM_PRICE_UNSPECIFIED` 不能直接当成商品最终金额。
+Notebook 最后提供结果 ZIP 下载，并可备份到 Drive；ZIP 不重复包含模型权重。
+本地结果放在已忽略的 `runs/`，不自动提交真实小票内容。
+
+本地运行（需要已有 PyTorch；推荐单独的 Python 环境）：
+
+```powershell
+python -m pip install -r requirements-ocr.txt
+python scripts/run_receipt_ocr.py --input data/testset.pdf --model models/layoutlmv3_receipts_v3_model.zip --pages 1 --output runs/ocr_page1
+# 只检查 OCR：
+python scripts/run_receipt_ocr.py --input data/testset.pdf --ocr-only --pages 1 --output runs/ocr_only_page1
+```
+
+输出目录必须是新的，防止覆盖已有实验。遇到错误会保留失败清单并明确报错；空白/未识别页记为 `no_text`，不编造结果。
+开发与最终测试小票应事先分开，最终测试结果不能用于调参。以上输出是预测，不是 ground truth 或最终评估分数。
 
 ## DistilBERT 商品分类
 
@@ -78,9 +131,9 @@ GitHub 普通 Git [不接受超过 100 MiB 的文件](https://docs.github.com/en
 或放到 Google Drive，再在这里补上下载链接。目前尚未发布模型下载链接。
 解压后使用 ZIP 内的 `model/`、`receipt_layoutlmv3.py` 和 `requirements_inference.txt`；推理示例见训练 notebook 最后一节。
 
-原始小票建议放 `data/raw/`。本次整理时根目录 `testset.pdf` 被其他程序占用，保留原位。
-它此前已被 Git 跟踪，新增 `.gitignore` 不会自动取消跟踪或移除历史版本；本次没有改写 Git 历史。
-训练 notebook 不读取这份 PDF，也不使用公开 benchmark test split 作为最终测试集。
+当前自采 PDF 位于本地 `data/testset.pdf`，后续原始照片可放 `data/raw/`。
+训练 notebook 不读取这份 PDF；OCR notebook 专门处理这些真实图片。
+旧版本中的原始文件是否仍在 Git 历史中与当前忽略规则不同，本次不改写提交历史。
 
 ## 修改与检查
 
@@ -88,8 +141,11 @@ GitHub 普通 Git [不接受超过 100 MiB 的文件](https://docs.github.com/en
 
 ```bash
 python scripts/build_layoutlmv3_notebook.py
+python scripts/build_ocr_notebook.py
 python -m pytest tests/test_layoutlmv3_pipeline.py -q -p no:cacheprovider
+python -m pytest tests/test_receipt_ocr.py -q -p no:cacheprovider
 ```
 
-构建只更新唯一训练入口，不覆盖 `results/` 中的已完成运行。测试使用合成数据、小词表和随机初始化的极小模型，
-不下载训练数据或预训练权重。下一阶段先验证真实 OCR 到字段预测的流程，再完成商品金额配对和自采数据评估。
+两个构建脚本分别更新训练和 OCR 入口，不覆盖 `results/` 中的已完成运行。测试使用合成数据、小词表和随机初始化的极小模型，
+不下载训练数据或预训练权重。OCR 自动化测试验证 PDF 方向、词框对齐、空白页、ZIP 校验和推理连接，使用替身 OCR，不下载权重。
+真实引擎检查需单独运行。下一阶段完成商品金额配对、分类器连接和自采数据评估。
