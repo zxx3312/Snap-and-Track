@@ -24,6 +24,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageOps
 
 GEOMETRY_POLICY = "line_intersection_v2"
+IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
 
 
 class UnusableWordBox(ValueError):
@@ -55,6 +56,17 @@ def sha256_file(path):
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _directory_inputs(source):
+    """Snapshot supported images in deterministic filename order, without recursion."""
+    images = sorted((path for path in source.iterdir()
+                     if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES),
+                    key=lambda path: (path.name.casefold(), path.name))
+    if not images:
+        raise ValueError(f"No supported images found in {source}")
+    return [{"page": number, "name": path.name, "sha256": sha256_file(path)}
+            for number, path in enumerate(images, 1)]
 
 
 def create_paddle_engine(config=OCRConfig()):
@@ -103,14 +115,15 @@ def _page_selection(page_numbers, total):
     return pages
 
 
-def iter_receipt_images(input_path, destination, page_numbers=None, dpi=300, rotation=0):
+def iter_receipt_images(input_path, destination, page_numbers=None, dpi=300, rotation=0,
+                        input_files=None):
     """Render one PDF page at a time; save the exact RGB canvas used by both models.
 
     PDF rendering preserves placements/crops/rotation. EXIF orientation is applied
     once for image inputs. Optional rotation is counterclockwise, before OCR.
     """
     source, destination = Path(input_path), Path(destination)
-    if not source.is_file():
+    if not source.is_file() and not source.is_dir():
         raise FileNotFoundError(source)
     if rotation not in (0, 90, 180, 270):
         raise ValueError("rotation must be 0, 90, 180, or 270")
@@ -133,7 +146,20 @@ def iter_receipt_images(input_path, destination, page_numbers=None, dpi=300, rot
         return {"page": number, "image_path": str(output), "image_size": list(image.size),
                 "image_sha256": digest, "duplicate_of_page": duplicate, "rotation_ccw": rotation}
 
-    if source.suffix.lower() == ".pdf":
+    if source.is_dir():
+        files = _directory_inputs(source) if input_files is None else input_files
+        for number in _page_selection(page_numbers, len(files)):
+            item = files[number - 1]
+            image_source = source / item["name"]
+            if sha256_file(image_source) != item["sha256"]:
+                raise ValueError(f"Input image changed after snapshot: {image_source}")
+            with Image.open(image_source) as image:
+                if getattr(image, "n_frames", 1) != 1:
+                    raise ValueError(f"Multi-frame image is not supported: {image_source}")
+                page = save(ImageOps.exif_transpose(image), number)
+            yield {**page, "source_filename": item["name"],
+                   "source_path": str(image_source.resolve()), "source_sha256": item["sha256"]}
+    elif source.suffix.lower() == ".pdf":
         import pymupdf
 
         with pymupdf.open(source) as doc:
@@ -462,7 +488,10 @@ def draw_overlay(image_path, rows, output_path, normalized=False):
     canvas.save(output_path)
 
 
-def _selected_input_pages(source, requested):
+def _selected_input_pages(source, requested, input_files=None):
+    if source.is_dir():
+        files = _directory_inputs(source) if input_files is None else input_files
+        return _page_selection(requested, len(files))
     if source.suffix.lower() == ".pdf":
         import pymupdf
         with pymupdf.open(source) as document:
@@ -555,15 +584,22 @@ def run_pipeline(input_path, output_dir, model_path=None, *, model_cache_dir=Non
     supply model_path, or omit it for explicit OCR-only inference.
     """
     source, output = Path(input_path), Path(output_dir)
-    if not source.is_file():
+    if not source.is_file() and not source.is_dir():
         raise FileNotFoundError(source)
+    input_files = _directory_inputs(source) if source.is_dir() else None
+    input_hash = (hashlib.sha256(json.dumps(input_files, ensure_ascii=False,
+                                          separators=(",", ":")).encode("utf-8")).hexdigest()
+                  if input_files is not None else sha256_file(source))
     output.mkdir(parents=True, exist_ok=False)
     model_meta = None
     summary = {"created_at_utc": datetime.now(timezone.utc).isoformat(), "status": "running",
-               "input_path": str(source.resolve()), "input_sha256": sha256_file(source),
+               "input_path": str(source.resolve()), "input_sha256": input_hash,
                "ocr_config": asdict(ocr_config), "dpi": dpi, "rotation_ccw": rotation,
                "page_numbers": page_numbers, "packages": {}, "pages": [], "geometry_policy": GEOMETRY_POLICY,
                "scope": "OCR and predicted field candidates; no item-price pairing, classification, or ground-truth metrics"}
+    if input_files is not None:
+        summary["input_files"] = input_files
+        summary["input_kind"] = "image_directory"
     for package in ("paddleocr", "paddlex", "paddlepaddle", "PyMuPDF", "torch", "transformers", "numpy"):
         try:
             summary["packages"][package] = version(package)
@@ -571,7 +607,7 @@ def run_pipeline(input_path, output_dir, model_path=None, *, model_cache_dir=Non
             pass
     dump_json(output / "run_manifest.json", summary)
     try:
-        selected = _selected_input_pages(source, page_numbers)
+        selected = _selected_input_pages(source, page_numbers, input_files)
         summary["selected_pages"] = selected
         if field_predictor is None and model_path is not None:
             field_predictor, model_meta = load_field_predictor(
@@ -582,14 +618,19 @@ def run_pipeline(input_path, output_dir, model_path=None, *, model_cache_dir=Non
         remaining = [number for number in selected if number not in reused]
         if remaining and ocr_engine is None:
             ocr_engine = create_paddle_engine(ocr_config)
-        pages = iter_receipt_images(source, output / "images", remaining, dpi, rotation) if remaining else []
+        pages = iter_receipt_images(source, output / "images", remaining, dpi, rotation,
+                                    input_files) if remaining else []
         for page in pages:
             started = time.perf_counter()
             number, image_path = page["page"], page["image_path"]
             summary["current_page"] = number
             page_dir = output / f"page_{number:04d}"
             page_dir.mkdir()
-            raw = list(ocr_engine.predict(input=image_path, use_doc_orientation_classify=False,
+            # PaddleX expects BGR arrays. Reading our RGB PNG with Pillow avoids
+            # OpenCV's Windows Unicode-path limitation without changing pixels.
+            with Image.open(image_path) as canvas:
+                paddle_image = np.asarray(canvas.convert("RGB"))[:, :, ::-1].copy()
+            raw = list(ocr_engine.predict(input=paddle_image, use_doc_orientation_classify=False,
                                          use_doc_unwarping=False, use_textline_orientation=False,
                                          return_word_box=True))
             if len(raw) != 1:

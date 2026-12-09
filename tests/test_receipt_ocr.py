@@ -1,7 +1,8 @@
 """Offline coordinate, PDF, export, and inference-wiring tests. No OCR downloads."""
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+import shutil
 import sys
 import uuid
 from zipfile import ZipFile
@@ -194,13 +195,87 @@ def test_exif_orientation_is_applied_once(scratch):
         assert saved.getexif().get(274, 1) == 1
 
 
+def test_image_directory_preserves_sorted_sources_and_pixels(scratch):
+    source = scratch / "inputs"
+    source.mkdir()
+    Image.new("RGB", (100,150), "red").save(source / "B.PNG")
+    Image.new("RGB", (100,150), "blue").save(source / "a.jpg")
+    (source / "README.txt").write_text("not an image")
+    pages = list(ocr.iter_receipt_images(source, scratch / "images"))
+    assert [p["source_filename"] for p in pages] == ["a.jpg", "B.PNG"]
+    assert [p["page"] for p in pages] == [1, 2]
+    for page in pages:
+        assert page["source_sha256"] == ocr.sha256_file(source/page["source_filename"])
+        with Image.open(page["source_path"]) as original, Image.open(page["image_path"]) as saved:
+            assert original.convert("RGB").tobytes() == saved.tobytes()
+    selected = list(ocr.iter_receipt_images(source, scratch / "selected", [2]))
+    assert selected[0]["page"] == 2 and selected[0]["source_filename"] == "B.PNG"
+
+
+def test_directory_rejects_changed_snapshot_and_empty_inputs(scratch):
+    source = scratch / "inputs"
+    source.mkdir()
+    with pytest.raises(ValueError, match="No supported images"):
+        list(ocr.iter_receipt_images(source, scratch / "empty"))
+    Image.new("RGB", (100,150), "white").save(source / "photo.png")
+    snapshot = ocr._directory_inputs(source)
+    Image.new("RGB", (100,150), "black").save(source / "photo.png")
+    with pytest.raises(ValueError, match="changed after snapshot"):
+        list(ocr.iter_receipt_images(source, scratch / "changed", input_files=snapshot))
+
+
 class FakeOCR:
     def __init__(self, blank=False): self.blank = blank
     def predict(self, **kwargs):
         assert kwargs["return_word_box"] is True
         assert kwargs["use_doc_unwarping"] is False
-        with Image.open(kwargs["input"]) as image: assert image.size == (100,150)
+        assert kwargs["input"].shape == (150,100,3)
+        assert kwargs["input"].dtype == np.uint8
         return [{"rec_texts":[],"rec_scores":[],"rec_polys":[]}] if self.blank else [result()]
+
+
+def test_unicode_paths_pass_exact_bgr_pixels_to_ocr(scratch):
+    source = scratch / "收据：彩色.png"
+    pixels = np.zeros((150,100,3), dtype=np.uint8)
+    pixels[:] = [12,78,194]
+    pixels[20:40,10:90] = [231,45,67]
+    Image.fromarray(pixels).save(source)
+    class ColorOCR(FakeOCR):
+        def predict(self, **kwargs):
+            assert kwargs["input"].flags.c_contiguous
+            np.testing.assert_array_equal(kwargs["input"], pixels[:,:,::-1])
+            return super().predict(**kwargs)
+    summary = ocr.run_pipeline(source, scratch / "输出", ocr_engine=ColorOCR())
+    assert summary["status"] == "complete"
+    with Image.open(summary["pages"][0]["image_path"]) as canvas:
+        np.testing.assert_array_equal(np.asarray(canvas), pixels)
+
+
+@pytest.mark.parametrize("change", [None, "contents", "name", "added"])
+def test_directory_resume_checks_all_names_and_hashes(scratch, change):
+    source = scratch / "inputs"
+    source.mkdir()
+    for name in ("first.png", "second.png"):
+        Image.new("RGB", (100,150), "white").save(source/name)
+    previous = scratch / "previous"
+    ocr.run_pipeline(source, previous, page_numbers=[1], ocr_engine=FakeOCR())
+    if change == "contents": Image.new("RGB", (100,150), "black").save(source/"second.png")
+    if change == "name": (source/"second.png").rename(source/"renamed.png")
+    if change == "added": Image.new("RGB", (100,150), "white").save(source/"third.png")
+    if change:
+        with pytest.raises(ValueError, match="Cannot resume: input_sha256"):
+            ocr.run_pipeline(source,scratch/"resumed",resume_from=previous,ocr_engine=FakeOCR())
+    else:
+        class RemainingOnly(FakeOCR):
+            calls = 0
+            def predict(self, **kwargs):
+                self.calls += 1
+                assert self.calls == 1
+                return super().predict(**kwargs)
+        summary=ocr.run_pipeline(source,scratch/"resumed",resume_from=previous,ocr_engine=RemainingOnly())
+        assert summary["status"] == "complete" and len(summary["input_files"]) == 2
+        assert [p["source_filename"] for p in summary["pages"]] == ["first.png", "second.png"]
+        assert summary["pages"][1]["duplicate_of_page"] == 1
 
 
 def test_pdf_image_to_ocr_to_field_outputs(scratch):
@@ -248,8 +323,10 @@ def test_resume_reuses_complete_pages_and_runs_only_remaining_pages(scratch):
     document.save(source)
     document.close()
     class Interrupted(FakeOCR):
+        calls = 0
         def predict(self, **kwargs):
-            if Path(kwargs["input"]).stem == "page_0002": raise RuntimeError("interrupted")
+            self.calls += 1
+            if self.calls == 2: raise RuntimeError("interrupted")
             return super().predict(**kwargs)
     previous = scratch / "previous"
     with pytest.raises(RuntimeError, match="interrupted"):
@@ -259,12 +336,12 @@ def test_resume_reuses_complete_pages_and_runs_only_remaining_pages(scratch):
     class Counting(FakeOCR):
         def __init__(self): super().__init__(); self.called = []
         def predict(self, **kwargs):
-            self.called.append(Path(kwargs["input"]).stem)
+            self.called.append(True)
             return super().predict(**kwargs)
     engine = Counting()
     new = scratch / "resumed"
     summary = ocr.run_pipeline(source,new,dpi=72,ocr_engine=engine,resume_from=previous)
-    assert engine.called == ["page_0002", "page_0003"]
+    assert len(engine.called) == 2
     assert summary["status"] == "complete" and [p["page"] for p in summary["pages"]] == [1,2,3]
     assert summary["pages"][1]["duplicate_of_page"] == 1
     assert (previous / "run_manifest.json").read_bytes() == old_manifest
@@ -383,3 +460,30 @@ def test_notebook_is_standalone_and_compiles():
         else:
             compile(manager.transform_cell(cell.source),f"cell_{i}","exec")
     assert embedded == {"receipt_ocr.py","receipt_layoutlmv3.py","requirements-ocr.txt"}
+
+
+@pytest.mark.parametrize("case", ["valid", "count", "traversal", "duplicate"])
+def test_colab_archive_preparation_preserves_images_and_rejects_bad_inputs(scratch, case):
+    notebook = nbformat.read(ROOT/"notebooks/03_paddleocr_layoutlmv3_colab.ipynb", as_version=4)
+    configuration = next(cell.source for cell in notebook.cells
+                         if cell.cell_type == "code" and "INPUT_ZIP =" in cell.source)
+    preparation = configuration.split("if INPUT_ZIP is not None:", 1)[1].split("if not INPUT_PATH.is_file()", 1)[0]
+    preparation = "if INPUT_ZIP is not None:" + preparation
+    source = scratch / "source.png"
+    Image.new("RGB", (7,9), (12,78,194)).save(source)
+    archive_path = scratch / "inputs.zip"
+    names = ["images/a.png", "images/b.png"]
+    if case == "traversal": names[1] = "images/../../outside.png"
+    if case == "duplicate": names[1] = "images/A.png"
+    with ZipFile(archive_path, "w") as archive:
+        for name in names: archive.write(source, name)
+    environment = {"INPUT_ZIP": archive_path, "WORK_ROOT": scratch/"work",
+                   "EXPECTED_IMAGES": 154 if case == "count" else 2,
+                   "uuid": uuid, "shutil": shutil, "ZipFile": ZipFile, "PurePosixPath": PurePosixPath}
+    if case != "valid":
+        with pytest.raises(ValueError): exec(preparation, environment)
+        assert not (scratch/"outside.png").exists()
+    else:
+        exec(preparation, environment)
+        assert sorted(p.name for p in environment["INPUT_PATH"].iterdir()) == ["a.png", "b.png"]
+        assert (environment["INPUT_PATH"]/"a.png").read_bytes() == source.read_bytes()

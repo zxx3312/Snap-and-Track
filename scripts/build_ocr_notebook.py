@@ -18,16 +18,16 @@ def code(text):
 md('''
 # Snap-and-Track：真实小票 PaddleOCR → LayoutLMv3（Colab）
 
-这是推理 notebook，不重新训练模型。输入 PDF 或一张图片，输出 OCR 文字/词框、字段预测、CSV 和可视化图。
+这是推理 notebook，不重新训练模型。输入 PDF、单张图片或图片目录，输出 OCR 文字/词框、字段预测、CSV 和可视化图。
 **不包含商品与价格配对、DistilBERT 分类或准确率计算。** 输出是预测，不是人工标注的正确答案。
 
 1. 把这个 notebook 上传 Colab，使用**新的 T4 运行时**。辅助 Python 文件已经内嵌。
-2. 把自己的 PDF 和已下载的 LayoutLMv3 ZIP 放到 Google Drive，一次即可：
-   - `MyDrive/Snap-and-Track/data/testset.pdf`
+2. 把完整图片包和已下载的 LayoutLMv3 ZIP 放到 Google Drive，一次即可：
+   - `MyDrive/Snap-and-Track/data/receipt_images_154.zip`（154 张整理后的 JPG）
    - `MyDrive/Snap-and-Track/models/layoutlmv3_receipts_v3_model.zip`
    也可以在配置中指定已有文件的实际路径，不必改名。它们是本地私有文件，无法从公开 GitHub 自动下载。
-3. 按顺序运行。公开 OCR 权重自动下载；PDF 和你训练的模型从 Drive 读取。
-4. 默认检查前 3 页；确认流程能够运行后，将 `PAGE_NUMBERS=None` 处理全部页。
+3. 按顺序运行。公开 OCR 权重自动下载；图片包自动复制到运行时并解压，训练好的模型从 Drive 读取。
+4. 默认 `PAGE_NUMBERS=None`，处理全部 154 张图片；每张结果立即保存到 Drive 的新运行目录。
 5. 最后一节下载结果 ZIP。不要把自动预测当作 ground truth，也不要把最终测试小票用于反复调参。
 
 PaddleOCR 固定为 3.3.2，使用英文识别模型和词级框。OCR 在 CPU 上运行；LayoutLMv3 自动使用 T4。
@@ -66,13 +66,19 @@ md('''
 ## 2. 文件路径和运行范围
 
 `PAGE_NUMBERS` 使用从 1 开始的页码；图片输入只能选择 `[1]` 或 `None`。
+目录输入按文件名排序，不递归读取；`PAGE_NUMBERS` 对应排序后的图片编号，`None` 处理目录中全部图片。
 `ROTATION_CCW` 可设为 0/90/180/270，表示 OCR 前统一逆时针旋转；如页面方向不一致，应分别处理。
 `OCR_ONLY=True` 可以只检查 OCR，不需要 LayoutLMv3 模型包。
+默认从 `INPUT_ZIP` 读取完整图片包；已有 PDF、图片或图片目录可设 `INPUT_ZIP=None` 后修改 `INPUT_PATH`。
+`EXPECTED_IMAGES=154` 检查本次完整数据数量；其他数据集可修改数量或设为 `None`。
 ''')
 code('''
 from pathlib import Path
 from datetime import datetime, timezone
 import uuid
+import shutil
+from zipfile import ZipFile
+from pathlib import PurePosixPath
 
 USE_GOOGLE_DRIVE = True
 if USE_GOOGLE_DRIVE:
@@ -80,26 +86,59 @@ if USE_GOOGLE_DRIVE:
     drive.mount("/content/drive")
 
 ASSET_ROOT = Path("/content/drive/MyDrive/Snap-and-Track") if USE_GOOGLE_DRIVE else Path("/content")
-INPUT_PATH = ASSET_ROOT / "data/testset.pdf"
+INPUT_ZIP = ASSET_ROOT / "data/receipt_images_154.zip"  # None = 直接使用 INPUT_PATH。
+INPUT_PATH = ASSET_ROOT / "data/images"
+EXPECTED_IMAGES = 154
 MODEL_PATH = ASSET_ROOT / "models/layoutlmv3_receipts_v3_model.zip"
 
-PAGE_NUMBERS = [1, 2, 3]  # None = 全部页；同一张原始小票的照片应留在同一数据划分。
+PAGE_NUMBERS = None  # 全部图片；仅检查前 3 张时改为 [1, 2, 3]。
 DPI = 300
 ROTATION_CCW = 0
 OCR_ONLY = False
 LAYOUT_DEVICE = "auto"
-RESUME_FROM = None  # 可填已有结果目录 Path("/content/.../runs/...")，复用已完成页到新目录。
+RESUME_FROM = None  # 中断后可填 Drive 上已有结果目录，复用已完成页到新目录。
 
 WORK_ROOT = Path("/content/snap_and_track_ocr")
 run_name = "paddle_layout_" + datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:6]
-RUN_DIR = WORK_ROOT / "runs" / run_name
+RUN_ROOT = ASSET_ROOT / "runs" if USE_GOOGLE_DRIVE else WORK_ROOT / "runs"
+RUN_DIR = RUN_ROOT / run_name
 MODEL_CACHE = WORK_ROOT / "model_cache"
 
-if not INPUT_PATH.is_file():
-    raise FileNotFoundError(f"找不到输入文件，请修改 INPUT_PATH 指向 Drive 中已有的 PDF/图片：{INPUT_PATH}")
+if INPUT_ZIP is not None:
+    local_inputs = WORK_ROOT / "inputs" / uuid.uuid4().hex
+    local_inputs.mkdir(parents=True)
+    local_zip = local_inputs / "input.zip"
+    shutil.copy2(INPUT_ZIP, local_zip)
+    with ZipFile(local_zip) as archive:
+        members = [item for item in archive.infolist() if not item.is_dir()]
+        names = set()
+        for item in members:
+            parts = PurePosixPath(item.filename).parts
+            if (len(parts) != 2 or parts[0] != "images" or parts[1] in (".", "..")
+                    or chr(92) in item.filename or ":" in item.filename
+                    or PurePosixPath(item.filename).suffix.lower() not in (".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp")
+                    or item.filename.casefold() in names):
+                raise ValueError(f"图片 ZIP 应只包含 images/ 下不重名的图片：{item.filename}")
+            names.add(item.filename.casefold())
+        if EXPECTED_IMAGES is not None and len(members) != EXPECTED_IMAGES:
+            raise ValueError(f"预期 {EXPECTED_IMAGES} 张图片，ZIP 中有 {len(members)} 张")
+        for item in members:
+            target = local_inputs / item.filename
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with archive.open(item) as source, target.open("wb") as destination:
+                shutil.copyfileobj(source, destination)
+    INPUT_PATH = local_inputs / "images"
+
+if not INPUT_PATH.is_file() and not INPUT_PATH.is_dir():
+    raise FileNotFoundError(f"找不到输入，请修改 INPUT_PATH 指向已有的 PDF、图片或图片目录：{INPUT_PATH}")
 if not OCR_ONLY and not MODEL_PATH.exists():
     raise FileNotFoundError(f"找不到训练好的模型，请修改 MODEL_PATH 指向 ZIP 或解压的 model 文件夹：{MODEL_PATH}")
 print("Input:", INPUT_PATH)
+if INPUT_PATH.is_dir():
+    image_count = sum(p.is_file() and p.suffix.lower() in (".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp") for p in INPUT_PATH.iterdir())
+    if EXPECTED_IMAGES is not None and image_count != EXPECTED_IMAGES:
+        raise ValueError(f"预期 {EXPECTED_IMAGES} 张图片，目录中有 {image_count} 张")
+    print("Input images:", image_count)
 print("Output:", RUN_DIR)
 ''')
 
@@ -124,6 +163,8 @@ md('''
 ## 4. 执行 OCR 和字段提取
 
 首次运行会下载两个公开 OCR 模型。每页处理完成就保存，失败会写入 `run_manifest.json` 并报错，不会静默跳过。
+使用 Drive 时，输出直接保存在 `MyDrive/Snap-and-Track/runs/`。若运行中断，重新连接、运行安装单元格，
+将 `RESUME_FROM` 设为上次的完整运行目录，再依次运行后续单元格；程序会创建新目录并复用已完成结果。
 保存的 `images/page_XXXX.png` 是两个模型共用的坐标基准图。OCR 框以像素计，字段框以 0–1000 计。
 词级 OCR 分数继承所在文字行的识别分数，字段 softmax 分数也未校准，不能直接当作实际正确率。
 ''')
@@ -175,12 +216,19 @@ md('''
 
 结果 ZIP 包含每页图片、OCR、字段预测和运行清单，不包含模型权重。
 这些结果含真实小票内容，默认保存到自己的 Drive / 本地，不进入 Git。
+确认第 4 节显示 `Status: complete` 且有 154 条页面记录。下载完整 `*_results.zip`，
+另用 Colab 的「文件 → 下载 → 下载 .ipynb」保留包含运行输出的 notebook。
 ''')
 code('''
 import shutil
 from google.colab import files
 
-ZIP_PATH = Path(shutil.make_archive(str(RUN_DIR) + "_results", "zip", RUN_DIR))
+assert summary["status"] == "complete"
+if PAGE_NUMBERS is None and EXPECTED_IMAGES is not None and INPUT_PATH.is_dir():
+    assert len(summary["pages"]) == EXPECTED_IMAGES
+export_root = WORK_ROOT / "exports"
+export_root.mkdir(parents=True, exist_ok=True)
+ZIP_PATH = Path(shutil.make_archive(str(export_root / (RUN_DIR.name + "_results")), "zip", RUN_DIR))
 if USE_GOOGLE_DRIVE:
     drive_results = ASSET_ROOT / "runs"
     drive_results.mkdir(parents=True, exist_ok=True)
