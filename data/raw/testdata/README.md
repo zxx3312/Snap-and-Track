@@ -6,3 +6,4 @@
 - 同一张小票可能拍了不止一张（例如 IMG_0567、IMG_0568、IMG_0569），划分训练/验证/测试集时要放在同一个划分里。
 - 照片上能看到卡号后四位、收银员名字等票面信息。
 - `/data/*` 在 .gitignore 里，这些文件是强制添加的。
+- 正式使用的裁剪图已整理到 `data/images/photo_IMG_*.jpg`；本目录只保留原始 HEIC，转换过程中的未裁剪 JPG 已清理。来源哈希与裁剪坐标见 `data/metadata/crop_manifest.json`。

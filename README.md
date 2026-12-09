@@ -17,9 +17,11 @@ Snap-and-Track/
 ├── results/layoutlmv3_v3/                    # 已运行 notebook、真实指标和图表
 ├── docs/project_proposal.docx               # 项目 proposal
 ├── models/                                 # 本地模型 ZIP；权重不进入 Git
-├── data/raw/                               # 后续原始小票；数据不进入 Git
-├── archive/notebooks/                       # 原 v2/v3 notebook 副本，仅本地保留
-└── testset.pdf                             # 已跟踪的旧文件，当前被占用，暂留原位
+├── data/images/                            # 154 张统一 JPG：103 张拍摄裁剪图 + 51 张 PDF 小票图
+├── data/raw/testdata/                       # 原始 HEIC 照片
+├── data/testset.pdf                         # 原始小票 PDF，52 页
+├── data/metadata/                           # 图片来源、裁剪坐标与重复页映射
+└── archive/notebooks/                       # 原 v2/v3 notebook 副本，仅本地保留
 ```
 
 ## DistilBERT 商品分类
@@ -78,9 +80,9 @@ GitHub 普通 Git [不接受超过 100 MiB 的文件](https://docs.github.com/en
 或放到 Google Drive，再在这里补上下载链接。目前尚未发布模型下载链接。
 解压后使用 ZIP 内的 `model/`、`receipt_layoutlmv3.py` 和 `requirements_inference.txt`；推理示例见训练 notebook 最后一节。
 
-原始小票建议放 `data/raw/`。本次整理时根目录 `testset.pdf` 被其他程序占用，保留原位。
-它此前已被 Git 跟踪，新增 `.gitignore` 不会自动取消跟踪或移除历史版本；本次没有改写 Git 历史。
-训练 notebook 不读取这份 PDF，也不使用公开 benchmark test split 作为最终测试集。
+自采数据统一使用 `data/images/`，图片来源和处理方式见 [数据说明](data/README.md)。
+原始 HEIC 和 PDF 保留用于追溯；PDF 中完全重复的第 51、52 页共享一张 JPG。
+训练 notebook 不读取这些自采数据，也不使用公开 benchmark test split 作为最终测试集。
 
 ## 修改与检查
 
