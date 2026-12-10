@@ -1,0 +1,111 @@
+{
+  "labels": {
+    "0": {
+      "category_id": "C01",
+      "name": "新鲜水果"
+    },
+    "1": {
+      "category_id": "C02",
+      "name": "新鲜蔬菜"
+    },
+    "2": {
+      "category_id": "C03",
+      "name": "冷冻蔬菜"
+    },
+    "3": {
+      "category_id": "C04",
+      "name": "零售肉禽水产及加工肉"
+    },
+    "4": {
+      "category_id": "C05",
+      "name": "乳制品、鸡蛋与豆腐"
+    },
+    "5": {
+      "category_id": "C06",
+      "name": "粮谷、烘焙与甜食"
+    },
+    "6": {
+      "category_id": "C07",
+      "name": "面条、方便主食、食品罐头（含鱼罐头）、零售预制菜及包装咸味零食"
+    },
+    "7": {
+      "category_id": "C08",
+      "name": "果汁、水、汽水、酒水、即饮茶及运动能量饮料"
+    },
+    "8": {
+      "category_id": "C09",
+      "name": "调味品、涂抹酱与食用油"
+    },
+    "9": {
+      "category_id": "C10",
+      "name": "现制肉禽水产菜肴"
+    },
+    "10": {
+      "category_id": "C11",
+      "name": "现制主食、汤菜与套餐"
+    },
+    "11": {
+      "category_id": "C12",
+      "name": "非食品生活用品"
+    }
+  },
+  "off_revision": "ad4fac0b6fe881a333e5984388f4bbfb08fa4efa",
+  "guidelines": "receipt154_review_60 / v2",
+  "parent": "data\\classification_v1_1",
+  "splits": {
+    "train": {
+      "size": 3788,
+      "classes": {
+        "C01": 233,
+        "C02": 299,
+        "C03": 319,
+        "C04": 113,
+        "C05": 354,
+        "C06": 338,
+        "C07": 611,
+        "C08": 651,
+        "C09": 344,
+        "C10": 59,
+        "C11": 109,
+        "C12": 358
+      },
+      "sources": {
+        "openfoodfacts": 3325,
+        "wildreceipt": 463
+      },
+      "actions": {
+        "relabel": 256,
+        "withhold": 1,
+        "restore_withheld": 1,
+        "admit_reviewed": 38
+      },
+      "sha256": "1e665dd689c271146d53512c1533e734bc94a8b2bf90459463026b3dce271a19"
+    },
+    "validation": {
+      "size": 675,
+      "classes": {
+        "C01": 38,
+        "C02": 33,
+        "C03": 59,
+        "C04": 18,
+        "C05": 58,
+        "C06": 82,
+        "C07": 109,
+        "C08": 115,
+        "C09": 70,
+        "C10": 15,
+        "C11": 15,
+        "C12": 63
+      },
+      "sources": {
+        "wildreceipt": 88,
+        "openfoodfacts": 587
+      },
+      "actions": {
+        "relabel": 45,
+        "admit_reviewed": 9
+      },
+      "sha256": "b9840693fb4c214a8e603b05457f573e2e2444f9529e085fcf541b53f73fad18"
+    }
+  }
+}
