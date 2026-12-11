@@ -1,0 +1,452 @@
+{"text": "DISHOME E CHOC", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0001-9", "page": 1, "predicted": "C05", "confidence": 0.3175704777240753}
+{"text": "Shuttlecock-Nylon (CRCE)", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0002-3", "page": 2, "predicted": "C04", "confidence": 0.21734659373760223}
+{"text": "Shuttlecock-Feather (CRCE)", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0002-7", "page": 2, "predicted": "C10", "confidence": 0.3095574676990509}
+{"text": "APPLES", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0003-7", "page": 3, "predicted": "C01", "confidence": 0.9665414094924927}
+{"text": "Burritos", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0004-6", "page": 4, "predicted": "C02", "confidence": 0.20200280845165253}
+{"text": "Soondubu Jjigae sS4>", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0005-10", "page": 5, "predicted": "C10", "confidence": 0.4308927059173584}
+{"text": "LOCK", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0007-17", "page": 7, "predicted": "C01", "confidence": 0.17494036257266998}
+{"text": "PUDDING", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0008-11", "page": 8, "predicted": "C05", "confidence": 0.29105344414711}
+{"text": "GVGRK LT VAN 078742049930", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0008-16", "page": 8, "predicted": "C10", "confidence": 0.3316521942615509}
+{"text": "EGGS 12CT", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0009-8", "page": 9, "predicted": "C05", "confidence": 0.6729689240455627}
+{"text": "APPLE JUICE", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0009-13", "page": 9, "predicted": "C08", "confidence": 0.976804792881012}
+{"text": "WHL CARROTS", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0009-17", "page": 9, "predicted": "C02", "confidence": 0.6851510405540466}
+{"text": "GV CAULR 12", "label": 2, "category_id": "C03", "source": "receipt154", "item_id": "page_0009-20", "page": 9, "predicted": "C08", "confidence": 0.20352214574813843}
+{"text": "GV CUT OKRA", "label": 2, "category_id": "C03", "source": "receipt154", "item_id": "page_0009-23", "page": 9, "predicted": "C09", "confidence": 0.22826755046844482}
+{"text": "GV BACN", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0009-28", "page": 9, "predicted": "C06", "confidence": 0.22091162204742432}
+{"text": "POTATOES", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0009-35", "page": 9, "predicted": "C02", "confidence": 0.7701414823532104}
+{"text": "F# soon cloo boo", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0011-4", "page": 11, "predicted": "C05", "confidence": 0.21715661883354187}
+{"text": "Bi bim bab", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0012-3", "page": 12, "predicted": "C06", "confidence": 0.3820115625858307}
+{"text": "Lunch", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0013-4", "page": 13, "predicted": "C11", "confidence": 0.48232728242874146}
+{"text": "Lunch", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0014-6", "page": 14, "predicted": "C11", "confidence": 0.48232728242874146}
+{"text": "GV BRD WHT", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0015-7", "page": 15, "predicted": "C08", "confidence": 0.28330472111701965}
+{"text": "BELL PEPPER", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0015-12", "page": 15, "predicted": "C02", "confidence": 0.3994435966014862}
+{"text": "YOP YOGURT", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0015-17", "page": 15, "predicted": "C05", "confidence": 0.9590086936950684}
+{"text": "GALA APPLES 000000041350", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0016-7", "page": 16, "predicted": "C01", "confidence": 0.7875869274139404}
+{"text": "GV WH0LE GAL 078742159030", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0016-14", "page": 16, "predicted": "C08", "confidence": 0.5527254343032837}
+{"text": "APPLE JUICE 078742088190", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0016-17", "page": 16, "predicted": "C08", "confidence": 0.9770789742469788}
+{"text": "TOP RMN CHLI 070662010170", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0016-20", "page": 16, "predicted": "C10", "confidence": 0.3356715738773346}
+{"text": "NISSIN CUP", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0016-25", "page": 16, "predicted": "C08", "confidence": 0.395107626914978}
+{"text": "MARUCHAN CUP 041789001250", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0016-27", "page": 16, "predicted": "C08", "confidence": 0.4673570692539215}
+{"text": "GV 60-80 RW", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0016-32", "page": 16, "predicted": "C08", "confidence": 0.5015149712562561}
+{"text": "NISSIN CUP", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0016-36", "page": 16, "predicted": "C08", "confidence": 0.39510735869407654}
+{"text": "NISSIN CUP", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0016-41", "page": 16, "predicted": "C08", "confidence": 0.395107626914978}
+{"text": "NISSIN BLOCK 070662010030", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0016-43", "page": 16, "predicted": "C10", "confidence": 0.41337671875953674}
+{"text": "NISSIN BL0CK 070662010020", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0016-46", "page": 16, "predicted": "C10", "confidence": 0.36515456438064575}
+{"text": "GV BFL0R 12 078742237320", "label": 2, "category_id": "C03", "source": "receipt154", "item_id": "page_0016-48", "page": 16, "predicted": "C08", "confidence": 0.42107316851615906}
+{"text": "Pan Fried Shrimp & Eggs w.Chili Oil", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0018-4", "page": 18, "predicted": "C07", "confidence": 0.6675875186920166}
+{"text": "Braised Beef Stew Casserole", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0018-9", "page": 18, "predicted": "C07", "confidence": 0.5084900856018066}
+{"text": "Beef w.Chili Oil Sauce", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0018-13", "page": 18, "predicted": "C09", "confidence": 0.5598772168159485}
+{"text": "Twice Cooked Pork Szechuan Style", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0018-18", "page": 18, "predicted": "C07", "confidence": 0.3039644658565521}
+{"text": "Crispy Pork In Sweet & Sour Glaze", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0019-7", "page": 19, "predicted": "C06", "confidence": 0.2938136160373688}
+{"text": "Wok Fried Beef Tongue W. Tea Tree Mushroom", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0019-13", "page": 19, "predicted": "C02", "confidence": 0.20467813313007355}
+{"text": "Chili Green Bean (Spicy)", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0019-20", "page": 19, "predicted": "C03", "confidence": 0.27468040585517883}
+{"text": "Napa Cabbage W. Dry Prawn", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0019-25", "page": 19, "predicted": "C02", "confidence": 0.3777277171611786}
+{"text": "Wok Fried Beef W . Cilantro Chili (Spicy)", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0019-29", "page": 19, "predicted": "C07", "confidence": 0.4682614505290985}
+{"text": "E24 Spicy Prawn Dry Pot (Spicy)", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0019-33", "page": 19, "predicted": "C02", "confidence": 0.24599957466125488}
+{"text": "Stewed Pork Belly 8 Vermicelli", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0019-38", "page": 19, "predicted": "C07", "confidence": 0.3001084625720978}
+{"text": "POST SOLD CRISE", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0020-10", "page": 20, "predicted": "C08", "confidence": 0.1600562483072281}
+{"text": "BACK", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0020-14", "page": 20, "predicted": "C11", "confidence": 0.33941370248794556}
+{"text": "ValueSpicyPep", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0021-4", "page": 21, "predicted": "C08", "confidence": 0.17275941371917725}
+{"text": "EYE RND STK 259989000000", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0022-12", "page": 22, "predicted": "C10", "confidence": 0.3780890107154846}
+{"text": "CHO KL 4PK", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0022-19", "page": 22, "predicted": "C06", "confidence": 0.24690011143684387}
+{"text": "ACE COUNTRY", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0022-23", "page": 22, "predicted": "C09", "confidence": 0.33916085958480835}
+{"text": "CARROT STKS", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0022-27", "page": 22, "predicted": "C02", "confidence": 0.7785269618034363}
+{"text": "BLACKBERRY", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0022-30", "page": 22, "predicted": "C01", "confidence": 0.7618448138237}
+{"text": "STRAWBERRIES 854685007010", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0022-34", "page": 22, "predicted": "C01", "confidence": 0.6464329361915588}
+{"text": "GV RF 2 HG", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0022-37", "page": 22, "predicted": "C08", "confidence": 0.331635057926178}
+{"text": "GV 24PK DR", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0022-41", "page": 22, "predicted": "C08", "confidence": 0.32457414269447327}
+{"text": "BE BR0CCFLRT 014500021830", "label": 2, "category_id": "C03", "source": "receipt154", "item_id": "page_0023-6", "page": 23, "predicted": "C08", "confidence": 0.2995445132255554}
+{"text": "GV CUT OKRA", "label": 2, "category_id": "C03", "source": "receipt154", "item_id": "page_0023-12", "page": 23, "predicted": "C09", "confidence": 0.22826755046844482}
+{"text": "NISSIN CUP", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0023-17", "page": 23, "predicted": "C08", "confidence": 0.395107626914978}
+{"text": "APPLE JUICE", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0023-21", "page": 23, "predicted": "C08", "confidence": 0.976804792881012}
+{"text": "GV BACON 1", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0023-25", "page": 23, "predicted": "C05", "confidence": 0.1990249902009964}
+{"text": "STRAWBERRIES", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0023-29", "page": 23, "predicted": "C01", "confidence": 0.8080780506134033}
+{"text": "SMK STBY PRE", "label": 8, "category_id": "C09", "source": "receipt154", "item_id": "page_0023-33", "page": 23, "predicted": "C10", "confidence": 0.17563989758491516}
+{"text": "GARLIC", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0023-39", "page": 23, "predicted": "C09", "confidence": 0.3815827965736389}
+{"text": "RITZ", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0024-7", "page": 24, "predicted": "C02", "confidence": 0.28526929020881653}
+{"text": "SITE MERCH", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0024-16", "page": 24, "predicted": "C12", "confidence": 0.2821108400821686}
+{"text": "OM CHS HOT D", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0024-20", "page": 24, "predicted": "C07", "confidence": 0.19288435578346252}
+{"text": "QUAKER", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0024-24", "page": 24, "predicted": "C11", "confidence": 0.3211466372013092}
+{"text": "EYE RND STK", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0024-27", "page": 24, "predicted": "C05", "confidence": 0.1965320110321045}
+{"text": "MKS LOAF", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0024-35", "page": 24, "predicted": "C06", "confidence": 0.7905156016349792}
+{"text": "BREADSBUNS", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0024-39", "page": 24, "predicted": "C06", "confidence": 0.7729988694190979}
+{"text": "JD SEC BSC 4", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0024-43", "page": 24, "predicted": "C09", "confidence": 0.2636411786079407}
+{"text": "GV RF HG", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0024-47", "page": 24, "predicted": "C08", "confidence": 0.27724215388298035}
+{"text": "STRAWBERRIES 854685007010", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0024-53", "page": 24, "predicted": "C01", "confidence": 0.6464329361915588}
+{"text": "TOMAT0 ROMA 000000040870", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0024-56", "page": 24, "predicted": "C07", "confidence": 0.5804974436759949}
+{"text": "BELL PEPPERS 679508041000", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0024-60", "page": 24, "predicted": "C02", "confidence": 0.4312569797039032}
+{"text": "Loin Butterfly", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0025-4", "page": 25, "predicted": "C08", "confidence": 0.17464976012706757}
+{"text": "Grind Pleasa picy Mix", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0026-7", "page": 26, "predicted": "C09", "confidence": 0.35206541419029236}
+{"text": "ECKRICH SMK SAUS", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0027-6", "page": 27, "predicted": "C11", "confidence": 0.3290790319442749}
+{"text": "ECKRICH SMK SAUS", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0027-12", "page": 27, "predicted": "C11", "confidence": 0.3290790319442749}
+{"text": "DOLE POTATOES", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0027-21", "page": 27, "predicted": "C02", "confidence": 0.467062771320343}
+{"text": "BANANAS", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0027-29", "page": 27, "predicted": "C01", "confidence": 0.8900678157806396}
+{"text": "SQUASH ZUCCHINI", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0027-39", "page": 27, "predicted": "C02", "confidence": 0.5599710941314697}
+{"text": "GRADE A MED 18PK EG", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0028-5", "page": 28, "predicted": "C08", "confidence": 0.28374770283699036}
+{"text": "OLD ORCHARD 20% APPL", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0028-10", "page": 28, "predicted": "C01", "confidence": 0.40393272042274475}
+{"text": "ECKRICH SMK SAUS", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0028-17", "page": 28, "predicted": "C11", "confidence": 0.3290790319442749}
+{"text": "PEPPERS-GREEN", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0028-23", "page": 28, "predicted": "C02", "confidence": 0.3899162709712982}
+{"text": "SHOPPERS VALU MILK W", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0030-6", "page": 30, "predicted": "C05", "confidence": 0.6075634956359863}
+{"text": "COUNTY MARKET ITALI", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0030-11", "page": 30, "predicted": "C11", "confidence": 0.1818445473909378}
+{"text": "EE CORN OIL", "label": 8, "category_id": "C09", "source": "receipt154", "item_id": "page_0030-16", "page": 30, "predicted": "C09", "confidence": 0.7307817935943604}
+{"text": "GRADE A MED 18PK EG", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0031-4", "page": 31, "predicted": "C08", "confidence": 0.28374770283699036}
+{"text": "EE MEDIUM SHELLS", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0031-9", "page": 31, "predicted": "C03", "confidence": 0.3072146773338318}
+{"text": "ABF Ground Pork", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0032-3", "page": 32, "predicted": "C04", "confidence": 0.22373834252357483}
+{"text": "GENERALMILLS", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0033-5", "page": 33, "predicted": "C01", "confidence": 0.24287499487400055}
+{"text": "VEG", "label": 2, "category_id": "C03", "source": "receipt154", "item_id": "page_0033-10", "page": 33, "predicted": "C05", "confidence": 0.23081092536449432}
+{"text": "TOMAT0 ROMA 000000040870", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0034-6", "page": 34, "predicted": "C07", "confidence": 0.5804974436759949}
+{"text": "ORG CARROTS", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0034-11", "page": 34, "predicted": "C02", "confidence": 0.698440432548523}
+{"text": "APPLE JUICE", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0034-16", "page": 34, "predicted": "C08", "confidence": 0.9768049120903015}
+{"text": "CUCUMBERS", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0034-21", "page": 34, "predicted": "C02", "confidence": 0.8256821632385254}
+{"text": "DV INT RE CD", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0034-26", "page": 34, "predicted": "C08", "confidence": 0.30750179290771484}
+{"text": "POTATOES", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0034-30", "page": 34, "predicted": "C02", "confidence": 0.7701414823532104}
+{"text": "SITE MERCH", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0034-35", "page": 34, "predicted": "C12", "confidence": 0.2821104824542999}
+{"text": "GV GRD CUMIN 078742259170", "label": 8, "category_id": "C09", "source": "receipt154", "item_id": "page_0034-39", "page": 34, "predicted": "C08", "confidence": 0.3604767918586731}
+{"text": "V04. Stir-fried String Beans", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0035-7", "page": 35, "predicted": "C03", "confidence": 0.29454678297042847}
+{"text": "Y05. Spicy Dry Pot W.chicken Wings", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0035-10", "page": 35, "predicted": "C07", "confidence": 0.5004390478134155}
+{"text": "FIORA PAPER TOWELS", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0036-8", "page": 36, "predicted": "C12", "confidence": 0.563694953918457}
+{"text": "PUREX", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0036-11", "page": 36, "predicted": "C08", "confidence": 0.28532764315605164}
+{"text": "PANTENE SHMP MCISTUR", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0036-16", "page": 36, "predicted": "C11", "confidence": 0.30675962567329407}
+{"text": "DOLE POTATOES", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0036-22", "page": 36, "predicted": "C02", "confidence": 0.467062771320343}
+{"text": "POTATDES", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0036-27", "page": 36, "predicted": "C11", "confidence": 0.24302642047405243}
+{"text": "YAMS", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0036-28", "page": 36, "predicted": "C01", "confidence": 0.47880735993385315}
+{"text": "LKK PD OYSTER SC", "label": 8, "category_id": "C09", "source": "receipt154", "item_id": "page_0037-3", "page": 37, "predicted": "C11", "confidence": 0.4488767981529236}
+{"text": "ORG CARROT BAG 2LB", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0038-3", "page": 38, "predicted": "C02", "confidence": 0.601469874382019}
+{"text": "HOR pREmIuM SoMEN", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0038-6", "page": 38, "predicted": "C08", "confidence": 0.3585253357887268}
+{"text": "WHITE GARLIC", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0038-11", "page": 38, "predicted": "C09", "confidence": 0.40651264786720276}
+{"text": "GREEN KIWI", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0038-14", "page": 38, "predicted": "C01", "confidence": 0.8339065313339233}
+{"text": "GREEN KIWI", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0038-17", "page": 38, "predicted": "C01", "confidence": 0.8339065313339233}
+{"text": "Hot HOuse cuCumBEr", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0038-20", "page": 38, "predicted": "C02", "confidence": 0.6945637464523315}
+{"text": "GV BRD ROUND 078742285440", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0039-5", "page": 39, "predicted": "C08", "confidence": 0.3833061456680298}
+{"text": "GV BACON", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0039-8", "page": 39, "predicted": "C05", "confidence": 0.31678467988967896}
+{"text": "BR SSG LINKS 078742127630", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0039-13", "page": 39, "predicted": "C07", "confidence": 0.2354261577129364}
+{"text": "GVHOMESTYLE", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0039-16", "page": 39, "predicted": "C02", "confidence": 0.2287483960390091}
+{"text": "BOWI.", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0039-20", "page": 39, "predicted": "C01", "confidence": 0.42772114276885986}
+{"text": "SSMKR APLE", "label": 8, "category_id": "C09", "source": "receipt154", "item_id": "page_0039-23", "page": 39, "predicted": "C02", "confidence": 0.21317249536514282}
+{"text": "SKIPPY RD FA 037600104990", "label": 8, "category_id": "C09", "source": "receipt154", "item_id": "page_0039-27", "page": 39, "predicted": "C10", "confidence": 0.301425963640213}
+{"text": "ApPle JuICE", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0039-30", "page": 39, "predicted": "C08", "confidence": 0.9768049120903015}
+{"text": "EGGS", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0039-34", "page": 39, "predicted": "C05", "confidence": 0.48292970657348633}
+{"text": "EGGS", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0039-38", "page": 39, "predicted": "C05", "confidence": 0.48292970657348633}
+{"text": "KIWI 1LB", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0039-42", "page": 39, "predicted": "C01", "confidence": 0.642550528049469}
+{"text": "ORG BANANAS", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0039-47", "page": 39, "predicted": "C01", "confidence": 0.8217483162879944}
+{"text": "GV BFLOR 12", "label": 2, "category_id": "C03", "source": "receipt154", "item_id": "page_0039-53", "page": 39, "predicted": "C08", "confidence": 0.5773680210113525}
+{"text": "GV CUTCORN", "label": 2, "category_id": "C03", "source": "receipt154", "item_id": "page_0039-55", "page": 39, "predicted": "C08", "confidence": 0.18886984884738922}
+{"text": "CUTCORN", "label": 2, "category_id": "C03", "source": "receipt154", "item_id": "page_0039-60", "page": 39, "predicted": "C09", "confidence": 0.19518648087978363}
+{"text": "CUT OKRA", "label": 2, "category_id": "C03", "source": "receipt154", "item_id": "page_0039-64", "page": 39, "predicted": "C09", "confidence": 0.2994469106197357}
+{"text": "CGRBEAN12 078742237340", "label": 2, "category_id": "C03", "source": "receipt154", "item_id": "page_0039-69", "page": 39, "predicted": "C10", "confidence": 0.3957989811897278}
+{"text": "Oreo PUFFS", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0039-73", "page": 39, "predicted": "C06", "confidence": 0.2947221100330353}
+{"text": "V07. Spicy And Sour Sliced Potatoes", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0040-7", "page": 40, "predicted": "C02", "confidence": 0.5443814396858215}
+{"text": "G18.spicy Dry Pot With Frog Legs", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0040-11", "page": 40, "predicted": "C03", "confidence": 0.24883556365966797}
+{"text": "Zucchini /LB", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0041-3", "page": 41, "predicted": "C02", "confidence": 0.6243768334388733}
+{"text": "Lee Chicken Broth Mix 8oz", "label": 8, "category_id": "C09", "source": "receipt154", "item_id": "page_0041-8", "page": 41, "predicted": "C07", "confidence": 0.39498165249824524}
+{"text": "OLD ORCH GRAPEFT", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0042-5", "page": 42, "predicted": "C08", "confidence": 0.3556351661682129}
+{"text": "FIORA PAPER TOWELS", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0042-10", "page": 42, "predicted": "C12", "confidence": 0.563694953918457}
+{"text": "PEPPERS--GREEN", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0042-19", "page": 42, "predicted": "C02", "confidence": 0.3962685763835907}
+{"text": "SCALN PNCK (BUTR)", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0043-3", "page": 43, "predicted": "C08", "confidence": 0.3068777620792389}
+{"text": "WHITE GARLIC", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0043-8", "page": 43, "predicted": "C09", "confidence": 0.4065124988555908}
+{"text": "Haio udon Guksu", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0043-11", "page": 43, "predicted": "C07", "confidence": 0.29589927196502686}
+{"text": "SNW TOFU FIRM", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0043-14", "page": 43, "predicted": "C08", "confidence": 0.15040579438209534}
+{"text": "P03. Braised Pork Belly", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0045-6", "page": 45, "predicted": "C07", "confidence": 0.1482452005147934}
+{"text": "P02. Stir Fried Chili Peppers W.pork And Eggs", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0045-9", "page": 45, "predicted": "C07", "confidence": 0.4568670392036438}
+{"text": "V07. Spicy And Sour Sliced Potatoes", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0045-14", "page": 45, "predicted": "C02", "confidence": 0.5443814396858215}
+{"text": "White Rice", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0045-18", "page": 45, "predicted": "C07", "confidence": 0.3531884551048279}
+{"text": "Value Ham&Salami Suh", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0046-5", "page": 46, "predicted": "C07", "confidence": 0.39352867007255554}
+{"text": "SKIPPY RSTD HNY", "label": 8, "category_id": "C09", "source": "receipt154", "item_id": "page_0047-5", "page": 47, "predicted": "C10", "confidence": 0.28971847891807556}
+{"text": "SMITHFIELD BACON", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0047-10", "page": 47, "predicted": "C04", "confidence": 0.25577664375305176}
+{"text": "CUCUMBER", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0047-19", "page": 47, "predicted": "C02", "confidence": 0.7545018792152405}
+{"text": "PEPPERS-GREEN", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0047-24", "page": 47, "predicted": "C02", "confidence": 0.3899162709712982}
+{"text": "Braised Pork Belly", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0048-6", "page": 48, "predicted": "C04", "confidence": 0.19203853607177734}
+{"text": "PO2. Stir Fried Chili Peppers W.pork And Eggs", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0048-10", "page": 48, "predicted": "C07", "confidence": 0.47154170274734497}
+{"text": "V07. Spicy And Sour Sliced Potatoes", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0048-15", "page": 48, "predicted": "C02", "confidence": 0.5443814396858215}
+{"text": "White Rice", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0048-19", "page": 48, "predicted": "C07", "confidence": 0.3531884551048279}
+{"text": "Braised Pork Belly", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0049-6", "page": 49, "predicted": "C04", "confidence": 0.19203853607177734}
+{"text": "Stir Fried Chili Peppers W.pork And Eggs", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0049-10", "page": 49, "predicted": "C07", "confidence": 0.42564502358436584}
+{"text": "Spicy And Sour Sliced Potatoes", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0049-15", "page": 49, "predicted": "C02", "confidence": 0.5058737993240356}
+{"text": "White Rice", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0049-20", "page": 49, "predicted": "C07", "confidence": 0.3531884551048279}
+{"text": "Braised Pork Belly", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0050-9", "page": 50, "predicted": "C04", "confidence": 0.19203853607177734}
+{"text": "P02. Stir Fried Chili Peppers W.pork And Eggs", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0050-12", "page": 50, "predicted": "C07", "confidence": 0.4568670392036438}
+{"text": "V07. Spicy And Sour Sliced Potatoes", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0050-16", "page": 50, "predicted": "C02", "confidence": 0.5443814396858215}
+{"text": "White Rice", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0050-20", "page": 50, "predicted": "C07", "confidence": 0.3531884551048279}
+{"text": "GV BRD ROUND 078742285440", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0051-4", "page": 51, "predicted": "C08", "confidence": 0.3833061456680298}
+{"text": "GV BACON", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0051-7", "page": 51, "predicted": "C05", "confidence": 0.31678467988967896}
+{"text": "BR SSG LINKS 078742127630", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0051-12", "page": 51, "predicted": "C07", "confidence": 0.2354261577129364}
+{"text": "GVHOMESTYLE", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0051-15", "page": 51, "predicted": "C02", "confidence": 0.2287483960390091}
+{"text": "BOWL", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0051-19", "page": 51, "predicted": "C11", "confidence": 0.4343286454677582}
+{"text": "SSMKR APLE", "label": 8, "category_id": "C09", "source": "receipt154", "item_id": "page_0051-23", "page": 51, "predicted": "C02", "confidence": 0.21317249536514282}
+{"text": "SKIPPY RD FA 037600104990", "label": 8, "category_id": "C09", "source": "receipt154", "item_id": "page_0051-27", "page": 51, "predicted": "C10", "confidence": 0.301425963640213}
+{"text": "ApPle JuICE", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0051-30", "page": 51, "predicted": "C08", "confidence": 0.976804792881012}
+{"text": "EGGS 18CT", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0051-34", "page": 51, "predicted": "C05", "confidence": 0.6611735224723816}
+{"text": "EGGS 18CT", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0051-37", "page": 51, "predicted": "C05", "confidence": 0.6611735224723816}
+{"text": "KIWI ILB", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0051-41", "page": 51, "predicted": "C01", "confidence": 0.49646034836769104}
+{"text": "ORG BANANAS", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0051-45", "page": 51, "predicted": "C01", "confidence": 0.8217483758926392}
+{"text": "BFLOR 12", "label": 2, "category_id": "C03", "source": "receipt154", "item_id": "page_0051-52", "page": 51, "predicted": "C08", "confidence": 0.4477868676185608}
+{"text": "CUTCORN", "label": 2, "category_id": "C03", "source": "receipt154", "item_id": "page_0051-55", "page": 51, "predicted": "C09", "confidence": 0.19518648087978363}
+{"text": "CUTCORN", "label": 2, "category_id": "C03", "source": "receipt154", "item_id": "page_0051-60", "page": 51, "predicted": "C09", "confidence": 0.19518648087978363}
+{"text": "CUT OKRA", "label": 2, "category_id": "C03", "source": "receipt154", "item_id": "page_0051-64", "page": 51, "predicted": "C09", "confidence": 0.2994469106197357}
+{"text": "CGRBEAN12 078742237340", "label": 2, "category_id": "C03", "source": "receipt154", "item_id": "page_0051-71", "page": 51, "predicted": "C10", "confidence": 0.3957989811897278}
+{"text": "OrEo PUFFS", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0051-73", "page": 51, "predicted": "C06", "confidence": 0.29472213983535767}
+{"text": "Classica Herbal Beef Bone Broth", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0052-6", "page": 52, "predicted": "C04", "confidence": 0.20853953063488007}
+{"text": "Soda", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0052-13", "page": 52, "predicted": "C08", "confidence": 0.9840436577796936}
+{"text": "Classica Herbal Beef Bone Broth", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0053-4", "page": 53, "predicted": "C04", "confidence": 0.20853953063488007}
+{"text": "Soda", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0053-10", "page": 53, "predicted": "C08", "confidence": 0.9840436577796936}
+{"text": "Classica Herbal Beef Bone Broth", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0054-6", "page": 54, "predicted": "C04", "confidence": 0.20853953063488007}
+{"text": "Soda", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0054-11", "page": 54, "predicted": "C08", "confidence": 0.9840436577796936}
+{"text": "Combo Meal", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0055-4", "page": 55, "predicted": "C07", "confidence": 0.2574526369571686}
+{"text": "Dbl Otr Ch Meal", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0056-4", "page": 56, "predicted": "C07", "confidence": 0.4247651994228363}
+{"text": "HANES ATHLET", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0057-2", "page": 57, "predicted": "C07", "confidence": 0.37468066811561584}
+{"text": "Deal worthy", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0057-6", "page": 57, "predicted": "C01", "confidence": 0.29725170135498047}
+{"text": "Brightroom", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0057-10", "page": 57, "predicted": "C02", "confidence": 0.31193414330482483}
+{"text": "003040999 FEBRI E", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0058-5", "page": 58, "predicted": "C07", "confidence": 0.2614194452762604}
+{"text": "003060221 Pal m 1 iv", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0058-7", "page": 58, "predicted": "C08", "confidence": 0.3395949900150299}
+{"text": "DOR 10G", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0059-2", "page": 59, "predicted": "C05", "confidence": 0.2556808590888977}
+{"text": "253060031 up & L", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0059-5", "page": 59, "predicted": "C11", "confidence": 0.32008183002471924}
+{"text": "253060323 up & Lp S9", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0059-7", "page": 59, "predicted": "C11", "confidence": 0.26727694272994995}
+{"text": "2RDBUL", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0060-3", "page": 60, "predicted": "C08", "confidence": 0.2397184818983078}
+{"text": "GG EGGS", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0061-2", "page": 61, "predicted": "C05", "confidence": 0.6953801512718201}
+{"text": "BERRIES", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0062-4", "page": 62, "predicted": "C01", "confidence": 0.8918556571006775}
+{"text": "SPRTTE", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0063-8", "page": 63, "predicted": "C08", "confidence": 0.4745080769062042}
+{"text": "AND TIGHTS", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0064-3", "page": 64, "predicted": "C02", "confidence": 0.18768465518951416}
+{"text": "AND TIGHTS", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0064-7", "page": 64, "predicted": "C02", "confidence": 0.18768465518951416}
+{"text": "FD C00KIES", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0064-12", "page": 64, "predicted": "C05", "confidence": 0.15636184811592102}
+{"text": "FD L0AF CAKE", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0064-15", "page": 64, "predicted": "C06", "confidence": 0.7615495920181274}
+{"text": "GATORADE", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0065-2", "page": 65, "predicted": "C08", "confidence": 0.9775192737579346}
+{"text": "GOLD MEDAL", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0065-5", "page": 65, "predicted": "C01", "confidence": 0.28270331025123596}
+{"text": "Black Sesame Nuts Rice Ball", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0066-4", "page": 66, "predicted": "C09", "confidence": 0.47163644433021545}
+{"text": "LKF Rice Ball Sesame Paste", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0066-7", "page": 66, "predicted": "C09", "confidence": 0.3355368375778198}
+{"text": "LKF Rice Ball Sesame Paste", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0066-10", "page": 66, "predicted": "C09", "confidence": 0.3355368375778198}
+{"text": "Pear Juice With Rock Sue E", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0066-14", "page": 66, "predicted": "C08", "confidence": 0.6955728530883789}
+{"text": "Shuttlecock-Feather (CRCE)", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0067-2", "page": 67, "predicted": "C10", "confidence": 0.3095574676990509}
+{"text": "Squash Ball (CRCE)", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0068-2", "page": 68, "predicted": "C02", "confidence": 0.22865933179855347}
+{"text": "4item", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0069-3", "page": 69, "predicted": "C08", "confidence": 0.2531450688838959}
+{"text": "FINGER COMBO", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0070-6", "page": 70, "predicted": "C11", "confidence": 0.18325769901275635}
+{"text": "Dinner", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0071-6", "page": 71, "predicted": "C11", "confidence": 0.3167906403541565}
+{"text": "HOT DOG/COKE", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0072-2", "page": 72, "predicted": "C08", "confidence": 0.8168315291404724}
+{"text": "Breaded Tilapia In Sweet & Sour Sauce", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0073-7", "page": 73, "predicted": "C07", "confidence": 0.28022652864456177}
+{"text": "C12 Country Style Vegetable & Pork Casserole", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0073-11", "page": 73, "predicted": "C07", "confidence": 0.3435208797454834}
+{"text": "LG Pasta ( 1 topping", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0074-3", "page": 74, "predicted": "C07", "confidence": 0.8314774632453918}
+{"text": "LG Pizza", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0075-2", "page": 75, "predicted": "C07", "confidence": 0.7021772265434265}
+{"text": "LG Pasta", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0075-5", "page": 75, "predicted": "C07", "confidence": 0.846373975276947}
+{"text": "LG Pasta", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0076-3", "page": 76, "predicted": "C07", "confidence": 0.846373975276947}
+{"text": "Philly Cheesesteak", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0077-3", "page": 77, "predicted": "C05", "confidence": 0.4216676950454712}
+{"text": "TURKEY PROV", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0078-8", "page": 78, "predicted": "C09", "confidence": 0.2658018171787262}
+{"text": "Lemon Garlic Scampi Shrimp", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0079-3", "page": 79, "predicted": "C09", "confidence": 0.2798749506473541}
+{"text": "Crispy Pork In Sweet & Sour Glaze", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0080-8", "page": 80, "predicted": "C06", "confidence": 0.2938136160373688}
+{"text": "D6 Chef Special Fish Fillet In Spicy Sauce", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0080-12", "page": 80, "predicted": "C07", "confidence": 0.6528382897377014}
+{"text": "Wok Fried Eggplant In Garlic Chili Sauce (Spicy)", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0080-18", "page": 80, "predicted": "C07", "confidence": 0.4513283371925354}
+{"text": "Coconut Jelly", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0080-23", "page": 80, "predicted": "C09", "confidence": 0.5790009498596191}
+{"text": "B1 Crispy Pork In Sweet & Sour Glaze", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0081-10", "page": 81, "predicted": "C06", "confidence": 0.3074552118778229}
+{"text": "D6 Chef Special Fish Fillet In Spicy Sauce", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0081-14", "page": 81, "predicted": "C07", "confidence": 0.6528382897377014}
+{"text": "F7 Wok Fried Eggplant In Garlic Chili Sauce (Spicy)", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0081-20", "page": 81, "predicted": "C07", "confidence": 0.6136490702629089}
+{"text": "Coconut Jelly", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0081-25", "page": 81, "predicted": "C09", "confidence": 0.5790009498596191}
+{"text": "Braised Pork Feet", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0082-4", "page": 82, "predicted": "C04", "confidence": 0.30555662512779236}
+{"text": "DBL Qtr Ch Dlx Meal", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0083-2", "page": 83, "predicted": "C07", "confidence": 0.35930269956588745}
+{"text": "TURKEY PROV", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0084-3", "page": 84, "predicted": "C09", "confidence": 0.2658018171787262}
+{"text": "Spicy Crispy Dried Anchovies(spicy)", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0085-9", "page": 85, "predicted": "C07", "confidence": 0.3491511642932892}
+{"text": "D7 Country Wok Fried Pork Belly W. Scrambled Egg & Long Pepper (Spicy)", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0085-13", "page": 85, "predicted": "C07", "confidence": 0.30278515815734863}
+{"text": "F9 Tomato & Scrambled Egg", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0085-18", "page": 85, "predicted": "C07", "confidence": 0.39820876717567444}
+{"text": "LG Panini", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0086-2", "page": 86, "predicted": "C07", "confidence": 0.37663573026657104}
+{"text": "LG Pasta", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0087-3", "page": 87, "predicted": "C07", "confidence": 0.846373975276947}
+{"text": "TWSTD CHURRO", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0088-5", "page": 88, "predicted": "C11", "confidence": 0.38042542338371277}
+{"text": "HOT DOG/COKE", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0088-8", "page": 88, "predicted": "C08", "confidence": 0.8168312907218933}
+{"text": "Scotch", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0089-7", "page": 89, "predicted": "C09", "confidence": 0.31642404198646545}
+{"text": "WATER", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0090-4", "page": 90, "predicted": "C08", "confidence": 0.9626346230506897}
+{"text": "HAAGEN DAZS", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0091-4", "page": 91, "predicted": "C11", "confidence": 0.2223796248435974}
+{"text": "GG EGGS", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0091-7", "page": 91, "predicted": "C05", "confidence": 0.6953801512718201}
+{"text": "Sargento", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0091-10", "page": 91, "predicted": "C11", "confidence": 0.4596313238143921}
+{"text": "GG BEEF", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0091-13", "page": 91, "predicted": "C04", "confidence": 0.2972606122493744}
+{"text": "GG BEANS", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0091-16", "page": 91, "predicted": "C03", "confidence": 0.526676595211029}
+{"text": "BERRIES", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0091-19", "page": 91, "predicted": "C01", "confidence": 0.8918556571006775}
+{"text": "FD LOAF", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0091-22", "page": 91, "predicted": "C06", "confidence": 0.5069001913070679}
+{"text": "TR0PICANA", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0092-4", "page": 92, "predicted": "C11", "confidence": 0.21189415454864502}
+{"text": "up & up", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0092-8", "page": 92, "predicted": "C11", "confidence": 0.5167341232299805}
+{"text": "Studo Artfct", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0092-12", "page": 92, "predicted": "C07", "confidence": 0.17418883740901947}
+{"text": "CG BUTTER", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0093-4", "page": 93, "predicted": "C05", "confidence": 0.47292637825012207}
+{"text": "CHEESE", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0093-7", "page": 93, "predicted": "C05", "confidence": 0.9342507719993591}
+{"text": "Goo &Gather", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0093-12", "page": 93, "predicted": "C08", "confidence": 0.19977261126041412}
+{"text": "MP BACON", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0093-16", "page": 93, "predicted": "C05", "confidence": 0.15541307628154755}
+{"text": "GG MILK", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0093-19", "page": 93, "predicted": "C05", "confidence": 0.8886191844940186}
+{"text": "253052200 up & up", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0094-6", "page": 94, "predicted": "C11", "confidence": 0.3532600700855255}
+{"text": "GG W TER", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0095-3", "page": 95, "predicted": "C05", "confidence": 0.2692604959011078}
+{"text": "Sargeno", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0095-7", "page": 95, "predicted": "C07", "confidence": 0.6800323724746704}
+{"text": "Ro0m Essntls", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0096-2", "page": 96, "predicted": "C01", "confidence": 0.20327116549015045}
+{"text": "GG EGGS", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0097-2", "page": 97, "predicted": "C05", "confidence": 0.6953801512718201}
+{"text": "SIMPLY", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0098-4", "page": 98, "predicted": "C01", "confidence": 0.29802006483078003}
+{"text": "TROP FRUIT", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0100-4", "page": 100, "predicted": "C01", "confidence": 0.900657057762146}
+{"text": "APPLES", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0100-7", "page": 100, "predicted": "C01", "confidence": 0.9665414094924927}
+{"text": "GG YOGURT", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0100-10", "page": 100, "predicted": "C05", "confidence": 0.9477192163467407}
+{"text": "GG AVOCADO", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0100-13", "page": 100, "predicted": "C01", "confidence": 0.2730196416378021}
+{"text": "Ib Classica Herbal Beef Bone Broth", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0101-4", "page": 101, "predicted": "C08", "confidence": 0.1932842880487442}
+{"text": "Chinese Drink", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0101-8", "page": 101, "predicted": "C08", "confidence": 0.8962474465370178}
+{"text": "Classica Herbal Beef Bone Broth", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0102-4", "page": 102, "predicted": "C04", "confidence": 0.20853953063488007}
+{"text": "Chinese Drink", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0102-9", "page": 102, "predicted": "C08", "confidence": 0.8962474465370178}
+{"text": "MoDouble Ml Deal", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0103-7", "page": 103, "predicted": "C01", "confidence": 0.29357942938804626}
+{"text": "Item Combo Meal", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0104-5", "page": 104, "predicted": "C07", "confidence": 0.223260760307312}
+{"text": "Combo Meal", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0104-20", "page": 104, "predicted": "C07", "confidence": 0.2574526369571686}
+{"text": "He day", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0105-3", "page": 105, "predicted": "C01", "confidence": 0.20320771634578705}
+{"text": "288070477 HAAGEN DAZS", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0105-8", "page": 105, "predicted": "C10", "confidence": 0.35888633131980896}
+{"text": "284020008 GG MILK", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0105-11", "page": 105, "predicted": "C05", "confidence": 0.6059501767158508}
+{"text": "Classica Herbal Beef Bone Broth", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0106-5", "page": 106, "predicted": "C04", "confidence": 0.20853953063488007}
+{"text": "Chinese Drink", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0106-11", "page": 106, "predicted": "C08", "confidence": 0.8962474465370178}
+{"text": "Combo Meal", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0107-3", "page": 107, "predicted": "C07", "confidence": 0.2574526369571686}
+{"text": "Nugget 10pc", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0107-18", "page": 107, "predicted": "C10", "confidence": 0.24449791014194489}
+{"text": "MoChicken Meal Deal", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0108-7", "page": 108, "predicted": "C07", "confidence": 0.3152274787425995}
+{"text": "SPRITE", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0109-3", "page": 109, "predicted": "C01", "confidence": 0.4489457905292511}
+{"text": "LIFEWAY", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0109-7", "page": 109, "predicted": "C11", "confidence": 0.33112016320228577}
+{"text": "GG MILK", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0109-10", "page": 109, "predicted": "C05", "confidence": 0.8886191844940186}
+{"text": "Ib Classica Herbal Beef Bone Broth", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0110-4", "page": 110, "predicted": "C08", "confidence": 0.1932842880487442}
+{"text": "Chinese Drink", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0110-11", "page": 110, "predicted": "C08", "confidence": 0.8962474465370178}
+{"text": "ICE MOSPRING WATER", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0111-5", "page": 111, "predicted": "C08", "confidence": 0.8929784297943115}
+{"text": "BONELESS LOIN /SHA", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0111-6", "page": 111, "predicted": "C12", "confidence": 0.18238623440265656}
+{"text": "MF MOCHI ICE CHOCO", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0111-11", "page": 111, "predicted": "C07", "confidence": 0.5316559672355652}
+{"text": "EYE OF ROUND /SHAB", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0111-14", "page": 111, "predicted": "C01", "confidence": 0.1849375069141388}
+{"text": "UNAGI KABAYAKI", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0111-16", "page": 111, "predicted": "C07", "confidence": 0.2179976999759674}
+{"text": "SURF CLAM", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0111-19", "page": 111, "predicted": "C12", "confidence": 0.3415603041648865}
+{"text": "MF MOCHI CHOCO ICE", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0111-21", "page": 111, "predicted": "C07", "confidence": 0.5013835430145264}
+{"text": "MT MOCHI GREEN TEA", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0111-24", "page": 111, "predicted": "C08", "confidence": 0.44470489025115967}
+{"text": "MF MOCHI MANGO ICE", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0111-27", "page": 111, "predicted": "C07", "confidence": 0.24056676030158997}
+{"text": "MT MOCHI VANAILLA", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0111-31", "page": 111, "predicted": "C07", "confidence": 0.591713011264801}
+{"text": "MY MOCHI COFFEE", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0111-32", "page": 111, "predicted": "C07", "confidence": 0.3327038288116455}
+{"text": "MONAKA STRWBERY", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0111-37", "page": 111, "predicted": "C05", "confidence": 0.40330052375793457}
+{"text": "JINGA JPN STY SWD", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0111-40", "page": 111, "predicted": "C07", "confidence": 0.31432873010635376}
+{"text": "McDouble M) Deal", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0112-9", "page": 112, "predicted": "C05", "confidence": 0.17033103108406067}
+{"text": "Mozz Fries", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0113-5", "page": 113, "predicted": "C07", "confidence": 0.22037047147750854}
+{"text": "Nugget", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0113-11", "page": 113, "predicted": "C02", "confidence": 0.3584064245223999}
+{"text": "Crispy Pork In Sweet & Sour Glaze", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0114-8", "page": 114, "predicted": "C06", "confidence": 0.2938136160373688}
+{"text": "Wok Fried Beef Tongue W. Tea Tree Mushroom", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0114-14", "page": 114, "predicted": "C02", "confidence": 0.20467813313007355}
+{"text": "Chili Green Bean (Spicy)", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0114-19", "page": 114, "predicted": "C03", "confidence": 0.27468040585517883}
+{"text": "Napa Cabbage W. Dry Prawn", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0114-22", "page": 114, "predicted": "C02", "confidence": 0.3777277171611786}
+{"text": "Wok Fried Beef W . Cilantro & Chili (Spicy)", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0114-26", "page": 114, "predicted": "C07", "confidence": 0.46934425830841064}
+{"text": "E24 Spicy Prawn Dry Pot (Spicy)", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0114-30", "page": 114, "predicted": "C02", "confidence": 0.24599957466125488}
+{"text": "Stewed Pork Belly & Vermicelli", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0114-36", "page": 114, "predicted": "C07", "confidence": 0.35186755657196045}
+{"text": "McChicken Meal Deal", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0115-6", "page": 115, "predicted": "C11", "confidence": 0.27670860290527344}
+{"text": "Ib Classica Herbal Beef Bone Broth", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0116-5", "page": 116, "predicted": "C08", "confidence": 0.1932842880487442}
+{"text": "Chinese Drink", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0116-10", "page": 116, "predicted": "C08", "confidence": 0.8962474465370178}
+{"text": "BNLS CHUCK ROAST", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0117-11", "page": 117, "predicted": "C06", "confidence": 0.18869249522686005}
+{"text": "CHOICE PETITE SIRLIO", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0117-17", "page": 117, "predicted": "C11", "confidence": 0.1783304214477539}
+{"text": "BUTTERFLY CHOPS", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0117-25", "page": 117, "predicted": "C02", "confidence": 0.2670474350452423}
+{"text": "KALE BUNCH", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0118-5", "page": 118, "predicted": "C02", "confidence": 0.5160036087036133}
+{"text": "MILK", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0118-9", "page": 118, "predicted": "C05", "confidence": 0.8998394012451172}
+{"text": "CARA CARA 3 LB", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0118-13", "page": 118, "predicted": "C08", "confidence": 0.21809783577919006}
+{"text": "PRK SPARE RIB", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0118-17", "page": 118, "predicted": "C07", "confidence": 0.18898019194602966}
+{"text": "SWEET POTATO", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0118-20", "page": 118, "predicted": "C02", "confidence": 0.7552786469459534}
+{"text": "BLACKBERRIES", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0118-28", "page": 118, "predicted": "C01", "confidence": 0.8436062335968018}
+{"text": "GRANNY SMITH", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0118-34", "page": 118, "predicted": "C01", "confidence": 0.310651570558548}
+{"text": "GOODWIPES", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0118-39", "page": 118, "predicted": "C02", "confidence": 0.3920583426952362}
+{"text": "ECK SAUSAGE", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0118-45", "page": 118, "predicted": "C09", "confidence": 0.20253954827785492}
+{"text": "SORBET", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0118-53", "page": 118, "predicted": "C06", "confidence": 0.16914886236190796}
+{"text": "ICE CREAM", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0118-61", "page": 118, "predicted": "C06", "confidence": 0.29690197110176086}
+{"text": "S EVRDY BASKET FILTE", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0119-7", "page": 119, "predicted": "C08", "confidence": 0.667059063911438}
+{"text": "LEWIS MIXED SEED", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0119-12", "page": 119, "predicted": "C03", "confidence": 0.27059048414230347}
+{"text": "EE 8 ROLL TOWELS FUL", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0119-15", "page": 119, "predicted": "C12", "confidence": 0.46779632568359375}
+{"text": "SIRLOIN STEAK", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0119-20", "page": 119, "predicted": "C04", "confidence": 0.20504118502140045}
+{"text": "APPLE PINK LADY", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0119-27", "page": 119, "predicted": "C01", "confidence": 0.8433165550231934}
+{"text": "GRAPES-BLACK CV", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0119-34", "page": 119, "predicted": "C01", "confidence": 0.3541281819343567}
+{"text": "RASPBERRIES", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0119-45", "page": 119, "predicted": "C01", "confidence": 0.869617760181427}
+{"text": "LEAF LET GREEN", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0119-49", "page": 119, "predicted": "C02", "confidence": 0.6529695987701416}
+{"text": "PEPPETR POBLANO", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0119-55", "page": 119, "predicted": "C11", "confidence": 0.3464987576007843}
+{"text": "Crispy Pork In Sweet & Sour Glaze", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0120-10", "page": 120, "predicted": "C06", "confidence": 0.2938136160373688}
+{"text": "Wok Fried Beef Tongue W. Tea Tree Mushroom", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0120-14", "page": 120, "predicted": "C02", "confidence": 0.20467813313007355}
+{"text": "Chili Green Bean (Spicy)", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0120-19", "page": 120, "predicted": "C03", "confidence": 0.27468040585517883}
+{"text": "Napa Cabbage W. Dry Prawn", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0120-23", "page": 120, "predicted": "C02", "confidence": 0.3777277171611786}
+{"text": "Wok Fried Beef W . Cilantro & Chili (Spicy)", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0120-27", "page": 120, "predicted": "C07", "confidence": 0.46934425830841064}
+{"text": "Spicy Prawn Dry Pot (Spicy)", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0120-32", "page": 120, "predicted": "C07", "confidence": 0.2224239557981491}
+{"text": "Stewed Pork Belly & Vermicelli", "label": 9, "category_id": "C10", "source": "receipt154", "item_id": "page_0120-37", "page": 120, "predicted": "C07", "confidence": 0.35186755657196045}
+{"text": "SHOPPERS VALU MILK W", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0121-8", "page": 121, "predicted": "C05", "confidence": 0.6075634956359863}
+{"text": "SLICED PORK BELLY", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0121-11", "page": 121, "predicted": "C02", "confidence": 0.18312324583530426}
+{"text": "APPLE-GALA", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0121-20", "page": 121, "predicted": "C01", "confidence": 0.6267645359039307}
+{"text": "PEPPERS-GREEN", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0121-28", "page": 121, "predicted": "C02", "confidence": 0.3899162709712982}
+{"text": "31/40 P&D RAW SHRIMP", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0121-33", "page": 121, "predicted": "C07", "confidence": 0.355044424533844}
+{"text": "GRADE A MED 18PK EG", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0122-9", "page": 122, "predicted": "C08", "confidence": 0.28374770283699036}
+{"text": "Q-TIPS COTTON SW", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0122-12", "page": 122, "predicted": "C12", "confidence": 0.36451274156570435}
+{"text": "SMITHFIELD BACON", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0122-17", "page": 122, "predicted": "C04", "confidence": 0.25577664375305176}
+{"text": "CHOICE BNLS CHUCK DE", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0122-25", "page": 122, "predicted": "C11", "confidence": 0.2164439707994461}
+{"text": "APPLE PINK", "label": 0, "category_id": "C01", "source": "receipt154", "item_id": "page_0122-33", "page": 122, "predicted": "C01", "confidence": 0.8623010516166687}
+{"text": "ONION RED", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0122-41", "page": 122, "predicted": "C02", "confidence": 0.7861490845680237}
+{"text": "BEANS GREEN", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0122-48", "page": 122, "predicted": "C03", "confidence": 0.44282805919647217}
+{"text": "LETTUCE ROMAINE", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0122-55", "page": 122, "predicted": "C02", "confidence": 0.59660804271698}
+{"text": "HOT CHICKEN", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0123-2", "page": 123, "predicted": "C07", "confidence": 0.5113888382911682}
+{"text": "NISSIN", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0123-5", "page": 123, "predicted": "C01", "confidence": 0.2945778965950012}
+{"text": "BIBIGO", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0123-8", "page": 123, "predicted": "C08", "confidence": 0.20779258012771606}
+{"text": "Ib Classica Herbal Beef Bone Broth", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0124-7", "page": 124, "predicted": "C08", "confidence": 0.1932842880487442}
+{"text": "Chinese Drink", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0124-11", "page": 124, "predicted": "C08", "confidence": 0.8962474465370178}
+{"text": "Ib Rich Curry", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0125-7", "page": 125, "predicted": "C06", "confidence": 0.19127550721168518}
+{"text": "Chinese Drink", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0125-11", "page": 125, "predicted": "C08", "confidence": 0.8962474465370178}
+{"text": "FD C00KIES", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0126-4", "page": 126, "predicted": "C05", "confidence": 0.15636184811592102}
+{"text": "FD LOAF CAKE", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0126-7", "page": 126, "predicted": "C06", "confidence": 0.8968510031700134}
+{"text": "FAIRLIFE", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0126-10", "page": 126, "predicted": "C11", "confidence": 0.20954002439975739}
+{"text": "GG MILK", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0126-13", "page": 126, "predicted": "C05", "confidence": 0.8886191844940186}
+{"text": "Northeast Malatang", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0127-6", "page": 127, "predicted": "C11", "confidence": 0.19804507493972778}
+{"text": "Chinese Drink", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0127-9", "page": 127, "predicted": "C08", "confidence": 0.8962474465370178}
+{"text": "PARFAIT CUP", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0128-6", "page": 128, "predicted": "C08", "confidence": 0.41573765873908997}
+{"text": "HD&SHLDRS CLASSI", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0128-12", "page": 128, "predicted": "C05", "confidence": 0.13889168202877045}
+{"text": "DR BRON ORG BAR SOAP", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0128-19", "page": 128, "predicted": "C12", "confidence": 0.784224808216095}
+{"text": "DR BRONNER SOAP BAR", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0128-23", "page": 128, "predicted": "C12", "confidence": 0.7830202579498291}
+{"text": "DR BS BAR SOAP ORG E", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0128-27", "page": 128, "predicted": "C12", "confidence": 0.6780361533164978}
+{"text": "DR BS BAR SOAP ORG M", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0128-31", "page": 128, "predicted": "C12", "confidence": 0.7247015237808228}
+{"text": "DR BS LVNDR SOAP", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0128-35", "page": 128, "predicted": "C12", "confidence": 0.7939844727516174}
+{"text": "DRBS PPRMNT SOAP", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0128-39", "page": 128, "predicted": "C12", "confidence": 0.9222790002822876}
+{"text": "ORG BAR SOAP", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0128-43", "page": 128, "predicted": "C12", "confidence": 0.8967938423156738}
+{"text": "CHEF SPECIAL", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0128-47", "page": 128, "predicted": "C07", "confidence": 0.2540878653526306}
+{"text": "CHEF SPECIAL", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0128-50", "page": 128, "predicted": "C07", "confidence": 0.2540878653526306}
+{"text": "SEAWOOD SALAD", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0128-54", "page": 128, "predicted": "C09", "confidence": 0.5302561521530151}
+{"text": "COOKIES AND CREME M", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0129-6", "page": 129, "predicted": "C06", "confidence": 0.9061355590820312}
+{"text": "SEASONEDI CORN", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0129-14", "page": 129, "predicted": "C03", "confidence": 0.7714921832084656}
+{"text": "ON/LITTL. SMOKIES", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0129-23", "page": 129, "predicted": "C08", "confidence": 0.3000466823577881}
+{"text": "BONLS RIBEVE CHP", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0129-26", "page": 129, "predicted": "C07", "confidence": 0.5002517700195312}
+{"text": "PORK RIB CHOPS", "label": 3, "category_id": "C04", "source": "receipt154", "item_id": "page_0129-32", "page": 129, "predicted": "C04", "confidence": 0.2111431211233139}
+{"text": "DR BRON ORG BAR SOAP", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0129-41", "page": 129, "predicted": "C12", "confidence": 0.784224808216095}
+{"text": "DR BRONNER SOAP BAR", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0129-44", "page": 129, "predicted": "C12", "confidence": 0.7830202579498291}
+{"text": "DR BS BAR SOAP ORG E", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0129-47", "page": 129, "predicted": "C12", "confidence": 0.6780361533164978}
+{"text": "DR BS BAR SOAP ORG M", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0129-50", "page": 129, "predicted": "C12", "confidence": 0.7247015237808228}
+{"text": "DR BS LVNCIR SOAP", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0129-53", "page": 129, "predicted": "C12", "confidence": 0.7531625628471375}
+{"text": "DRBS PPRIMNT SOAP", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0129-56", "page": 129, "predicted": "C12", "confidence": 0.8451740741729736}
+{"text": "ORG BAR SCMP", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0129-58", "page": 129, "predicted": "C08", "confidence": 0.24883511662483215}
+{"text": "DUMPLING GYOZA", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0129-61", "page": 129, "predicted": "C07", "confidence": 0.28481951355934143}
+{"text": "DUMPLING GYOZA", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0129-62", "page": 129, "predicted": "C07", "confidence": 0.28481951355934143}
+{"text": "Ib Classica Herbal Beef Bone Broth", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0130-4", "page": 130, "predicted": "C08", "confidence": 0.1932842880487442}
+{"text": "Chinese Drink", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0130-10", "page": 130, "predicted": "C08", "confidence": 0.8962474465370178}
+{"text": "6PK SQUARE RED VELVE", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0131-5", "page": 131, "predicted": "C01", "confidence": 0.1648804247379303}
+{"text": "SPARKLE 6 DR WHTE PA", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0131-9", "page": 131, "predicted": "C08", "confidence": 0.4999133050441742}
+{"text": "DR BRON ORG BAR SOAP", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0131-14", "page": 131, "predicted": "C12", "confidence": 0.784224808216095}
+{"text": "DR BRONNER SOAP BAR", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0131-18", "page": 131, "predicted": "C12", "confidence": 0.7830202579498291}
+{"text": "DR BS BAR SOAP ORG M", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0131-22", "page": 131, "predicted": "C12", "confidence": 0.7247015237808228}
+{"text": "DR BS LVNDR SOAP", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0131-26", "page": 131, "predicted": "C12", "confidence": 0.7939844727516174}
+{"text": "DRBS PPRMNT SOAP", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0131-30", "page": 131, "predicted": "C12", "confidence": 0.9222790002822876}
+{"text": "CHEF SPECIAL", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0131-35", "page": 131, "predicted": "C07", "confidence": 0.25408780574798584}
+{"text": "CHEF SPECIAL", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0131-39", "page": 131, "predicted": "C07", "confidence": 0.2540878653526306}
+{"text": "CHEF SPECIAL", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0131-45", "page": 131, "predicted": "C07", "confidence": 0.25408780574798584}
+{"text": "COOKED SALMON ROLL", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0131-50", "page": 131, "predicted": "C04", "confidence": 0.7976672053337097}
+{"text": "SEAWOOD SALAD", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0131-53", "page": 131, "predicted": "C09", "confidence": 0.5302561521530151}
+{"text": "VEGETABLE CRUNCHY RO", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0131-57", "page": 131, "predicted": "C03", "confidence": 0.48509666323661804}
+{"text": "GTS GOLDEN PINEAPPLE", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0132-7", "page": 132, "predicted": "C01", "confidence": 0.5998887419700623}
+{"text": "ORG VALLY UHT WHOLE", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0133-5", "page": 133, "predicted": "C09", "confidence": 0.16708029806613922}
+{"text": "ORG VALLY UHT WHOLE", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0134-4", "page": 134, "predicted": "C09", "confidence": 0.16708029806613922}
+{"text": "PARFAIT CUP", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0135-6", "page": 135, "predicted": "C08", "confidence": 0.41573747992515564}
+{"text": "PARFAIT CUP", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0135-11", "page": 135, "predicted": "C08", "confidence": 0.41573747992515564}
+{"text": "PLAIN CHEESECAKE", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0135-18", "page": 135, "predicted": "C05", "confidence": 0.5260957479476929}
+{"text": "TURTLE CHEESECAKE", "label": 5, "category_id": "C06", "source": "receipt154", "item_id": "page_0135-23", "page": 135, "predicted": "C05", "confidence": 0.32221508026123047}
+{"text": "JML ST PORK NOODLE", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0139-2", "page": 139, "predicted": "C07", "confidence": 0.6494181752204895}
+{"text": "TODAYS FARM JUMBO", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0139-5", "page": 139, "predicted": "C05", "confidence": 0.29438522458076477}
+{"text": "AMITY WMNS FLP", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0140-6", "page": 140, "predicted": "C08", "confidence": 0.3426189720630646}
+{"text": "SPRITE NR PLASTI", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0140-10", "page": 140, "predicted": "C08", "confidence": 0.3416343033313751}
+{"text": "MM LMND 20Z", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0140-15", "page": 140, "predicted": "C08", "confidence": 0.2255469262599945}
+{"text": "Sc Sreen Pepper Beef Flv", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0141-6", "page": 141, "predicted": "C07", "confidence": 0.2654978632926941}
+{"text": "Prine Carottse 21b", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0141-9", "page": 141, "predicted": "C08", "confidence": 0.30762776732444763}
+{"text": "Baby Bok Choy", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0141-12", "page": 141, "predicted": "C06", "confidence": 0.3409135043621063}
+{"text": "Brightroom", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0142-3", "page": 142, "predicted": "C02", "confidence": 0.31193414330482483}
+{"text": "Sprite 355ml", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0143-5", "page": 143, "predicted": "C08", "confidence": 0.728984534740448}
+{"text": "Milk", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0144-5", "page": 144, "predicted": "C05", "confidence": 0.8998394012451172}
+{"text": "Sprite 355ml", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0145-6", "page": 145, "predicted": "C08", "confidence": 0.728984534740448}
+{"text": "Sprite 355ml", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0147-3", "page": 147, "predicted": "C08", "confidence": 0.728984534740448}
+{"text": "JML GOLDEN BEEF", "label": 6, "category_id": "C07", "source": "receipt154", "item_id": "page_0148-3", "page": 148, "predicted": "C04", "confidence": 0.2577355206012726}
+{"text": "MS PILLOW", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0149-8", "page": 149, "predicted": "C05", "confidence": 0.3117828369140625}
+{"text": "GV NAT SR CM", "label": 4, "category_id": "C05", "source": "receipt154", "item_id": "page_0149-12", "page": 149, "predicted": "C08", "confidence": 0.3085476756095886}
+{"text": "WHL CARROTS", "label": 1, "category_id": "C02", "source": "receipt154", "item_id": "page_0149-17", "page": 149, "predicted": "C02", "confidence": 0.6851510405540466}
+{"text": "8IN SCISSOR", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0149-20", "page": 149, "predicted": "C02", "confidence": 0.20741455256938934}
+{"text": "BWI ROLL", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0149-23", "page": 149, "predicted": "C01", "confidence": 0.2763010263442993}
+{"text": "BH ROLL", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0149-26", "page": 149, "predicted": "C01", "confidence": 0.1766974776983261}
+{"text": "BW I ROLL", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0149-30", "page": 149, "predicted": "C01", "confidence": 0.33216074109077454}
+{"text": "Lnirces", "label": 10, "category_id": "C11", "source": "receipt154", "item_id": "page_0150-5", "page": 150, "predicted": "C11", "confidence": 0.5224316120147705}
+{"text": "Sprite 355ml", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0151-5", "page": 151, "predicted": "C08", "confidence": 0.7289848327636719}
+{"text": "Sprite 355ml", "label": 7, "category_id": "C08", "source": "receipt154", "item_id": "page_0152-3", "page": 152, "predicted": "C08", "confidence": 0.728984534740448}
+{"text": "JAPONESQUE", "label": 11, "category_id": "C12", "source": "receipt154", "item_id": "page_0154-4", "page": 154, "predicted": "C10", "confidence": 0.3692350387573242}
