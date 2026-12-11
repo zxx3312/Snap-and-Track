@@ -38,11 +38,18 @@ md('''
 ## 1. 安装固定依赖
 
 保留 Colab 自带的 PyTorch，不安装 Paddle GPU/CUDA 包。若提示已加载库版本改变，按提示重启会话后重新运行。
+本 notebook 专用于 OCR；安装步骤会移除无需使用的 `langchain` 和 `langchain-community`，
+避免 PaddleX 3.3.2 导入已被新版 LangChain 移除的 `langchain.docstore`。
+若当前会话已经出现这个报错，先运行安装单元格，再选择「运行时 → 重启会话」，然后从第 1 节重新运行。
+重启后第 2 节会生成新的输出目录；无需重新上传 Drive 中的图片和模型。
 ''')
 requirements = (ROOT / "requirements-ocr.txt").read_text(encoding="utf-8")
 cells.append(nbf.v4.new_code_cell("%%writefile /content/requirements-ocr.txt\n" + requirements))
 code('''
 %pip install -q -r /content/requirements-ocr.txt
+# These optional retrieval packages are unused by this OCR-only application.
+# PaddleX 3.3.2 eagerly imports their legacy APIs when they are installed.
+%pip uninstall -y langchain langchain-community
 ''')
 code('''
 import os
@@ -56,6 +63,13 @@ import pandas as pd
 if np.__version__ != version("numpy") or pd.__version__ != version("pandas"):
     raise RuntimeError("依赖已安装，但旧版本仍在内存中。请在 Colab 菜单重启会话，再从第 1 节运行。")
 import torch
+# Fail early, before mounting Drive, extracting images or loading model weights.
+try:
+    from paddleocr import PaddleOCR
+except ModuleNotFoundError as error:
+    if error.name and error.name.startswith("langchain"):
+        raise RuntimeError("PaddleX 检测到了旧的 LangChain 导入状态。请运行安装单元格，重启会话，再从第 1 节运行。") from error
+    raise
 print("Python/PaddleOCR/Transformers:")
 import sys
 print(sys.version.split()[0], version("paddleocr"), version("transformers"))

@@ -87,6 +87,9 @@ Colab notebook 默认运行完整 154 张图片：上传 `receipt_images_154.zip
 `MyDrive/Snap-and-Track/data/`，上传模型包到 `MyDrive/Snap-and-Track/models/`，然后依次运行 notebook。
 `PAGE_NUMBERS=None`、`OCR_ONLY=False` 已设好。图片会解压到 Colab 本地，每页结果保存在 Drive 的新 `runs/` 目录。
 完成后下载最后一节生成的 `*_results.zip`，并保存带运行输出的 `.ipynb`；中断时可将 `RESUME_FROM` 指向 Drive 上的旧运行目录续跑。
+若 Colab 报 `No module named 'langchain.docstore'`，运行 `%pip uninstall -y langchain langchain-community`，
+然后重启会话并从第 1 节重新运行。PaddleX 3.3.2 的可选检索模块使用旧版 LangChain 接口，
+本 OCR 流程不需要这两个包；notebook 安装单元格已加入此处理，并在读取数据前检查 PaddleOCR 导入。
 省略 `--pages` 时续跑全部页。Notebook 中对应设置是 `RESUME_FROM`。不同处理版本的复用记录逐页保存。
 `complete` 表示全部所选页处理完毕，`needs_review` 页仍需人工检查；二者不等于评估通过。
 开发与最终测试小票应事先分开，最终测试结果不能用于调参。以上输出是预测，不是 ground truth 或最终评估分数。
