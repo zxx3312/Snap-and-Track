@@ -1,0 +1,11 @@
+# CPU OCR avoids installing a second CUDA stack alongside Colab's PyTorch.
+paddlepaddle==3.2.2
+paddleocr==3.3.2
+paddlex==3.3.2
+PyMuPDF==1.26.6
+numpy==2.2.6
+Pillow==11.3.0
+pandas==2.2.3
+huggingface-hub==0.36.0
+transformers==4.57.3
+# Use the existing PyTorch installation (Colab supplies it).

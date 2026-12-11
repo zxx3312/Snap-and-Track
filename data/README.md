@@ -2,19 +2,10 @@
 
 日常标注、OCR 和模型评估统一读取 **`data/images/`**，共 **154 张 RGB JPG**。
 
-```text
-data/
-├── images/                     # 154 张可直接使用的小票图片
-│   ├── photo_IMG_*.jpg          # 103 张已检查边界的拍摄裁剪图
-│   └── pdf_page_001…051.jpg     # PDF 中的 51 张不同图片
-├── raw/
-│   └── testdata/               # 103 张原始 HEIC，保留手机原文件名
-├── testset.pdf                 # 原始 PDF，52 页，保留供追溯
-├── metadata/
-│   ├── crop_manifest.json      # HEIC 来源、裁剪四角坐标、尺寸和哈希
-│   └── pdf_manifest.json       # PDF 来源页码、尺寸、重复页映射和哈希
-└── README.md
-```
+现有自采 PDF 位于 `data/testset.pdf`。OCR 入口为
+`notebooks/03_paddleocr_layoutlmv3_colab.ipynb` 或 `scripts/run_receipt_ocr.py`；
+预测结果保存到仓库的 `runs/`，与原始文件分开，不能直接作为人工正确答案。
+当前文件被忽略；旧版本中的文件是否仍在 Git 历史中是另一回事，本次未修改提交历史。
 
 ## 图片约定
 
