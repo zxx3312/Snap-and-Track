@@ -1,4 +1,10 @@
 __pycache__/
+node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+*.tsbuildinfo
+.npm-cache/
 .pytest_cache/
 .test_runs/
 pytest-cache-files-*/

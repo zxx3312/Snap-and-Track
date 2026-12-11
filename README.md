@@ -2,6 +2,13 @@
 
 CS 441 小票识别项目。LayoutLMv3 用于识别小票字段，DistilBERT 用于将商品行分到 12 个类别。两个模型均已在公开数据上完成微调。当前分支新增 PaddleOCR → LayoutLMv3 推理接口，支持真实 PDF/图片；商品与金额配对、分类器连接及自采小票评估仍待完成。
 
+## Web frontend
+
+英文单用户前端位于 [`frontend/`](frontend/README.md)，包括上传、核对编辑、消费统计和历史记录，不含模型介绍页。
+运行：`cd frontend` → `npm ci` → `npm run dev`。
+目前支持独立示例工作区、本地文件人工录入、浏览器持久保存和已确认金额统计；真实识别 Web API 尚待接入。
+需求分析、后端依赖和数据约定见 [`docs/frontend_requirements.md`](docs/frontend_requirements.md)。
+
 ## 文件位置
 
 ```text

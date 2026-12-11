@@ -1,0 +1,372 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  ArrowUpRight,
+  Check,
+  CheckCircle2,
+  FileText,
+  Minus,
+  Plus,
+  ScanLine,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
+import { categories, category } from './categories';
+import { displayDate, money, parseMoney } from './domain';
+import type { CategoryId, Receipt } from './types';
+
+export function CategorySelect({
+  value,
+  onChange,
+  label = 'Category',
+}: {
+  value: CategoryId | null;
+  onChange: (v: CategoryId | null) => void;
+  label?: string;
+}) {
+  return (
+    <select
+      aria-label={label}
+      title={category(value)?.definition ?? 'Choose a category'}
+      value={value ?? ''}
+      onChange={(e) => onChange((e.target.value || null) as CategoryId | null)}
+    >
+      <option value="">Choose category</option>
+      {categories.map((c) => (
+        <option key={c.id} value={c.id}>
+          {c.id} · {c.name}
+        </option>
+      ))}
+    </select>
+  );
+}
+export function MoneyInput({
+  value,
+  onChange,
+  label,
+}: {
+  value: number | null;
+  onChange: (n: number | null) => void;
+  label: string;
+}) {
+  const [text, setText] = useState(value === null ? '' : (value / 100).toFixed(2));
+  const focused = useRef(false);
+  useEffect(() => {
+    if (!focused.current) setText(value === null ? '' : (value / 100).toFixed(2));
+  }, [value]);
+  return (
+    <div className="money-input">
+      <span>$</span>
+      <input
+        aria-label={label}
+        inputMode="decimal"
+        placeholder="0.00"
+        value={text}
+        aria-invalid={text !== '' && parseMoney(text) === null}
+        onFocus={() => {
+          focused.current = true;
+        }}
+        onChange={(e) => {
+          setText(e.target.value);
+          onChange(parseMoney(e.target.value));
+        }}
+        onBlur={() => {
+          focused.current = false;
+          if (parseMoney(text) !== null) setText((parseMoney(text)! / 100).toFixed(2));
+        }}
+      />
+    </div>
+  );
+}
+export function Status({ confirmed }: { confirmed: boolean }) {
+  return (
+    <span className={'status ' + (confirmed ? 'confirmed' : 'pending')}>
+      {confirmed ? <Check size={12} /> : <span className="status-dot" />}
+      {confirmed ? 'Confirmed' : 'Needs review'}
+    </span>
+  );
+}
+export function ReceiptThumb({ receipt }: { receipt: Receipt }) {
+  const [url, setUrl] = useState(receipt.image_url);
+  useEffect(() => {
+    if (receipt.image_url) {
+      setUrl(receipt.image_url);
+      return;
+    }
+    if (receipt.file_blob && /image\/(jpeg|png)/.test(receipt.file_type)) {
+      const u = URL.createObjectURL(receipt.file_blob);
+      setUrl(u);
+      return () => URL.revokeObjectURL(u);
+    }
+  }, [receipt.image_url, receipt.file_blob, receipt.file_type]);
+  return (
+    <span className={'receipt-thumb ' + (receipt.source === 'demo' ? 'sample-thumb' : '')}>
+      {url ? <img src={url} alt="" /> : <FileText size={25} />}
+    </span>
+  );
+}
+export function ReceiptRow({ receipt, onOpen }: { receipt: Receipt; onOpen: () => void }) {
+  return (
+    <button className="recent-row" onClick={onOpen}>
+      <ReceiptThumb receipt={receipt} />
+      <span className="recent-name">
+        <strong>{receipt.store || 'Untitled receipt'}</strong>
+        <small>
+          {displayDate(receipt.date)} <span>·</span> {receipt.items.length} items
+        </small>
+      </span>
+      <Status confirmed={receipt.confirmed} />
+      <strong className="recent-amount">{money(receipt.total_cents)}</strong>
+      <ArrowUpRight size={17} />
+    </button>
+  );
+}
+export function Empty({
+  title,
+  detail,
+  children,
+}: {
+  title: string;
+  detail: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="empty">
+      <div className="empty-icon">
+        <FileText size={25} />
+      </div>
+      <h3>{title}</h3>
+      <p>{detail}</p>
+      {children}
+    </div>
+  );
+}
+export function Dialog({
+  title,
+  children,
+  onClose,
+}: {
+  title: string;
+  children: React.ReactNode;
+  onClose: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return (
+    <dialog ref={ref} onCancel={onClose}>
+      <div className="dialog-heading">
+        <h2>{title}</h2>
+        <button className="icon-button" aria-label="Close dialog" onClick={onClose}>
+          <X size={20} />
+        </button>
+      </div>
+      {children}
+    </dialog>
+  );
+}
+export function ReceiptViewer({
+  receipt,
+  selected,
+  onSelect,
+}: {
+  receipt: Receipt;
+  selected: string;
+  onSelect: (id: string) => void;
+}) {
+  const [url, setUrl] = useState(receipt.image_url);
+  const [original, setOriginal] = useState('');
+  const [zoom, setZoom] = useState(1);
+  const [showBoxes, setShowBoxes] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const surface = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+  const moved = useRef(false);
+  useEffect(() => {
+    setUrl(receipt.image_url);
+    setFailed(false);
+    setZoom(1);
+    if (receipt.file_blob) {
+      const u = URL.createObjectURL(receipt.file_blob);
+      setOriginal(u);
+      if (!receipt.image_url && /image\/(jpeg|png)/.test(receipt.file_type)) setUrl(u);
+      return () => URL.revokeObjectURL(u);
+    }
+  }, [receipt.receipt_id, receipt.file_blob, receipt.image_url, receipt.file_type]);
+  useEffect(() => {
+    const node = canvas.current?.querySelector<HTMLElement>(
+      `[data-box-id="${CSS.escape(selected)}"]`,
+    );
+    const scroller = surface.current;
+    if (node && scroller) {
+      const a = node.getBoundingClientRect(),
+        b = scroller.getBoundingClientRect();
+      scroller.scrollBy({
+        left: a.left - b.left - b.width / 2 + a.width / 2,
+        top: a.top - b.top - b.height / 2 + a.height / 2,
+        behavior: 'smooth',
+      });
+    }
+  }, [selected]);
+  const boxes = [
+    ...Object.entries(receipt.field_boxes).map(([id, box]) => ({
+      id,
+      box,
+      name: id.replace('_cents', ''),
+    })),
+    ...receipt.items
+      .filter((i) => i.box)
+      .map((i) => ({ id: i.item_id, box: i.box!, name: i.name || 'Item' })),
+  ];
+  const canShow = url && !failed;
+  return (
+    <section className="viewer panel">
+      <div className="panel-heading">
+        <span>
+          <ScanLine size={17} /> Original receipt
+        </span>
+        <span className="eyebrow">{receipt.source === 'demo' ? 'SAMPLE' : 'ORIGINAL'}</span>
+      </div>
+      <div
+        className="viewer-canvas"
+        ref={surface}
+        onPointerDown={(e) => {
+          if (e.button !== 0 || !surface.current) return;
+          moved.current = false;
+          drag.current = {
+            x: e.clientX,
+            y: e.clientY,
+            left: surface.current.scrollLeft,
+            top: surface.current.scrollTop,
+          };
+        }}
+        onPointerMove={(e) => {
+          if (!drag.current || !surface.current) return;
+          const dx = e.clientX - drag.current.x,
+            dy = e.clientY - drag.current.y;
+          if (Math.abs(dx) + Math.abs(dy) > 6) {
+            moved.current = true;
+            surface.current.setPointerCapture(e.pointerId);
+            surface.current.scrollLeft = drag.current.left - dx;
+            surface.current.scrollTop = drag.current.top - dy;
+          }
+        }}
+        onPointerUp={() => {
+          drag.current = null;
+        }}
+        onPointerCancel={() => {
+          drag.current = null;
+        }}
+      >
+        {canShow ? (
+          <div
+            className="receipt-sheet"
+            ref={canvas}
+            style={{ width: `calc(var(--receipt-width, 86%) * ${zoom})` }}
+          >
+            <img
+              src={url}
+              alt="Original receipt. Select an outlined field to review its value."
+              draggable={false}
+              onError={() => setFailed(true)}
+            />
+            {showBoxes &&
+              receipt.image_width > 0 &&
+              boxes.map((b) => (
+                <button
+                  key={b.id}
+                  data-box-id={b.id}
+                  title={b.name}
+                  aria-label={`Select receipt field ${b.name}`}
+                  className={'receipt-box ' + (selected === b.id ? 'selected' : '')}
+                  style={{
+                    left: `${(b.box![0] / receipt.image_width) * 100}%`,
+                    top: `${(b.box![1] / receipt.image_height) * 100}%`,
+                    width: `${((b.box![2] - b.box![0]) / receipt.image_width) * 100}%`,
+                    height: `${((b.box![3] - b.box![1]) / receipt.image_height) * 100}%`,
+                  }}
+                  onClick={() => {
+                    if (!moved.current) onSelect(b.id);
+                  }}
+                />
+              ))}
+          </div>
+        ) : (
+          <Empty
+            title="Original file attached"
+            detail="This file needs a converted preview. Open the original to check your entries."
+          >
+            {original && (
+              <a className="button secondary" href={original} download={receipt.file_name}>
+                Open original file <ArrowUpRight size={16} />
+              </a>
+            )}
+          </Empty>
+        )}
+      </div>
+      <div className="viewer-toolbar">
+        <button
+          className="icon-button"
+          aria-label="Zoom out"
+          disabled={zoom <= 0.6 || !canShow}
+          onClick={() => setZoom((z) => Math.max(0.6, z - 0.2))}
+        >
+          <ZoomOut size={18} />
+        </button>
+        <button className="zoom-reset" disabled={!canShow} onClick={() => setZoom(1)}>
+          {Math.round(zoom * 100)}%
+        </button>
+        <button
+          className="icon-button"
+          aria-label="Zoom in"
+          disabled={zoom >= 3 || !canShow}
+          onClick={() => setZoom((z) => Math.min(3, z + 0.2))}
+        >
+          <ZoomIn size={18} />
+        </button>
+        <span className="toolbar-divider" />
+        <label className="checkbox-label">
+          <input
+            type="checkbox"
+            checked={showBoxes}
+            onChange={(e) => setShowBoxes(e.target.checked)}
+          />{' '}
+          Show fields
+        </label>
+      </div>
+      <p className="viewer-help">Drag to move · Select a field to find its item</p>
+    </section>
+  );
+}
+export function Counter({
+  value,
+  label,
+  icon,
+}: {
+  value: string;
+  label: string;
+  icon: React.ReactNode;
+}) {
+  return (
+    <div className="counter">
+      <span className="counter-icon">{icon}</span>
+      <div>
+        <small>{label}</small>
+        <strong>{value}</strong>
+      </div>
+    </div>
+  );
+}
+export function Toast({ message }: { message: string }) {
+  return (
+    <div className="toast" role="status">
+      <CheckCircle2 size={18} />
+      {message}
+    </div>
+  );
+}
+export { Minus, Plus };
