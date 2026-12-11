@@ -80,7 +80,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", default="distilbert_items_v1")
     parser.add_argument("--data", type=Path, default=DATA)
+    parser.add_argument("--seed", type=int, default=CONFIG["seed"])
     args = parser.parse_args()
+    CONFIG["seed"] = args.seed  # Recorded in run.json with the rest of CONFIG.
     set_seed(CONFIG["seed"])
     assert torch.cuda.is_available()
     tokenizer = AutoTokenizer.from_pretrained(BASE, local_files_only=True)

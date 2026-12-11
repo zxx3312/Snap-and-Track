@@ -1,0 +1,336 @@
+{
+ "meta": {
+  "learned": 19,
+  "seed": true,
+  "receipts_with_store": 1222,
+  "typed": {
+   "restaurant": 329,
+   "shop": 291
+  },
+  "min_receipts": 4,
+  "min_purity": 0.85,
+  "keywords": {
+   "shop": 26,
+   "restaurant": 30
+  }
+ },
+ "keywords": {
+  "albertsons": {
+   "type": "shop",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "aldi": {
+   "type": "shop",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "best buy": {
+   "type": "shop",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "bistro": {
+   "type": "restaurant",
+   "receipts": 6,
+   "purity": 1.0
+  },
+  "buffet": {
+   "type": "restaurant",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "burger king": {
+   "type": "restaurant",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "cafe": {
+   "type": "restaurant",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "chick fil": {
+   "type": "restaurant",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "chipotle": {
+   "type": "restaurant",
+   "receipts": 5,
+   "purity": 1.0
+  },
+  "costco": {
+   "type": "shop",
+   "receipts": 5,
+   "purity": 1.0
+  },
+  "cvs": {
+   "type": "shop",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "diner": {
+   "type": "restaurant",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "dollar general": {
+   "type": "shop",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "domino": {
+   "type": "restaurant",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "dunkin": {
+   "type": "restaurant",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "eatery": {
+   "type": "restaurant",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "garden": {
+   "type": "restaurant",
+   "receipts": 4,
+   "purity": 1.0
+  },
+  "grill": {
+   "type": "restaurant",
+   "receipts": 12,
+   "purity": 1.0
+  },
+  "grocery": {
+   "type": "shop",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "home depot": {
+   "type": "shop",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "inc": {
+   "type": "shop",
+   "receipts": 4,
+   "purity": 1.0
+  },
+  "kfc": {
+   "type": "restaurant",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "kitchen": {
+   "type": "restaurant",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "kiwiana": {
+   "type": "shop",
+   "receipts": 4,
+   "purity": 1.0
+  },
+  "kroger": {
+   "type": "shop",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "mart": {
+   "type": "shop",
+   "receipts": 4,
+   "purity": 1.0
+  },
+  "mcdonald": {
+   "type": "restaurant",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "meijer": {
+   "type": "shop",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "mexican": {
+   "type": "restaurant",
+   "receipts": 4,
+   "purity": 1.0
+  },
+  "panda express": {
+   "type": "restaurant",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "pharmacy": {
+   "type": "shop",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "pizza hut": {
+   "type": "restaurant",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "pizzeria": {
+   "type": "restaurant",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "popeyes": {
+   "type": "restaurant",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "publix": {
+   "type": "shop",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "restaurant": {
+   "type": "restaurant",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "safeway": {
+   "type": "shop",
+   "receipts": 7,
+   "purity": 1.0
+  },
+  "shell": {
+   "type": "shop",
+   "receipts": 7,
+   "purity": 1.0
+  },
+  "starbucks": {
+   "type": "restaurant",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "steakhouse": {
+   "type": "restaurant",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "subway": {
+   "type": "restaurant",
+   "receipts": 4,
+   "purity": 1.0
+  },
+  "super": {
+   "type": "shop",
+   "receipts": 4,
+   "purity": 1.0
+  },
+  "supermarket": {
+   "type": "shop",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "sushi": {
+   "type": "restaurant",
+   "receipts": 9,
+   "purity": 1.0
+  },
+  "taco bell": {
+   "type": "restaurant",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "target": {
+   "type": "shop",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "tavern": {
+   "type": "restaurant",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "thai": {
+   "type": "restaurant",
+   "receipts": 4,
+   "purity": 1.0
+  },
+  "trader joe": {
+   "type": "shop",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "wal": {
+   "type": "shop",
+   "receipts": 4,
+   "purity": 1.0
+  },
+  "walgreens": {
+   "type": "shop",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "walmart": {
+   "type": "shop",
+   "receipts": 15,
+   "purity": 0.933
+  },
+  "welcometobestbuy": {
+   "type": "shop",
+   "receipts": 4,
+   "purity": 1.0
+  },
+  "wendy": {
+   "type": "restaurant",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "whole foods": {
+   "type": "shop",
+   "receipts": 0,
+   "purity": null,
+   "seed": true
+  },
+  "wine": {
+   "type": "restaurant",
+   "receipts": 5,
+   "purity": 1.0
+  }
+ }
+}
