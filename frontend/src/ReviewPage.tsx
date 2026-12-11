@@ -111,6 +111,19 @@ export default function ReviewPage({
           </span>
         </div>
       )}
+      {receipt.warnings && receipt.warnings.length > 0 && (
+        <div className="notice inference-notice">
+          <AlertCircle size={18} />
+          <div>
+            <strong>Check the recognition result</strong>
+            <ul>
+              {receipt.warnings.map((warning, index) => (
+                <li key={index}>{warning}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
       <div className="review-layout">
         <ReceiptViewer receipt={draft} selected={selected} onSelect={selectFromImage} />
         <div className="editor" ref={editor}>
@@ -238,6 +251,17 @@ export default function ReviewPage({
                         <Check size={11} /> Changed from {category(item.predicted_category)?.name}
                       </small>
                     )}
+                    {item.model_prediction && !item.predicted_category && (
+                      <small className="item-review-note">
+                        Original model suggestion: {item.model_prediction.category} · earlier
+                        category definitions
+                      </small>
+                    )}
+                    {item.review_reasons?.map((reason, i) => (
+                      <small className="item-review-note" key={i}>
+                        {reason}
+                      </small>
+                    ))}
                   </div>
                   <div className="item-price">
                     <MoneyInput

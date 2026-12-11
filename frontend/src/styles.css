@@ -1,5 +1,19 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Manrope:wght@400;500;600;650;700;750;800&display=swap');
 
+.inference-notice {
+  align-items: flex-start;
+}
+.inference-notice ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+.item-review-note {
+  display: block;
+  margin-top: 6px;
+  color: #806326;
+  line-height: 1.5;
+}
+
 :root {
   font-family:
     'DM Sans',

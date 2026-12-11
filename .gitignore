@@ -1,4 +1,5 @@
 __pycache__/
+.venv-backend/
 node_modules/
 frontend/dist/
 frontend/.env

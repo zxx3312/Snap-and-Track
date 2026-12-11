@@ -271,7 +271,7 @@ export default function UploadPage({
       <p className="page-footnote">
         {workspace === 'demo'
           ? 'You’re exploring the sample workspace. All amounts shown are illustrative.'
-          : 'Your data stays in this browser. Export your records before clearing site data.'}
+          : 'Your edited records are saved in this browser. Export them before clearing site data.'}
       </p>
     </div>
   );

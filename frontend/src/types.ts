@@ -11,6 +11,12 @@ export interface ReceiptItem {
   predicted_category: CategoryId | null;
   final_category: CategoryId | null;
   confidence: number | null;
+  review_reasons?: string[];
+  model_prediction?: {
+    category: CategoryId;
+    confidence: number;
+    category_schema_version: string;
+  };
 }
 export interface Correction {
   at: string;
@@ -30,6 +36,9 @@ export interface Receipt {
   file_name: string;
   file_type: string;
   file_blob?: Blob;
+  preview_blob?: Blob;
+  warnings?: string[];
+  model_category_schema_version?: string;
   store: string;
   date: string;
   currency: 'USD';

@@ -69,6 +69,23 @@ export function validateModelReceipt(value: unknown): Receipt {
   }
   if (!Object.values(r.field_boxes).every(box))
     throw new Error('The server returned invalid image coordinates.');
+  const messages = (v: unknown) =>
+    v === undefined || (Array.isArray(v) && v.every((x) => typeof x === 'string'));
+  if (!messages(r.warnings) || r.items.some((i) => !messages(i.review_reasons)))
+    throw new Error('The server returned invalid review notes.');
+  for (const item of r.items) {
+    const p = item.model_prediction;
+    if (
+      p !== undefined &&
+      (!p ||
+        !isCategory(p.category) ||
+        typeof p.category_schema_version !== 'string' ||
+        !Number.isFinite(p.confidence) ||
+        p.confidence < 0 ||
+        p.confidence > 1)
+    )
+      throw new Error('The server returned invalid original predictions.');
+  }
   const at = new Date().toISOString();
   return {
     ...r,
@@ -87,46 +104,84 @@ export async function recognize(
 ): Promise<Receipt> {
   const timeout = AbortSignal.timeout(300000);
   const combined = AbortSignal.any([signal, timeout]);
+  let jobId = '';
   async function request(path: string, init: RequestInit = {}) {
-    const response = await fetch(apiBase + path, { ...init, signal: combined });
-    if (!response.ok)
-      throw new Error(`Recognition service returned ${response.status}. Please try again.`);
+    let response: Response;
+    try {
+      response = await fetch(apiBase + path, { ...init, signal: combined });
+    } catch (error) {
+      if (combined.aborted) throw combined.reason;
+      throw new Error('Could not reach the recognition service. Start the backend and try again.', {
+        cause: error,
+      });
+    }
+    if (!response.ok) {
+      const body = await response.json().catch(() => null);
+      throw new Error(
+        typeof body?.detail === 'string'
+          ? body.detail
+          : `Recognition service returned ${response.status}. Please try again.`,
+      );
+    }
     return response.json();
   }
   const form = new FormData();
   form.append('file', file);
-  const job = await request('/receipt-jobs', { method: 'POST', body: form });
-  if (typeof job.job_id !== 'string' || !job.job_id)
-    throw new Error('The server did not return a job ID.');
-  while (true) {
-    combined.throwIfAborted();
-    const status = await request('/receipt-jobs/' + encodeURIComponent(job.job_id));
-    if (stages.some((s) => s.id === status.stage)) onStage(status.stage);
-    if (status.status === 'failed')
-      throw new Error(
-        typeof status.error === 'string'
-          ? status.error
-          : 'Recognition failed. Try a clearer image.',
-      );
-    if (status.status === 'complete')
-      return {
-        ...validateModelReceipt(status.receipt),
-        file_blob: file,
-        file_name: file.name,
-        file_type: file.type,
-      };
-    if (!['queued', 'running'].includes(status.status))
-      throw new Error('The server returned an unknown job status.');
-    await new Promise<void>((resolve, reject) => {
-      const abort = () => {
-        clearTimeout(timer);
-        reject(combined.reason);
-      };
-      const timer = setTimeout(() => {
-        combined.removeEventListener('abort', abort);
-        resolve();
-      }, 1500);
-      combined.addEventListener('abort', abort, { once: true });
-    });
+  try {
+    const job = await request('/receipt-jobs', { method: 'POST', body: form });
+    if (typeof job.job_id !== 'string' || !job.job_id)
+      throw new Error('The server did not return a job ID.');
+    jobId = job.job_id;
+    while (true) {
+      combined.throwIfAborted();
+      const status = await request('/receipt-jobs/' + encodeURIComponent(job.job_id));
+      if (stages.some((s) => s.id === status.stage)) onStage(status.stage);
+      if (status.status === 'failed' || status.status === 'cancelled')
+        throw new Error(
+          typeof status.error === 'string'
+            ? status.error
+            : 'Recognition failed. Try a clearer image.',
+        );
+      if (status.status === 'complete') {
+        const receipt = validateModelReceipt(status.receipt);
+        if (new URL(receipt.image_url).origin !== new URL(apiBase, location.href).origin)
+          throw new Error('The preview must come from the configured recognition service.');
+        const response = await fetch(receipt.image_url, { signal: combined });
+        if (!response.ok) throw new Error('Could not save the receipt preview. Please try again.');
+        const preview = await response.blob();
+        if (preview.type !== 'image/png' || preview.size === 0)
+          throw new Error('The service returned an invalid receipt preview.');
+        return {
+          ...receipt,
+          preview_blob: preview,
+          file_blob: file,
+          file_name: file.name,
+          file_type: file.type,
+        };
+      }
+      if (!['queued', 'running'].includes(status.status))
+        throw new Error('The server returned an unknown job status.');
+      await new Promise<void>((resolve, reject) => {
+        const abort = () => {
+          clearTimeout(timer);
+          reject(combined.reason);
+        };
+        const timer = setTimeout(() => {
+          combined.removeEventListener('abort', abort);
+          resolve();
+        }, 1500);
+        combined.addEventListener('abort', abort, { once: true });
+        if (combined.aborted) abort();
+      });
+    }
+  } catch (error) {
+    if (combined.aborted && jobId) {
+      // Cancellation is cooperative: a running model call finishes first.
+      await fetch(apiBase + '/receipt-jobs/' + encodeURIComponent(jobId), {
+        method: 'DELETE',
+        signal: AbortSignal.timeout(5000),
+      }).catch(() => undefined);
+    }
+    throw error;
   }
 }

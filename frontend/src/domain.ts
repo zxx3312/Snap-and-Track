@@ -26,7 +26,11 @@ export function parseMoney(value: string): number | null {
   return Number.isSafeInteger(cents) ? cents : null;
 }
 export const needsReview = (item: ReceiptItem) =>
-  item.confidence === null || item.confidence < 0.7 || item.final_category === null;
+  item.confidence === null ||
+  item.confidence < 0.7 ||
+  item.final_category === null ||
+  item.price_cents === null ||
+  Boolean(item.review_reasons?.length);
 export const itemSum = (r: Receipt) => r.items.reduce((sum, i) => sum + (i.price_cents ?? 0), 0);
 export function discrepancies(r: Receipt) {
   const messages: string[] = [];
@@ -186,6 +190,8 @@ export function exportCsv(receipts: Receipt[]) {
       'predicted_category',
       'final_category',
       'confidence',
+      'model_category',
+      'model_category_schema',
     ],
   ];
   for (const r of receipts)
@@ -205,6 +211,8 @@ export function exportCsv(receipts: Receipt[]) {
         i?.predicted_category,
         i?.final_category,
         i?.confidence,
+        i?.model_prediction?.category ?? i?.predicted_category,
+        i?.model_prediction?.category_schema_version ?? r.category_schema_version,
       ]);
   return '\uFEFF' + rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
 }

@@ -1,13 +1,23 @@
 # Snap-and-Track
 
-CS 441 小票识别项目。LayoutLMv3 用于识别小票字段，DistilBERT 用于将商品行分到 12 个类别。两个模型均已在公开数据上完成微调。当前分支新增 PaddleOCR → LayoutLMv3 推理接口，支持真实 PDF/图片；商品与金额配对、分类器连接及自采小票评估仍待完成。
+CS 441 小票识别项目。LayoutLMv3 用于识别小票字段，DistilBERT 用于将商品行分到 12 个类别。两个模型均已在公开数据上完成微调。网页推理后端连接 PaddleOCR → LayoutLMv3 → 保守金额配对 → DistilBERT，返回可核对的预测；端到端效果仍需评估。
 
 ## Web frontend
 
 英文单用户前端位于 [`frontend/`](frontend/README.md)，包括上传、核对编辑、消费统计和历史记录，不含模型介绍页。
 运行：`cd frontend` → `npm ci` → `npm run dev`。
-目前支持独立示例工作区、本地文件人工录入、浏览器持久保存和已确认金额统计；真实识别 Web API 尚待接入。
+支持独立示例工作区、本地人工录入、真实识别、浏览器持久保存和已确认金额统计。真实识别需启动下方后端并设置前端环境变量。
 需求分析、后端依赖和数据约定见 [`docs/frontend_requirements.md`](docs/frontend_requirements.md)。
+
+## Web inference backend
+
+安装、模型路径和接口说明见 [`docs/backend.md`](docs/backend.md)。已安装依赖后，在仓库根目录启动：
+
+```powershell
+.\.venv-backend\Scripts\python.exe -m uvicorn receipt_api:app --app-dir src --host 127.0.0.1 --port 8000
+```
+
+前端 `frontend/.env.local` 设置 `VITE_API_BASE_URL=http://127.0.0.1:8000` 后重启 Vite。后端负责真实预测；已编辑的历史记录仍保存在浏览器 IndexedDB，不需要独立数据库服务。本地 v1.1 分类器的类别边界差异会显示复核提示，原始预测保留。
 
 ## 文件位置
 
@@ -174,4 +184,4 @@ python -m pytest tests/test_receipt_ocr.py -q -p no:cacheprovider
 
 两个构建脚本分别更新训练和 OCR 入口，不覆盖 `results/` 中的已完成运行。测试使用合成数据、小词表和随机初始化的极小模型，
 不下载训练数据或预训练权重。OCR 自动化测试验证 PDF 方向、词框对齐、空白页、ZIP 校验和推理连接，使用替身 OCR，不下载权重。
-真实引擎检查需单独运行。下一阶段完成商品金额配对、分类器连接和自采数据评估。
+真实引擎检查需单独运行。Web 层的金额配对与分类器连接见 `src/receipt_service.py`；下一阶段评估自采小票的端到端效果。

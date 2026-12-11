@@ -1,0 +1,6 @@
+-r requirements-ocr.txt
+fastapi==0.116.0
+uvicorn==0.35.0
+python-multipart==0.0.22
+pillow-heif==1.1.1
+# Install PyTorch separately for your CPU/CUDA platform; see docs/backend.md.

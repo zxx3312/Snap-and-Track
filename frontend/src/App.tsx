@@ -510,8 +510,10 @@ export default function App() {
             </li>
           </ol>
           <p>
-            Your records and original files are saved only in this browser. Export CSV from History
-            before clearing site data. Samples stay separate from your own receipts.
+            Your edited records are saved in this browser. Export CSV from History before clearing
+            site data. Samples stay separate from your own receipts.
+            {apiBase &&
+              ' The recognition service also retains uploaded files and original predictions.'}
           </p>
           <button className="button primary" onClick={() => setHelp(false)}>
             Got it <Check size={16} />

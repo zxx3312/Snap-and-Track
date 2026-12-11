@@ -89,6 +89,11 @@ export function Status({ confirmed }: { confirmed: boolean }) {
 export function ReceiptThumb({ receipt }: { receipt: Receipt }) {
   const [url, setUrl] = useState(receipt.image_url);
   useEffect(() => {
+    if (receipt.preview_blob) {
+      const u = URL.createObjectURL(receipt.preview_blob);
+      setUrl(u);
+      return () => URL.revokeObjectURL(u);
+    }
     if (receipt.image_url) {
       setUrl(receipt.image_url);
       return;
@@ -98,7 +103,7 @@ export function ReceiptThumb({ receipt }: { receipt: Receipt }) {
       setUrl(u);
       return () => URL.revokeObjectURL(u);
     }
-  }, [receipt.image_url, receipt.file_blob, receipt.file_type]);
+  }, [receipt.image_url, receipt.file_blob, receipt.file_type, receipt.preview_blob]);
   return (
     <span className={'receipt-thumb ' + (receipt.source === 'demo' ? 'sample-thumb' : '')}>
       {url ? <img src={url} alt="" /> : <FileText size={25} />}
@@ -188,15 +193,34 @@ export function ReceiptViewer({
   const moved = useRef(false);
   useEffect(() => {
     setUrl(receipt.image_url);
+    setOriginal('');
     setFailed(false);
     setZoom(1);
+    const urls: string[] = [];
+    if (receipt.preview_blob) {
+      const u = URL.createObjectURL(receipt.preview_blob);
+      urls.push(u);
+      setUrl(u);
+    }
     if (receipt.file_blob) {
       const u = URL.createObjectURL(receipt.file_blob);
+      urls.push(u);
       setOriginal(u);
-      if (!receipt.image_url && /image\/(jpeg|png)/.test(receipt.file_type)) setUrl(u);
-      return () => URL.revokeObjectURL(u);
+      if (
+        !receipt.preview_blob &&
+        !receipt.image_url &&
+        /image\/(jpeg|png)/.test(receipt.file_type)
+      )
+        setUrl(u);
     }
-  }, [receipt.receipt_id, receipt.file_blob, receipt.image_url, receipt.file_type]);
+    return () => urls.forEach((u) => URL.revokeObjectURL(u));
+  }, [
+    receipt.receipt_id,
+    receipt.file_blob,
+    receipt.image_url,
+    receipt.file_type,
+    receipt.preview_blob,
+  ]);
   useEffect(() => {
     const node = canvas.current?.querySelector<HTMLElement>(
       `[data-box-id="${CSS.escape(selected)}"]`,
