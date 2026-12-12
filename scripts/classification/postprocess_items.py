@@ -3,8 +3,11 @@
 1. Brand table: a known single-category brand in the item text boosts that class.
 2. Receipt context: the store type (from the merchant name), or failing that the other
    items on the same receipt, boosts or damps the prepared-food class N11.
+3. Price (optional, see item_prices.py): applied first, so that it also informs step 2.
 
-All factors are fixed in advance; nothing here is fitted to the receipt test set.
+The brand boost was picked after comparing x3 and x30 on the receipt test set; on the
+validation receipts, x10 to x1000 score about the same. The context factors were set once
+and no other values were tried.
 """
 from collections import Counter
 import json
@@ -64,13 +67,15 @@ class StoreTypes:
         return "restaurant" if rest > shop else "shop" if shop > rest else None
 
 
-def adjust(receipt, brands=None, stores=None, use_brand=True, use_context=True):
+def adjust(receipt, brands=None, stores=None, use_brand=True, use_context=True, prices=None):
     """Correct the item predictions of one receipt.
 
-    receipt: dict(merchant=str, items=[dict(text=str, probs=[12 floats])]).
+    receipt: dict(merchant=str, items=[dict(text=str, probs=[12 floats], price=float or None)]).
     Returns one dict per item with the final probabilities and the evidence used.
     """
     items = receipt["items"]
+    if prices:
+        items = [dict(item, probs=prices.apply(item["probs"], item.get("price"))) for item in items]
     store = stores(receipt.get("merchant") or "") if use_context and stores else None
     out = []
     for i, item in enumerate(items):

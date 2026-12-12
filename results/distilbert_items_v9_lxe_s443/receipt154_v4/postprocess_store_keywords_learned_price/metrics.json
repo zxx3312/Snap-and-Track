@@ -1,0 +1,361 @@
+{
+  "meta": {
+    "model": "distilbert_items_v9_lxe_s443",
+    "reference": "runs\\paddle_layout_20261209_202137_053ddb\\receipt154_item_reference_v4.jsonl",
+    "brands": "data\\brand_table\\brands.json",
+    "stores": "data\\store_types\\store_keywords_learned.json",
+    "items": 452,
+    "pages": 143,
+    "page_store_types": {
+      "None": 119,
+      "shop": 16,
+      "restaurant": 8
+    },
+    "items_with_brand": 29,
+    "items_with_store_type": 151,
+    "items_with_neighbour_type": 213,
+    "prices": "data\\price_table\\prices.json",
+    "items_with_price": 391
+  },
+  "variants": {
+    "model": {
+      "correct": 278,
+      "accuracy": 0.6150442477876106,
+      "macro_f1": 0.5487350943992965,
+      "class_f1": {
+        "N01": 0.806,
+        "N02": 0.805,
+        "N03": 0.2,
+        "N04": 0.548,
+        "N05": 0.693,
+        "N06": 0.333,
+        "N07": 0.618,
+        "N08": 0.13,
+        "N09": 0.723,
+        "N10": 0.462,
+        "N11": 0.66,
+        "N12": 0.606
+      },
+      "fixed": 0,
+      "broken": 0,
+      "fixed_items": [],
+      "broken_items": []
+    },
+    "brand": {
+      "correct": 283,
+      "accuracy": 0.6261061946902655,
+      "macro_f1": 0.5605224712031127,
+      "class_f1": {
+        "N01": 0.806,
+        "N02": 0.805,
+        "N03": 0.2,
+        "N04": 0.548,
+        "N05": 0.747,
+        "N06": 0.333,
+        "N07": 0.618,
+        "N08": 0.17,
+        "N09": 0.762,
+        "N10": 0.462,
+        "N11": 0.66,
+        "N12": 0.615
+      },
+      "fixed": 5,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "LIFEWAY (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "OLD ORCHARD 20% APPL (N09)",
+          1
+        ],
+        [
+          "SPRITE NR PLASTI (N09)",
+          1
+        ]
+      ],
+      "broken_items": []
+    },
+    "context": {
+      "correct": 283,
+      "accuracy": 0.6261061946902655,
+      "macro_f1": 0.5562543557705099,
+      "class_f1": {
+        "N01": 0.806,
+        "N02": 0.805,
+        "N03": 0.2,
+        "N04": 0.582,
+        "N05": 0.693,
+        "N06": 0.333,
+        "N07": 0.655,
+        "N08": 0.13,
+        "N09": 0.723,
+        "N10": 0.462,
+        "N11": 0.689,
+        "N12": 0.595
+      },
+      "fixed": 7,
+      "broken": 2,
+      "fixed_items": [
+        [
+          "Braised Pork Belly (N11)",
+          3
+        ],
+        [
+          "FD C00KIES (N07)",
+          2
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ],
+        [
+          "Value Ham&Salami Suh (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "SCALN PNCK (BUTR) (N11->N07)",
+          1
+        ],
+        [
+          "Shuttlecock-Nylon (CRCE) (N12->N11)",
+          1
+        ]
+      ]
+    },
+    "brand+context": {
+      "correct": 288,
+      "accuracy": 0.6371681415929203,
+      "macro_f1": 0.5680340080858631,
+      "class_f1": {
+        "N01": 0.806,
+        "N02": 0.805,
+        "N03": 0.2,
+        "N04": 0.582,
+        "N05": 0.747,
+        "N06": 0.333,
+        "N07": 0.655,
+        "N08": 0.17,
+        "N09": 0.762,
+        "N10": 0.462,
+        "N11": 0.689,
+        "N12": 0.605
+      },
+      "fixed": 12,
+      "broken": 2,
+      "fixed_items": [
+        [
+          "Braised Pork Belly (N11)",
+          3
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "FD C00KIES (N07)",
+          2
+        ],
+        [
+          "LIFEWAY (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "OLD ORCHARD 20% APPL (N09)",
+          1
+        ],
+        [
+          "SPRITE NR PLASTI (N09)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ],
+        [
+          "Value Ham&Salami Suh (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "SCALN PNCK (BUTR) (N11->N07)",
+          1
+        ],
+        [
+          "Shuttlecock-Nylon (CRCE) (N12->N11)",
+          1
+        ]
+      ]
+    },
+    "price": {
+      "correct": 295,
+      "accuracy": 0.6526548672566371,
+      "macro_f1": 0.5761739957706308,
+      "class_f1": {
+        "N01": 0.82,
+        "N02": 0.833,
+        "N03": 0.211,
+        "N04": 0.6,
+        "N05": 0.737,
+        "N06": 0.364,
+        "N07": 0.567,
+        "N08": 0.205,
+        "N09": 0.75,
+        "N10": 0.5,
+        "N11": 0.722,
+        "N12": 0.606
+      },
+      "fixed": 18,
+      "broken": 1,
+      "fixed_items": [
+        [
+          "CHEF SPECIAL (N11)",
+          5
+        ],
+        [
+          "Classica Herbal Beef Bone Broth (N11)",
+          5
+        ],
+        [
+          "GV BACN (N04)",
+          1
+        ],
+        [
+          "Ib Rich Curry (N11)",
+          1
+        ],
+        [
+          "Northeast Malatang (N11)",
+          1
+        ],
+        [
+          "ORG VALLY UHT WHOLE (N05)",
+          2
+        ],
+        [
+          "TOP RMN CHLI 070662010170 (N08)",
+          1
+        ],
+        [
+          "WHITE GARLIC (N02)",
+          2
+        ]
+      ],
+      "broken_items": [
+        [
+          "SCALN PNCK (BUTR) (N11->N07)",
+          1
+        ]
+      ]
+    },
+    "price+brand+context": {
+      "correct": 301,
+      "accuracy": 0.665929203539823,
+      "macro_f1": 0.6027893859427379,
+      "class_f1": {
+        "N01": 0.82,
+        "N02": 0.833,
+        "N03": 0.211,
+        "N04": 0.585,
+        "N05": 0.789,
+        "N06": 0.353,
+        "N07": 0.613,
+        "N08": 0.444,
+        "N09": 0.79,
+        "N10": 0.48,
+        "N11": 0.705,
+        "N12": 0.609
+      },
+      "fixed": 25,
+      "broken": 2,
+      "fixed_items": [
+        [
+          "Braised Pork Belly (N11)",
+          3
+        ],
+        [
+          "CHEF SPECIAL (N11)",
+          3
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "FD C00KIES (N07)",
+          2
+        ],
+        [
+          "GV BACN (N04)",
+          1
+        ],
+        [
+          "LIFEWAY (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "OLD ORCHARD 20% APPL (N09)",
+          1
+        ],
+        [
+          "ORG VALLY UHT WHOLE (N05)",
+          2
+        ],
+        [
+          "SPRITE NR PLASTI (N09)",
+          1
+        ],
+        [
+          "TOP RMN CHLI 070662010170 (N08)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ],
+        [
+          "WHITE GARLIC (N02)",
+          2
+        ]
+      ],
+      "broken_items": [
+        [
+          "SCALN PNCK (BUTR) (N11->N07)",
+          1
+        ],
+        [
+          "Shuttlecock-Nylon (CRCE) (N12->N11)",
+          1
+        ]
+      ]
+    }
+  }
+}

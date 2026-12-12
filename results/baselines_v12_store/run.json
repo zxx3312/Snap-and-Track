@@ -1,0 +1,40 @@
+{
+  "seed": 441,
+  "data": "data\\classification_v12",
+  "test_154": "runs\\paddle_layout_20261209_202137_053ddb\\receipt154_item_reference_v4.jsonl",
+  "models_dir": "models\\baselines_v12",
+  "test_store_input": true,
+  "loss_alignment": "inverse-square-root training class frequency, normalized to mean sample weight one",
+  "split_sha256": {
+    "train": "c94328cd356f01edd2348b0cfcadc7335615d2407c768672ba6d955d7ef24c3c",
+    "validation": "513edf49b4719a58b792beb2a6ab55745231180567c4565af5abffa68c851e5b"
+  },
+  "train_class_counts": [
+    2678,
+    3793,
+    2042,
+    4256,
+    4195,
+    2611,
+    4145,
+    4665,
+    4507,
+    3929,
+    7157,
+    5316
+  ],
+  "class_weights": [
+    1.2539547715100299,
+    1.053648461465543,
+    1.436016036362691,
+    0.9946867871121582,
+    1.001892616601039,
+    1.269941521007965,
+    1.0079172807408738,
+    0.9500825348885457,
+    0.9665924079042387,
+    1.0352521575530078,
+    0.7670464248891705,
+    0.8900095618988468
+  ]
+}

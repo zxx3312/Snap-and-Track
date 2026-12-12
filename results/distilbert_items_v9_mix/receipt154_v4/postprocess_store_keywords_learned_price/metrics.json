@@ -1,0 +1,371 @@
+{
+  "meta": {
+    "model": "distilbert_items_v9_mix",
+    "reference": "runs\\paddle_layout_20261209_202137_053ddb\\receipt154_item_reference_v4.jsonl",
+    "brands": "data\\brand_table\\brands.json",
+    "stores": "data\\store_types\\store_keywords_learned.json",
+    "items": 452,
+    "pages": 143,
+    "page_store_types": {
+      "None": 119,
+      "shop": 16,
+      "restaurant": 8
+    },
+    "items_with_brand": 29,
+    "items_with_store_type": 151,
+    "items_with_neighbour_type": 205,
+    "prices": "data\\price_table\\prices.json",
+    "items_with_price": 391
+  },
+  "variants": {
+    "model": {
+      "correct": 296,
+      "accuracy": 0.6548672566371682,
+      "macro_f1": 0.6248491655145758,
+      "class_f1": {
+        "N01": 0.877,
+        "N02": 0.868,
+        "N03": 0.615,
+        "N04": 0.659,
+        "N05": 0.657,
+        "N06": 0.39,
+        "N07": 0.444,
+        "N08": 0.326,
+        "N09": 0.742,
+        "N10": 0.56,
+        "N11": 0.651,
+        "N12": 0.709
+      },
+      "fixed": 0,
+      "broken": 0,
+      "fixed_items": [],
+      "broken_items": []
+    },
+    "brand": {
+      "correct": 304,
+      "accuracy": 0.672566371681416,
+      "macro_f1": 0.6514323560200838,
+      "class_f1": {
+        "N01": 0.877,
+        "N02": 0.88,
+        "N03": 0.615,
+        "N04": 0.659,
+        "N05": 0.676,
+        "N06": 0.39,
+        "N07": 0.483,
+        "N08": 0.56,
+        "N09": 0.75,
+        "N10": 0.56,
+        "N11": 0.651,
+        "N12": 0.716
+      },
+      "fixed": 8,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ]
+      ],
+      "broken_items": []
+    },
+    "context": {
+      "correct": 306,
+      "accuracy": 0.6769911504424779,
+      "macro_f1": 0.642428489621158,
+      "class_f1": {
+        "N01": 0.877,
+        "N02": 0.868,
+        "N03": 0.686,
+        "N04": 0.682,
+        "N05": 0.676,
+        "N06": 0.381,
+        "N07": 0.485,
+        "N08": 0.326,
+        "N09": 0.742,
+        "N10": 0.56,
+        "N11": 0.705,
+        "N12": 0.721
+      },
+      "fixed": 10,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "8IN SCISSOR (N12)",
+          1
+        ],
+        [
+          "B1 Crispy Pork In Sweet & Sour Glaze (N11)",
+          1
+        ],
+        [
+          "BUTTERFLY CHOPS (N04)",
+          1
+        ],
+        [
+          "FD C00KIES (N07)",
+          2
+        ],
+        [
+          "SNW TOFU FIRM (N05)",
+          1
+        ],
+        [
+          "V07. Spicy And Sour Sliced Potatoes (N11)",
+          4
+        ]
+      ],
+      "broken_items": []
+    },
+    "brand+context": {
+      "correct": 314,
+      "accuracy": 0.6946902654867256,
+      "macro_f1": 0.6690868054234426,
+      "class_f1": {
+        "N01": 0.877,
+        "N02": 0.88,
+        "N03": 0.686,
+        "N04": 0.682,
+        "N05": 0.696,
+        "N06": 0.381,
+        "N07": 0.525,
+        "N08": 0.56,
+        "N09": 0.75,
+        "N10": 0.56,
+        "N11": 0.705,
+        "N12": 0.727
+      },
+      "fixed": 18,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "8IN SCISSOR (N12)",
+          1
+        ],
+        [
+          "B1 Crispy Pork In Sweet & Sour Glaze (N11)",
+          1
+        ],
+        [
+          "BUTTERFLY CHOPS (N04)",
+          1
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "FD C00KIES (N07)",
+          2
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "SNW TOFU FIRM (N05)",
+          1
+        ],
+        [
+          "V07. Spicy And Sour Sliced Potatoes (N11)",
+          4
+        ]
+      ],
+      "broken_items": []
+    },
+    "price": {
+      "correct": 307,
+      "accuracy": 0.6792035398230089,
+      "macro_f1": 0.6422232398467435,
+      "class_f1": {
+        "N01": 0.877,
+        "N02": 0.88,
+        "N03": 0.615,
+        "N04": 0.667,
+        "N05": 0.676,
+        "N06": 0.381,
+        "N07": 0.467,
+        "N08": 0.4,
+        "N09": 0.764,
+        "N10": 0.56,
+        "N11": 0.704,
+        "N12": 0.716
+      },
+      "fixed": 13,
+      "broken": 2,
+      "fixed_items": [
+        [
+          "8IN SCISSOR (N12)",
+          1
+        ],
+        [
+          "B1 Crispy Pork In Sweet & Sour Glaze (N11)",
+          1
+        ],
+        [
+          "Bi bim bab (N11)",
+          1
+        ],
+        [
+          "CHEF SPECIAL (N11)",
+          5
+        ],
+        [
+          "Ib Rich Curry (N11)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "SNW TOFU FIRM (N05)",
+          1
+        ],
+        [
+          "TR0PICANA (N09)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "AMITY WMNS FLP (N12->N06)",
+          1
+        ],
+        [
+          "HOR pREmIuM SoMEN (N08->N10)",
+          1
+        ]
+      ]
+    },
+    "price+brand+context": {
+      "correct": 319,
+      "accuracy": 0.7057522123893806,
+      "macro_f1": 0.6742686524764503,
+      "class_f1": {
+        "N01": 0.877,
+        "N02": 0.892,
+        "N03": 0.706,
+        "N04": 0.69,
+        "N05": 0.696,
+        "N06": 0.364,
+        "N07": 0.533,
+        "N08": 0.553,
+        "N09": 0.756,
+        "N10": 0.56,
+        "N11": 0.749,
+        "N12": 0.716
+      },
+      "fixed": 25,
+      "broken": 2,
+      "fixed_items": [
+        [
+          "8IN SCISSOR (N12)",
+          1
+        ],
+        [
+          "B1 Crispy Pork In Sweet & Sour Glaze (N11)",
+          1
+        ],
+        [
+          "BUTTERFLY CHOPS (N04)",
+          1
+        ],
+        [
+          "Bi bim bab (N11)",
+          1
+        ],
+        [
+          "CHEF SPECIAL (N11)",
+          3
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "FD C00KIES (N07)",
+          2
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "SNW TOFU FIRM (N05)",
+          1
+        ],
+        [
+          "Spicy And Sour Sliced Potatoes (N11)",
+          1
+        ],
+        [
+          "TR0PICANA (N09)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ],
+        [
+          "V07. Spicy And Sour Sliced Potatoes (N11)",
+          4
+        ]
+      ],
+      "broken_items": [
+        [
+          "AMITY WMNS FLP (N12->N06)",
+          1
+        ],
+        [
+          "HOR pREmIuM SoMEN (N08->N10)",
+          1
+        ]
+      ]
+    }
+  }
+}
