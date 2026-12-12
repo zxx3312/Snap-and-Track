@@ -16,4 +16,5 @@ runs/
 model_export/
 *.safetensors
 /results/distilbert_items_*/validation_predictions.jsonl
+/results/baselines_*/*/*_predictions.jsonl
 .DS_Store
