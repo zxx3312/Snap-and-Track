@@ -1,0 +1,197 @@
+{
+  "meta": {
+    "model": "distilbert_items_v10_mix",
+    "reference": "runs\\paddle_layout_20261209_202137_053ddb\\receipt154_item_reference_v4.jsonl",
+    "brands": "data\\brand_table\\brands.json",
+    "stores": "data\\store_types\\store_keywords_learned.json",
+    "items": 452,
+    "pages": 143,
+    "page_store_types": {
+      "None": 119,
+      "shop": 16,
+      "restaurant": 8
+    },
+    "items_with_brand": 29,
+    "items_with_store_type": 151,
+    "items_with_neighbour_type": 205
+  },
+  "variants": {
+    "model": {
+      "correct": 311,
+      "accuracy": 0.6880530973451328,
+      "macro_f1": 0.6548034201254467,
+      "class_f1": {
+        "N01": 0.857,
+        "N02": 0.932,
+        "N03": 0.649,
+        "N04": 0.643,
+        "N05": 0.789,
+        "N06": 0.432,
+        "N07": 0.483,
+        "N08": 0.293,
+        "N09": 0.773,
+        "N10": 0.593,
+        "N11": 0.682,
+        "N12": 0.734
+      },
+      "fixed": 0,
+      "broken": 0,
+      "fixed_items": [],
+      "broken_items": []
+    },
+    "brand": {
+      "correct": 315,
+      "accuracy": 0.6969026548672567,
+      "macro_f1": 0.6691874692719043,
+      "class_f1": {
+        "N01": 0.857,
+        "N02": 0.944,
+        "N03": 0.649,
+        "N04": 0.643,
+        "N05": 0.806,
+        "N06": 0.432,
+        "N07": 0.491,
+        "N08": 0.409,
+        "N09": 0.791,
+        "N10": 0.593,
+        "N11": 0.682,
+        "N12": 0.734
+      },
+      "fixed": 4,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ]
+      ],
+      "broken_items": []
+    },
+    "context": {
+      "correct": 317,
+      "accuracy": 0.7013274336283186,
+      "macro_f1": 0.6679998816091123,
+      "class_f1": {
+        "N01": 0.857,
+        "N02": 0.932,
+        "N03": 0.727,
+        "N04": 0.674,
+        "N05": 0.789,
+        "N06": 0.432,
+        "N07": 0.54,
+        "N08": 0.286,
+        "N09": 0.764,
+        "N10": 0.571,
+        "N11": 0.71,
+        "N12": 0.734
+      },
+      "fixed": 9,
+      "broken": 3,
+      "fixed_items": [
+        [
+          "BUTTERFLY CHOPS (N04)",
+          1
+        ],
+        [
+          "PARFAIT CUP (N07)",
+          3
+        ],
+        [
+          "SURF CLAM (N04)",
+          1
+        ],
+        [
+          "V07. Spicy And Sour Sliced Potatoes (N11)",
+          4
+        ]
+      ],
+      "broken_items": [
+        [
+          "CHEF SPECIAL (N11->N07)",
+          2
+        ],
+        [
+          "Ib Rich Curry (N11->N10)",
+          1
+        ]
+      ]
+    },
+    "brand+context": {
+      "correct": 321,
+      "accuracy": 0.7101769911504425,
+      "macro_f1": 0.6821928215489602,
+      "class_f1": {
+        "N01": 0.857,
+        "N02": 0.944,
+        "N03": 0.727,
+        "N04": 0.674,
+        "N05": 0.806,
+        "N06": 0.432,
+        "N07": 0.548,
+        "N08": 0.4,
+        "N09": 0.782,
+        "N10": 0.571,
+        "N11": 0.71,
+        "N12": 0.734
+      },
+      "fixed": 13,
+      "broken": 3,
+      "fixed_items": [
+        [
+          "BUTTERFLY CHOPS (N04)",
+          1
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "PARFAIT CUP (N07)",
+          3
+        ],
+        [
+          "SURF CLAM (N04)",
+          1
+        ],
+        [
+          "V07. Spicy And Sour Sliced Potatoes (N11)",
+          4
+        ]
+      ],
+      "broken_items": [
+        [
+          "CHEF SPECIAL (N11->N07)",
+          2
+        ],
+        [
+          "Ib Rich Curry (N11->N10)",
+          1
+        ]
+      ]
+    }
+  }
+}

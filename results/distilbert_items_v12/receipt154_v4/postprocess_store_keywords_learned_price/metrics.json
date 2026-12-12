@@ -1,0 +1,378 @@
+{
+  "meta": {
+    "model": "distilbert_items_v12",
+    "reference": "runs\\paddle_layout_20261209_202137_053ddb\\receipt154_item_reference_v4.jsonl",
+    "brands": "data\\brand_table\\brands.json",
+    "stores": "data\\store_types\\store_keywords_learned.json",
+    "items": 452,
+    "pages": 143,
+    "page_store_types": {
+      "None": 119,
+      "shop": 16,
+      "restaurant": 8
+    },
+    "items_with_brand": 29,
+    "items_with_store_type": 151,
+    "items_with_neighbour_type": 207,
+    "prices": "data\\price_table\\prices.json",
+    "items_with_price": 391
+  },
+  "variants": {
+    "model": {
+      "correct": 328,
+      "accuracy": 0.7256637168141593,
+      "macro_f1": 0.6831422842710005,
+      "class_f1": {
+        "N01": 0.885,
+        "N02": 0.925,
+        "N03": 0.743,
+        "N04": 0.675,
+        "N05": 0.75,
+        "N06": 0.538,
+        "N07": 0.467,
+        "N08": 0.318,
+        "N09": 0.762,
+        "N10": 0.609,
+        "N11": 0.798,
+        "N12": 0.727
+      },
+      "fixed": 0,
+      "broken": 0,
+      "fixed_items": [],
+      "broken_items": []
+    },
+    "brand": {
+      "correct": 332,
+      "accuracy": 0.7345132743362832,
+      "macro_f1": 0.6961016005591456,
+      "class_f1": {
+        "N01": 0.885,
+        "N02": 0.925,
+        "N03": 0.743,
+        "N04": 0.684,
+        "N05": 0.767,
+        "N06": 0.538,
+        "N07": 0.483,
+        "N08": 0.426,
+        "N09": 0.762,
+        "N10": 0.609,
+        "N11": 0.798,
+        "N12": 0.733
+      },
+      "fixed": 4,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          1
+        ],
+        [
+          "Sargento (N05)",
+          1
+        ]
+      ],
+      "broken_items": []
+    },
+    "context": {
+      "correct": 331,
+      "accuracy": 0.7323008849557522,
+      "macro_f1": 0.6850557790876911,
+      "class_f1": {
+        "N01": 0.885,
+        "N02": 0.925,
+        "N03": 0.743,
+        "N04": 0.684,
+        "N05": 0.75,
+        "N06": 0.538,
+        "N07": 0.467,
+        "N08": 0.318,
+        "N09": 0.738,
+        "N10": 0.609,
+        "N11": 0.822,
+        "N12": 0.742
+      },
+      "fixed": 4,
+      "broken": 1,
+      "fixed_items": [
+        [
+          "BH ROLL (N12)",
+          1
+        ],
+        [
+          "BWI ROLL (N12)",
+          1
+        ],
+        [
+          "Breaded Tilapia In Sweet & Sour Sauce (N11)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "Chinese Drink (N09->N11)",
+          1
+        ]
+      ]
+    },
+    "brand+context": {
+      "correct": 335,
+      "accuracy": 0.7411504424778761,
+      "macro_f1": 0.6980324575233072,
+      "class_f1": {
+        "N01": 0.885,
+        "N02": 0.925,
+        "N03": 0.743,
+        "N04": 0.693,
+        "N05": 0.767,
+        "N06": 0.538,
+        "N07": 0.483,
+        "N08": 0.426,
+        "N09": 0.738,
+        "N10": 0.609,
+        "N11": 0.822,
+        "N12": 0.748
+      },
+      "fixed": 8,
+      "broken": 1,
+      "fixed_items": [
+        [
+          "BH ROLL (N12)",
+          1
+        ],
+        [
+          "BWI ROLL (N12)",
+          1
+        ],
+        [
+          "Breaded Tilapia In Sweet & Sour Sauce (N11)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          1
+        ],
+        [
+          "Sargento (N05)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "Chinese Drink (N09->N11)",
+          1
+        ]
+      ]
+    },
+    "price": {
+      "correct": 331,
+      "accuracy": 0.7323008849557522,
+      "macro_f1": 0.6851915983173211,
+      "class_f1": {
+        "N01": 0.885,
+        "N02": 0.925,
+        "N03": 0.722,
+        "N04": 0.684,
+        "N05": 0.74,
+        "N06": 0.538,
+        "N07": 0.475,
+        "N08": 0.333,
+        "N09": 0.762,
+        "N10": 0.609,
+        "N11": 0.811,
+        "N12": 0.738
+      },
+      "fixed": 4,
+      "broken": 1,
+      "fixed_items": [
+        [
+          "BH ROLL (N12)",
+          1
+        ],
+        [
+          "Breaded Tilapia In Sweet & Sour Sauce (N11)",
+          1
+        ],
+        [
+          "F# soon cloo boo (N11)",
+          1
+        ],
+        [
+          "Grind Pleasa picy Mix (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "Burritos (N11->N08)",
+          1
+        ]
+      ]
+    },
+    "price+brand": {
+      "correct": 339,
+      "accuracy": 0.75,
+      "macro_f1": 0.711660528454228,
+      "class_f1": {
+        "N01": 0.885,
+        "N02": 0.925,
+        "N03": 0.722,
+        "N04": 0.693,
+        "N05": 0.757,
+        "N06": 0.538,
+        "N07": 0.519,
+        "N08": 0.571,
+        "N09": 0.762,
+        "N10": 0.609,
+        "N11": 0.815,
+        "N12": 0.744
+      },
+      "fixed": 12,
+      "broken": 1,
+      "fixed_items": [
+        [
+          "BH ROLL (N12)",
+          1
+        ],
+        [
+          "Breaded Tilapia In Sweet & Sour Sauce (N11)",
+          1
+        ],
+        [
+          "F# soon cloo boo (N11)",
+          1
+        ],
+        [
+          "Grind Pleasa picy Mix (N11)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "Sargento (N05)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "Burritos (N11->N08)",
+          1
+        ]
+      ]
+    },
+    "price+brand+context": {
+      "correct": 342,
+      "accuracy": 0.7566371681415929,
+      "macro_f1": 0.7130689613627174,
+      "class_f1": {
+        "N01": 0.885,
+        "N02": 0.925,
+        "N03": 0.722,
+        "N04": 0.693,
+        "N05": 0.773,
+        "N06": 0.538,
+        "N07": 0.519,
+        "N08": 0.553,
+        "N09": 0.753,
+        "N10": 0.609,
+        "N11": 0.838,
+        "N12": 0.748
+      },
+      "fixed": 15,
+      "broken": 1,
+      "fixed_items": [
+        [
+          "BH ROLL (N12)",
+          1
+        ],
+        [
+          "BWI ROLL (N12)",
+          1
+        ],
+        [
+          "Breaded Tilapia In Sweet & Sour Sauce (N11)",
+          1
+        ],
+        [
+          "F# soon cloo boo (N11)",
+          1
+        ],
+        [
+          "Grind Pleasa picy Mix (N11)",
+          1
+        ],
+        [
+          "LG Pasta (N11)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "SNW TOFU FIRM (N05)",
+          1
+        ],
+        [
+          "Sargento (N05)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "Burritos (N11->N08)",
+          1
+        ]
+      ]
+    }
+  }
+}

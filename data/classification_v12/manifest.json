@@ -1,0 +1,247 @@
+{
+  "labels": {
+    "0": {
+      "category_id": "N01",
+      "name": "新鲜水果"
+    },
+    "1": {
+      "category_id": "N02",
+      "name": "新鲜蔬菜"
+    },
+    "2": {
+      "category_id": "N03",
+      "name": "冷冻蔬菜"
+    },
+    "3": {
+      "category_id": "N04",
+      "name": "肉禽水产"
+    },
+    "4": {
+      "category_id": "N05",
+      "name": "乳制品、鸡蛋与豆腐"
+    },
+    "5": {
+      "category_id": "N06",
+      "name": "面包、谷物与粮食"
+    },
+    "6": {
+      "category_id": "N07",
+      "name": "甜点、糖果与冰淇淋"
+    },
+    "7": {
+      "category_id": "N08",
+      "name": "方便面、面食、罐头与零食"
+    },
+    "8": {
+      "category_id": "N09",
+      "name": "饮料"
+    },
+    "9": {
+      "category_id": "N10",
+      "name": "调味品、酱料与食用油"
+    },
+    "10": {
+      "category_id": "N11",
+      "name": "熟食与餐食"
+    },
+    "11": {
+      "category_id": "N12",
+      "name": "非食品"
+    }
+  },
+  "off_revision": "ad4fac0b6fe881a333e5984388f4bbfb08fa4efa",
+  "guidelines": "label scheme v4",
+  "parent": "data\\classification_v11_mix",
+  "splits": {
+    "train": {
+      "size": 49294,
+      "classes": {
+        "N01": 2678,
+        "N02": 3793,
+        "N03": 2042,
+        "N04": 4256,
+        "N05": 4195,
+        "N06": 2611,
+        "N07": 4145,
+        "N08": 4665,
+        "N09": 4507,
+        "N10": 3929,
+        "N11": 7157,
+        "N12": 5316
+      },
+      "sources": {
+        "openfoodfacts": 15336,
+        "lxe_synth": 20212,
+        "lxe_off": 1290,
+        "wildreceipt": 4984,
+        "lxe_real": 3204,
+        "lxe_household": 3904,
+        "lxe_catalog": 364
+      },
+      "sha256": "c94328cd356f01edd2348b0cfcadc7335615d2407c768672ba6d955d7ef24c3c"
+    },
+    "validation": {
+      "size": 1276,
+      "classes": {
+        "N01": 63,
+        "N02": 72,
+        "N03": 62,
+        "N04": 78,
+        "N05": 91,
+        "N06": 54,
+        "N07": 113,
+        "N08": 158,
+        "N09": 146,
+        "N10": 91,
+        "N11": 190,
+        "N12": 158
+      },
+      "sources": {
+        "wildreceipt": 557,
+        "openfoodfacts": 719
+      },
+      "sha256": "513edf49b4719a58b792beb2a6ab55745231180567c4565af5abffa68c851e5b"
+    }
+  },
+  "added_catalog_rows": {
+    "N11 meals": 220,
+    "N11 sandwiches": 100,
+    "N11 salads": 40,
+    "N11 pizzas": 40,
+    "N04 meats": 220,
+    "N04 seafood": 50,
+    "N07 ice cream": 120,
+    "N08 crisps": 100
+  },
+  "added_wildreceipt_rows": {
+    "validation": 344,
+    "train": 228
+  },
+  "receipt_style": {
+    "wildreceipt": "word boundaries restored, store prefix dropped",
+    "variants_per_training_row": 3,
+    "augmented_rows": 15355
+  },
+  "lxe": {
+    "confidence": [
+      "high"
+    ],
+    "per_class": 2500,
+    "source_rows": 166155,
+    "dropped_confidence": 54929,
+    "dropped_outside_scheme": 9893,
+    "dropped_evaluation_text": 659,
+    "dropped_no_words": 67,
+    "dropped_conflicting_texts": 90,
+    "usable_texts": 81024,
+    "lxe_rows": 26431,
+    "categories": {
+      "N01": {
+        "Produce": 1755
+      },
+      "N02": {
+        "Produce": 2500
+      },
+      "N03": {
+        "Frozen": 258
+      },
+      "N04": {
+        "Meat & Seafood": 2157,
+        "Deli & Prepared": 306,
+        "Snacks & Candy": 37
+      },
+      "N05": {
+        "Dairy & Eggs": 2424,
+        "Deli & Prepared": 50,
+        "Restaurant Drinks": 25,
+        "Meat & Seafood": 1
+      },
+      "N06": {
+        "Bakery & Bread": 1240,
+        "Breakfast & Cereal": 622,
+        "Pantry": 240
+      },
+      "N07": {
+        "Snacks & Candy": 826,
+        "Bakery & Bread": 700,
+        "Desserts": 501,
+        "Frozen": 412,
+        "Pantry": 61
+      },
+      "N08": {
+        "Snacks & Candy": 1348,
+        "Pantry": 1152
+      },
+      "N09": {
+        "Restaurant Drinks": 784,
+        "Beer": 366,
+        "Spirits": 360,
+        "Wine": 358,
+        "Soda, Juice & Water": 331,
+        "Coffee & Tea": 301
+      },
+      "N10": {
+        "Pantry": 1356,
+        "Breakfast & Cereal": 758,
+        "Deli & Prepared": 382,
+        "Dairy & Eggs": 4
+      },
+      "N11": {
+        "Meals": 1680,
+        "Frozen": 419,
+        "Deli & Prepared": 401
+      },
+      "N12": {
+        "Clothing & Shoes": 246,
+        "Tobacco": 181,
+        "Personal Care & Beauty": 173,
+        "Cleaning & Laundry": 169,
+        "Home & Garden": 169,
+        "Toys, Games & Books": 167,
+        "Electronics": 163,
+        "Paper & Disposables": 162,
+        "Kitchen & Home": 160,
+        "Office & School": 155,
+        "Medicine & Pharmacy": 152,
+        "Tools & Auto": 152,
+        "Pet Supplies": 151,
+        "Vitamins & Supplements": 150,
+        "Baby & Kids": 150
+      }
+    }
+  },
+  "targeted": {
+    "removed": {
+      "foreign_catalog_rows": 996,
+      "Tobacco": 131,
+      "Wine": 257,
+      "Spirits": 259,
+      "Beer": 264
+    },
+    "added": {
+      "wildreceipt_asian": 191,
+      "wildreceipt_asian_copies": 512,
+      "real_restaurant_lines": 508,
+      "counter_food": 244,
+      "asian_dish": 269,
+      "asian_and_cup_sweets": 164,
+      "frozen_vegetable": 532,
+      "paper_tape_sport": 700,
+      "store_brand_meat": 293,
+      "store_brand_dairy": 230,
+      "asian_grocery": 16,
+      "brand_only": 498
+    },
+    "validation_added": 51,
+    "rejected_near_test": 39
+  },
+  "store_input": {
+    "keep_store": 0.5,
+    "misread": 0.5,
+    "train_with_store": 32752,
+    "train_misread": 8165,
+    "train_store_in_text": 16207,
+    "validation_with_store": 514,
+    "validation_store_in_text": 514
+  }
+}

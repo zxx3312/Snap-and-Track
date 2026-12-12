@@ -26,13 +26,19 @@ Snap-and-Track/
 
 ## DistilBERT 商品分类
 
-最新版使用 3,750 条训练样本和 666 条验证样本。在同一验证集上，微调前准确率为 11.86%，微调后为 92.19%。其中 79 条 WildReceipt 商品行有 43 条预测正确。详见[模型对比](results/distilbert_items_v1_1/model_comparison.png)和[训练曲线](results/distilbert_items_v1_1/training_curves.png)。
+最终版本是 **v12**：DistilBERT 读取商品名和店名，再用价格、品牌词典和小票上下文修正结果。类别为 N01–N12，定义见 [label_scheme_v4.md](docs/label_scheme_v4.md)。
 
-在仓库根目录运行分类脚本。本地准备好 `data/classification_v1_1/`、`models/distilbert-base-uncased/` 和 CUDA 环境后，可用新的运行名称复现训练：
+| 452 条真实小票商品，3 个随机种子平均 | 准确率 | Macro-F1 |
+| --- | ---: | ---: |
+| 基线 v5（加修正） | 69.2% | 0.645 |
+| 最终 v12（仅模型） | 71.5% | 0.668 |
+| **最终 v12（加修正）** | **75.3%** | **0.706** |
 
-```powershell
-python scripts/classification/train_item_classifier.py --data data/classification_v1_1 --run distilbert_items_repeat_v1_1
-```
+测试用的商品行经过人工整理，所以这不是端到端成绩；版本选择参考了测试结果，数字略偏乐观。
+
+- 实验过程、数据来源、限制和复现命令：[experiment_summary.md](docs/experiment_summary.md)
+- 怎样接入网页后端：[backend_design.md](docs/backend_design.md)
+- 早期版本 v1、v1.1 使用旧类别 C01–C12，结果保留在 `results/` 中。
 
 ## 在 Colab 训练 LayoutLMv3
 

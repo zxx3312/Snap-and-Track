@@ -12,6 +12,7 @@ from sklearn.metrics import f1_score
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
+from item_prices import Prices, page_prices
 from postprocess_items import LABELS, Brands, StoreTypes, adjust
 
 
@@ -45,28 +46,48 @@ def main():
     p.add_argument("--reference", type=Path, default=RUN / "receipt154_item_reference_v4.jsonl")
     p.add_argument("--brands", type=Path, default=Path("data/brand_table/brands.json"))
     p.add_argument("--stores", type=Path, default=Path("data/store_types/store_keywords.json"))
+    p.add_argument("--prices", type=Path, default=None, help="Price table; adds the price variants.")
+    p.add_argument("--store-input", action="store_true", help="The model reads item and store (v12).")
     args = p.parse_args()
+    table = Prices(args.prices) if args.prices else None
+    variants = {name: (*flags, None) for name, flags in VARIANTS.items()}
+    if table:
+        variants["price"] = (False, False, table)
+        if args.store_input:
+            variants["price+brand"] = (True, False, table)
+        variants["price+brand+context"] = (True, True, table)
+    final = list(variants)[-1]
     rows = [json.loads(line) for line in args.reference.read_text(encoding="utf8").splitlines()]
     scored = [r for r in rows if r["score_classifier"]]
-    probs = probabilities(Path("models") / args.run, [r["layout_text"] for r in scored])
+    merchants = {page: merchant(args.reference.parent / f"page_{page:04d}") for page in dict.fromkeys(r["page"] for r in scored)}
+    texts = [r["layout_text"] for r in scored]
+    if args.store_input:
+        from build_store_input import model_text, segmenter
+        segment = segmenter()
+        texts = [model_text(t, merchants[r["page"]], segment) for t, r in zip(texts, scored)]
+    probs = probabilities(Path("models") / args.run, texts)
     pages = defaultdict(list)
     for r, pr in zip(scored, probs):
         pages[r["page"]].append((r, pr))
     brands, stores = Brands(args.brands), StoreTypes(args.stores)
-    merchants = {page: merchant(args.reference.parent / f"page_{page:04d}") for page in pages}
-    results = {name: {} for name in VARIANTS}
+    results = {name: {} for name in variants}
+    prices = {}
+    if table:
+        for page, items in pages.items():
+            prices.update(page_prices(args.reference.parent / f"page_{page:04d}", [r for r, _ in items]))
     evidence = {}
     for page, items in pages.items():
-        receipt = dict(merchant=merchants[page], items=[dict(text=r["layout_text"], probs=pr) for r, pr in items])
-        for name, (use_brand, use_context) in VARIANTS.items():
-            for (r, _), res in zip(items, adjust(receipt, brands, stores, use_brand, use_context)):
+        receipt = dict(merchant=merchants[page], items=[
+            dict(text=r["layout_text"], probs=pr, price=prices.get(r["item_id"])) for r, pr in items])
+        for name, (use_brand, use_context, use_price) in variants.items():
+            for (r, _), res in zip(items, adjust(receipt, brands, stores, use_brand, use_context, use_price)):
                 results[name][r["item_id"]] = res
-                if name == "brand+context":
+                if name == final:
                     evidence[r["item_id"]] = {k: v for k, v in res.items() if k not in ("probs", "label")}
     gold = [r["gold_label"] for r in scored]
     base = [results["model"][r["item_id"]]["label"] for r in scored]
     summary = {}
-    for name in VARIANTS:
+    for name in variants:
         pred = [results[name][r["item_id"]]["label"] for r in scored]
         fixed = [r for r, g, b, q in zip(scored, gold, base, pred) if b != g and q == g]
         broken = [r for r, g, b, q in zip(scored, gold, base, pred) if b == g and q != g]
@@ -84,7 +105,10 @@ def main():
                 items_with_brand=sum("brand" in e for e in evidence.values()),
                 items_with_store_type=sum("store_type" in e for e in evidence.values()),
                 items_with_neighbour_type=sum("neighbour_type" in e for e in evidence.values()))
-    out = Path("results") / args.run / ("receipt154_" + args.reference.stem.rsplit("_", 1)[-1]) / f"postprocess_{args.stores.stem}"
+    if table:
+        meta.update(prices=str(args.prices), items_with_price=sum(v is not None for v in prices.values()))
+    out = (Path("results") / args.run / ("receipt154_" + args.reference.stem.rsplit("_", 1)[-1])
+           / f'postprocess_{args.stores.stem}{"_price" if table else ""}')
     out.mkdir(parents=True, exist_ok=True)
     (out / "metrics.json").write_text(json.dumps(dict(meta=meta, variants=summary), ensure_ascii=False, indent=2),
                                       encoding="utf8")
@@ -93,11 +117,12 @@ def main():
             f.write(json.dumps(dict(item_id=r["item_id"], page=r["page"], layout_text=r["layout_text"],
                                     merchant=merchants[r["page"]], gold_label=r["gold_label"],
                                     model=results["model"][r["item_id"]]["label"],
-                                    final=results["brand+context"][r["item_id"]]["label"], **evidence[r["item_id"]]),
+                                    final=results[final][r["item_id"]]["label"],
+                                    **({"price": prices[r["item_id"]]} if table else {}), **evidence[r["item_id"]]),
                                ensure_ascii=False) + "\n")
     print(json.dumps(meta, ensure_ascii=False))
     for name, s in summary.items():
-        print(f'{name:14s} {s["correct"]}/{len(scored)} accuracy {s["accuracy"]:.4f} macro-F1 {s["macro_f1"]:.4f} '
+        print(f'{name:19s} {s["correct"]}/{len(scored)} accuracy {s["accuracy"]:.4f} macro-F1 {s["macro_f1"]:.4f} '
               f'fixed {s["fixed"]} broken {s["broken"]}')
 
 

@@ -1,0 +1,213 @@
+{
+  "meta": {
+    "model": "distilbert_items_v9_mix_s442",
+    "reference": "runs\\paddle_layout_20261209_202137_053ddb\\receipt154_item_reference_v4.jsonl",
+    "brands": "data\\brand_table\\brands.json",
+    "stores": "data\\store_types\\store_keywords_learned.json",
+    "items": 452,
+    "pages": 143,
+    "page_store_types": {
+      "None": 119,
+      "shop": 16,
+      "restaurant": 8
+    },
+    "items_with_brand": 29,
+    "items_with_store_type": 151,
+    "items_with_neighbour_type": 200
+  },
+  "variants": {
+    "model": {
+      "correct": 309,
+      "accuracy": 0.6836283185840708,
+      "macro_f1": 0.6514138069926539,
+      "class_f1": {
+        "N01": 0.862,
+        "N02": 0.93,
+        "N03": 0.774,
+        "N04": 0.659,
+        "N05": 0.686,
+        "N06": 0.444,
+        "N07": 0.509,
+        "N08": 0.279,
+        "N09": 0.778,
+        "N10": 0.519,
+        "N11": 0.699,
+        "N12": 0.679
+      },
+      "fixed": 0,
+      "broken": 0,
+      "fixed_items": [],
+      "broken_items": []
+    },
+    "brand": {
+      "correct": 317,
+      "accuracy": 0.7013274336283186,
+      "macro_f1": 0.6794020098424202,
+      "class_f1": {
+        "N01": 0.862,
+        "N02": 0.93,
+        "N03": 0.774,
+        "N04": 0.659,
+        "N05": 0.704,
+        "N06": 0.457,
+        "N07": 0.549,
+        "N08": 0.52,
+        "N09": 0.795,
+        "N10": 0.519,
+        "N11": 0.699,
+        "N12": 0.685
+      },
+      "fixed": 8,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ]
+      ],
+      "broken_items": []
+    },
+    "context": {
+      "correct": 311,
+      "accuracy": 0.6880530973451328,
+      "macro_f1": 0.6559120506504534,
+      "class_f1": {
+        "N01": 0.862,
+        "N02": 0.943,
+        "N03": 0.774,
+        "N04": 0.667,
+        "N05": 0.686,
+        "N06": 0.444,
+        "N07": 0.557,
+        "N08": 0.273,
+        "N09": 0.787,
+        "N10": 0.5,
+        "N11": 0.712,
+        "N12": 0.667
+      },
+      "fixed": 6,
+      "broken": 4,
+      "fixed_items": [
+        [
+          "PARFAIT CUP (N07)",
+          3
+        ],
+        [
+          "Spicy And Sour Sliced Potatoes (N11)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ],
+        [
+          "Value Ham&Salami Suh (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "CHEF SPECIAL (N11->N07)",
+          2
+        ],
+        [
+          "Ib Rich Curry (N11->N08)",
+          1
+        ],
+        [
+          "Shuttlecock-Nylon (CRCE) (N12->N11)",
+          1
+        ]
+      ]
+    },
+    "brand+context": {
+      "correct": 319,
+      "accuracy": 0.7057522123893806,
+      "macro_f1": 0.6830469689334279,
+      "class_f1": {
+        "N01": 0.862,
+        "N02": 0.943,
+        "N03": 0.774,
+        "N04": 0.667,
+        "N05": 0.704,
+        "N06": 0.457,
+        "N07": 0.596,
+        "N08": 0.51,
+        "N09": 0.795,
+        "N10": 0.5,
+        "N11": 0.715,
+        "N12": 0.673
+      },
+      "fixed": 14,
+      "broken": 4,
+      "fixed_items": [
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "PARFAIT CUP (N07)",
+          3
+        ],
+        [
+          "Spicy And Sour Sliced Potatoes (N11)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ],
+        [
+          "Value Ham&Salami Suh (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "CHEF SPECIAL (N11->N07)",
+          2
+        ],
+        [
+          "Ib Rich Curry (N11->N08)",
+          1
+        ],
+        [
+          "Shuttlecock-Nylon (CRCE) (N12->N11)",
+          1
+        ]
+      ]
+    }
+  }
+}

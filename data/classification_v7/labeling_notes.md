@@ -1,6 +1,6 @@
 # v7 补充数据：WildReceipt 超市商品
 
-`wildreceipt_added.jsonl` 是从 WildReceipt 超市、药妆店和综合零售店小票中人工标注的 572 条商品行。`data/classification_v7` 由 `data/classification_v5` 加上这些行组成，合并脚本为 `scripts/classification/add_wildreceipt_items.py`。
+`wildreceipt_added.jsonl` 是从 WildReceipt 超市、药妆店和综合零售店小票中逐条标注的 572 条商品行（AI 助手标注，未经人工全面复核）。这些行现在用于 `data/classification_v10`，合并脚本为 `scripts/classification/add_wildreceipt_items.py`。
 
 ## 来源
 

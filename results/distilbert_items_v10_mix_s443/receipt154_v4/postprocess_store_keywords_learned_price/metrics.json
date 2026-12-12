@@ -1,0 +1,313 @@
+{
+  "meta": {
+    "model": "distilbert_items_v10_mix_s443",
+    "reference": "runs\\paddle_layout_20261209_202137_053ddb\\receipt154_item_reference_v4.jsonl",
+    "brands": "data\\brand_table\\brands.json",
+    "stores": "data\\store_types\\store_keywords_learned.json",
+    "items": 452,
+    "pages": 143,
+    "page_store_types": {
+      "None": 119,
+      "shop": 16,
+      "restaurant": 8
+    },
+    "items_with_brand": 29,
+    "items_with_store_type": 151,
+    "items_with_neighbour_type": 223,
+    "prices": "data\\price_table\\prices.json",
+    "items_with_price": 391
+  },
+  "variants": {
+    "model": {
+      "correct": 314,
+      "accuracy": 0.6946902654867256,
+      "macro_f1": 0.6460532584502803,
+      "class_f1": {
+        "N01": 0.774,
+        "N02": 0.959,
+        "N03": 0.667,
+        "N04": 0.712,
+        "N05": 0.725,
+        "N06": 0.444,
+        "N07": 0.516,
+        "N08": 0.356,
+        "N09": 0.756,
+        "N10": 0.4,
+        "N11": 0.737,
+        "N12": 0.707
+      },
+      "fixed": 0,
+      "broken": 0,
+      "fixed_items": [],
+      "broken_items": []
+    },
+    "brand": {
+      "correct": 317,
+      "accuracy": 0.7013274336283186,
+      "macro_f1": 0.6563616844297574,
+      "class_f1": {
+        "N01": 0.787,
+        "N02": 0.959,
+        "N03": 0.667,
+        "N04": 0.712,
+        "N05": 0.743,
+        "N06": 0.444,
+        "N07": 0.516,
+        "N08": 0.426,
+        "N09": 0.756,
+        "N10": 0.417,
+        "N11": 0.737,
+        "N12": 0.713
+      },
+      "fixed": 3,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ]
+      ],
+      "broken_items": []
+    },
+    "context": {
+      "correct": 311,
+      "accuracy": 0.6880530973451328,
+      "macro_f1": 0.6474540149723861,
+      "class_f1": {
+        "N01": 0.774,
+        "N02": 0.959,
+        "N03": 0.774,
+        "N04": 0.642,
+        "N05": 0.725,
+        "N06": 0.444,
+        "N07": 0.516,
+        "N08": 0.356,
+        "N09": 0.756,
+        "N10": 0.4,
+        "N11": 0.723,
+        "N12": 0.701
+      },
+      "fixed": 7,
+      "broken": 10,
+      "fixed_items": [
+        [
+          "Spicy And Sour Sliced Potatoes (N11)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ],
+        [
+          "V07. Spicy And Sour Sliced Potatoes (N11)",
+          4
+        ],
+        [
+          "Value Ham&Salami Suh (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "Classica Herbal Beef Bone Broth (N11->N04)",
+          5
+        ],
+        [
+          "Ib Classica Herbal Beef Bone Broth (N11->N04)",
+          5
+        ]
+      ]
+    },
+    "brand+context": {
+      "correct": 314,
+      "accuracy": 0.6946902654867256,
+      "macro_f1": 0.6577536846462552,
+      "class_f1": {
+        "N01": 0.787,
+        "N02": 0.959,
+        "N03": 0.774,
+        "N04": 0.642,
+        "N05": 0.743,
+        "N06": 0.444,
+        "N07": 0.516,
+        "N08": 0.426,
+        "N09": 0.756,
+        "N10": 0.417,
+        "N11": 0.723,
+        "N12": 0.707
+      },
+      "fixed": 10,
+      "broken": 10,
+      "fixed_items": [
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "Spicy And Sour Sliced Potatoes (N11)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ],
+        [
+          "V07. Spicy And Sour Sliced Potatoes (N11)",
+          4
+        ],
+        [
+          "Value Ham&Salami Suh (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "Classica Herbal Beef Bone Broth (N11->N04)",
+          5
+        ],
+        [
+          "Ib Classica Herbal Beef Bone Broth (N11->N04)",
+          5
+        ]
+      ]
+    },
+    "price": {
+      "correct": 320,
+      "accuracy": 0.7079646017699115,
+      "macro_f1": 0.657938513636163,
+      "class_f1": {
+        "N01": 0.774,
+        "N02": 0.959,
+        "N03": 0.774,
+        "N04": 0.722,
+        "N05": 0.743,
+        "N06": 0.444,
+        "N07": 0.516,
+        "N08": 0.341,
+        "N09": 0.756,
+        "N10": 0.4,
+        "N11": 0.764,
+        "N12": 0.701
+      },
+      "fixed": 7,
+      "broken": 1,
+      "fixed_items": [
+        [
+          "GV WH0LE GAL 078742159030 (N05)",
+          1
+        ],
+        [
+          "Ib Rich Curry (N11)",
+          1
+        ],
+        [
+          "Northeast Malatang (N11)",
+          1
+        ],
+        [
+          "V07. Spicy And Sour Sliced Potatoes (N11)",
+          4
+        ]
+      ],
+      "broken_items": [
+        [
+          "HOR pREmIuM SoMEN (N08->N10)",
+          1
+        ]
+      ]
+    },
+    "price+brand+context": {
+      "correct": 323,
+      "accuracy": 0.7146017699115044,
+      "macro_f1": 0.6787115510165408,
+      "class_f1": {
+        "N01": 0.787,
+        "N02": 0.959,
+        "N03": 0.8,
+        "N04": 0.693,
+        "N05": 0.761,
+        "N06": 0.41,
+        "N07": 0.552,
+        "N08": 0.571,
+        "N09": 0.764,
+        "N10": 0.4,
+        "N11": 0.747,
+        "N12": 0.701
+      },
+      "fixed": 16,
+      "broken": 7,
+      "fixed_items": [
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "GV WH0LE GAL 078742159030 (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "Spicy And Sour Sliced Potatoes (N11)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ],
+        [
+          "V07. Spicy And Sour Sliced Potatoes (N11)",
+          4
+        ],
+        [
+          "Value Ham&Salami Suh (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "HOR pREmIuM SoMEN (N08->N10)",
+          1
+        ],
+        [
+          "Ib Classica Herbal Beef Bone Broth (N11->N04)",
+          5
+        ],
+        [
+          "SCALN PNCK (BUTR) (N11->N08)",
+          1
+        ]
+      ]
+    }
+  }
+}

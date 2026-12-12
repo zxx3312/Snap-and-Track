@@ -1,0 +1,452 @@
+{
+  "meta": {
+    "model": "distilbert_items_v12_s443",
+    "reference": "runs\\paddle_layout_20261209_202137_053ddb\\receipt154_item_reference_v4.jsonl",
+    "brands": "data\\brand_table\\brands.json",
+    "stores": "data\\store_types\\store_keywords_learned.json",
+    "items": 452,
+    "pages": 143,
+    "page_store_types": {
+      "None": 119,
+      "shop": 16,
+      "restaurant": 8
+    },
+    "items_with_brand": 29,
+    "items_with_store_type": 151,
+    "items_with_neighbour_type": 206,
+    "prices": "data\\price_table\\prices.json",
+    "items_with_price": 391
+  },
+  "variants": {
+    "model": {
+      "correct": 323,
+      "accuracy": 0.7146017699115044,
+      "macro_f1": 0.6566717911823177,
+      "class_f1": {
+        "N01": 0.852,
+        "N02": 0.896,
+        "N03": 0.727,
+        "N04": 0.734,
+        "N05": 0.783,
+        "N06": 0.483,
+        "N07": 0.475,
+        "N08": 0.359,
+        "N09": 0.785,
+        "N10": 0.333,
+        "N11": 0.772,
+        "N12": 0.682
+      },
+      "fixed": 0,
+      "broken": 0,
+      "fixed_items": [],
+      "broken_items": []
+    },
+    "brand": {
+      "correct": 330,
+      "accuracy": 0.7300884955752213,
+      "macro_f1": 0.6812895914052267,
+      "class_f1": {
+        "N01": 0.852,
+        "N02": 0.896,
+        "N03": 0.727,
+        "N04": 0.744,
+        "N05": 0.8,
+        "N06": 0.533,
+        "N07": 0.526,
+        "N08": 0.512,
+        "N09": 0.785,
+        "N10": 0.333,
+        "N11": 0.776,
+        "N12": 0.692
+      },
+      "fixed": 7,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "288070477 HAAGEN DAZS (N07)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          3
+        ],
+        [
+          "POST SOLD CRISE (N06)",
+          1
+        ],
+        [
+          "Sargento (N05)",
+          1
+        ]
+      ],
+      "broken_items": []
+    },
+    "context": {
+      "correct": 330,
+      "accuracy": 0.7300884955752213,
+      "macro_f1": 0.6663432882602957,
+      "class_f1": {
+        "N01": 0.852,
+        "N02": 0.896,
+        "N03": 0.727,
+        "N04": 0.769,
+        "N05": 0.8,
+        "N06": 0.483,
+        "N07": 0.525,
+        "N08": 0.341,
+        "N09": 0.775,
+        "N10": 0.333,
+        "N11": 0.813,
+        "N12": 0.682
+      },
+      "fixed": 7,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "BUTTERFLY CHOPS (N04)",
+          1
+        ],
+        [
+          "Breaded Tilapia In Sweet & Sour Sauce (N11)",
+          1
+        ],
+        [
+          "FD C00KIES (N07)",
+          2
+        ],
+        [
+          "SNW TOFU FIRM (N05)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ],
+        [
+          "Value Ham&Salami Suh (N11)",
+          1
+        ]
+      ],
+      "broken_items": []
+    },
+    "brand+context": {
+      "correct": 337,
+      "accuracy": 0.745575221238938,
+      "macro_f1": 0.6905475213188631,
+      "class_f1": {
+        "N01": 0.852,
+        "N02": 0.896,
+        "N03": 0.727,
+        "N04": 0.779,
+        "N05": 0.817,
+        "N06": 0.533,
+        "N07": 0.576,
+        "N08": 0.489,
+        "N09": 0.775,
+        "N10": 0.333,
+        "N11": 0.817,
+        "N12": 0.692
+      },
+      "fixed": 14,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "288070477 HAAGEN DAZS (N07)",
+          1
+        ],
+        [
+          "BUTTERFLY CHOPS (N04)",
+          1
+        ],
+        [
+          "Breaded Tilapia In Sweet & Sour Sauce (N11)",
+          1
+        ],
+        [
+          "FD C00KIES (N07)",
+          2
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          3
+        ],
+        [
+          "POST SOLD CRISE (N06)",
+          1
+        ],
+        [
+          "SNW TOFU FIRM (N05)",
+          1
+        ],
+        [
+          "Sargento (N05)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ],
+        [
+          "Value Ham&Salami Suh (N11)",
+          1
+        ]
+      ],
+      "broken_items": []
+    },
+    "price": {
+      "correct": 330,
+      "accuracy": 0.7300884955752213,
+      "macro_f1": 0.6664693856187388,
+      "class_f1": {
+        "N01": 0.852,
+        "N02": 0.912,
+        "N03": 0.75,
+        "N04": 0.727,
+        "N05": 0.778,
+        "N06": 0.483,
+        "N07": 0.517,
+        "N08": 0.359,
+        "N09": 0.785,
+        "N10": 0.333,
+        "N11": 0.805,
+        "N12": 0.697
+      },
+      "fixed": 9,
+      "broken": 2,
+      "fixed_items": [
+        [
+          "Brightroom (N12)",
+          1
+        ],
+        [
+          "CHEF SPECIAL (N11)",
+          2
+        ],
+        [
+          "FD C00KIES (N07)",
+          1
+        ],
+        [
+          "Grind Pleasa picy Mix (N11)",
+          1
+        ],
+        [
+          "LG Pasta ( 1 topping (N11)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "SNW TOFU FIRM (N05)",
+          1
+        ],
+        [
+          "WHL CARROTS (N02)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "CHOICE PETITE SIRLIO (N04->N11)",
+          1
+        ],
+        [
+          "DOR 10G (N08->N05)",
+          1
+        ]
+      ]
+    },
+    "price+brand": {
+      "correct": 339,
+      "accuracy": 0.75,
+      "macro_f1": 0.6975263381506309,
+      "class_f1": {
+        "N01": 0.852,
+        "N02": 0.912,
+        "N03": 0.75,
+        "N04": 0.737,
+        "N05": 0.795,
+        "N06": 0.533,
+        "N07": 0.571,
+        "N08": 0.578,
+        "N09": 0.785,
+        "N10": 0.333,
+        "N11": 0.811,
+        "N12": 0.713
+      },
+      "fixed": 18,
+      "broken": 2,
+      "fixed_items": [
+        [
+          "288070477 HAAGEN DAZS (N07)",
+          1
+        ],
+        [
+          "Brightroom (N12)",
+          1
+        ],
+        [
+          "CHEF SPECIAL (N11)",
+          2
+        ],
+        [
+          "FD C00KIES (N07)",
+          1
+        ],
+        [
+          "Grind Pleasa picy Mix (N11)",
+          1
+        ],
+        [
+          "LG Pasta ( 1 topping (N11)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "POST SOLD CRISE (N06)",
+          1
+        ],
+        [
+          "SNW TOFU FIRM (N05)",
+          1
+        ],
+        [
+          "Sargento (N05)",
+          1
+        ],
+        [
+          "WHL CARROTS (N02)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "CHOICE PETITE SIRLIO (N04->N11)",
+          1
+        ],
+        [
+          "DOR 10G (N08->N05)",
+          1
+        ]
+      ]
+    },
+    "price+brand+context": {
+      "correct": 340,
+      "accuracy": 0.7522123893805309,
+      "macro_f1": 0.6947076324496179,
+      "class_f1": {
+        "N01": 0.852,
+        "N02": 0.912,
+        "N03": 0.727,
+        "N04": 0.757,
+        "N05": 0.795,
+        "N06": 0.533,
+        "N07": 0.576,
+        "N08": 0.533,
+        "N09": 0.775,
+        "N10": 0.333,
+        "N11": 0.83,
+        "N12": 0.713
+      },
+      "fixed": 19,
+      "broken": 2,
+      "fixed_items": [
+        [
+          "288070477 HAAGEN DAZS (N07)",
+          1
+        ],
+        [
+          "Breaded Tilapia In Sweet & Sour Sauce (N11)",
+          1
+        ],
+        [
+          "Brightroom (N12)",
+          1
+        ],
+        [
+          "FD C00KIES (N07)",
+          2
+        ],
+        [
+          "Grind Pleasa picy Mix (N11)",
+          1
+        ],
+        [
+          "LG Pasta ( 1 topping (N11)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "POST SOLD CRISE (N06)",
+          1
+        ],
+        [
+          "SNW TOFU FIRM (N05)",
+          1
+        ],
+        [
+          "Sargento (N05)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ],
+        [
+          "Value Ham&Salami Suh (N11)",
+          1
+        ],
+        [
+          "WHL CARROTS (N02)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "CHOICE PETITE SIRLIO (N04->N11)",
+          1
+        ],
+        [
+          "DOR 10G (N08->N05)",
+          1
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,378 @@
+{
+  "meta": {
+    "model": "distilbert_items_v5_aug",
+    "reference": "runs\\paddle_layout_20261209_202137_053ddb\\receipt154_item_reference_v4.jsonl",
+    "brands": "data\\brand_table\\brands.json",
+    "stores": "data\\store_types\\store_keywords_learned.json",
+    "items": 452,
+    "pages": 143,
+    "page_store_types": {
+      "None": 119,
+      "shop": 16,
+      "restaurant": 8
+    },
+    "items_with_brand": 29,
+    "items_with_store_type": 151,
+    "items_with_neighbour_type": 187,
+    "prices": "data\\price_table\\prices.json",
+    "items_with_price": 391
+  },
+  "variants": {
+    "model": {
+      "correct": 286,
+      "accuracy": 0.6327433628318584,
+      "macro_f1": 0.5790211372174533,
+      "class_f1": {
+        "N01": 0.8,
+        "N02": 0.835,
+        "N03": 0.722,
+        "N04": 0.539,
+        "N05": 0.638,
+        "N06": 0.483,
+        "N07": 0.567,
+        "N08": 0.233,
+        "N09": 0.733,
+        "N10": 0.095,
+        "N11": 0.654,
+        "N12": 0.649
+      },
+      "fixed": 0,
+      "broken": 0,
+      "fixed_items": [],
+      "broken_items": []
+    },
+    "brand": {
+      "correct": 297,
+      "accuracy": 0.6570796460176991,
+      "macro_f1": 0.6174148032677236,
+      "class_f1": {
+        "N01": 0.814,
+        "N02": 0.835,
+        "N03": 0.722,
+        "N04": 0.539,
+        "N05": 0.686,
+        "N06": 0.533,
+        "N07": 0.61,
+        "N08": 0.522,
+        "N09": 0.733,
+        "N10": 0.111,
+        "N11": 0.654,
+        "N12": 0.649
+      },
+      "fixed": 11,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "288070477 HAAGEN DAZS (N07)",
+          1
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "POST SOLD CRISE (N06)",
+          1
+        ],
+        [
+          "Sargento (N05)",
+          1
+        ]
+      ],
+      "broken_items": []
+    },
+    "context": {
+      "correct": 295,
+      "accuracy": 0.6526548672566371,
+      "macro_f1": 0.589184014421864,
+      "class_f1": {
+        "N01": 0.8,
+        "N02": 0.835,
+        "N03": 0.722,
+        "N04": 0.612,
+        "N05": 0.647,
+        "N06": 0.483,
+        "N07": 0.557,
+        "N08": 0.227,
+        "N09": 0.733,
+        "N10": 0.095,
+        "N11": 0.709,
+        "N12": 0.649
+      },
+      "fixed": 9,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "CHOICE BNLS CHUCK DE (N04)",
+          1
+        ],
+        [
+          "E24 Spicy Prawn Dry Pot (Spicy) (N11)",
+          2
+        ],
+        [
+          "GG BEEF (N04)",
+          1
+        ],
+        [
+          "Napa Cabbage W. Dry Prawn (N11)",
+          3
+        ],
+        [
+          "Nugget (N11)",
+          1
+        ],
+        [
+          "Spicy Crispy Dried Anchovies(spicy) (N11)",
+          1
+        ]
+      ],
+      "broken_items": []
+    },
+    "brand+context": {
+      "correct": 306,
+      "accuracy": 0.6769911504424779,
+      "macro_f1": 0.6270664246179897,
+      "class_f1": {
+        "N01": 0.814,
+        "N02": 0.835,
+        "N03": 0.722,
+        "N04": 0.612,
+        "N05": 0.696,
+        "N06": 0.533,
+        "N07": 0.6,
+        "N08": 0.511,
+        "N09": 0.733,
+        "N10": 0.111,
+        "N11": 0.709,
+        "N12": 0.649
+      },
+      "fixed": 20,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "288070477 HAAGEN DAZS (N07)",
+          1
+        ],
+        [
+          "CHOICE BNLS CHUCK DE (N04)",
+          1
+        ],
+        [
+          "E24 Spicy Prawn Dry Pot (Spicy) (N11)",
+          2
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "GG BEEF (N04)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "Napa Cabbage W. Dry Prawn (N11)",
+          3
+        ],
+        [
+          "Nugget (N11)",
+          1
+        ],
+        [
+          "POST SOLD CRISE (N06)",
+          1
+        ],
+        [
+          "Sargento (N05)",
+          1
+        ],
+        [
+          "Spicy Crispy Dried Anchovies(spicy) (N11)",
+          1
+        ]
+      ],
+      "broken_items": []
+    },
+    "price": {
+      "correct": 292,
+      "accuracy": 0.6460176991150443,
+      "macro_f1": 0.5864889960326493,
+      "class_f1": {
+        "N01": 0.8,
+        "N02": 0.892,
+        "N03": 0.634,
+        "N04": 0.575,
+        "N05": 0.62,
+        "N06": 0.483,
+        "N07": 0.59,
+        "N08": 0.286,
+        "N09": 0.725,
+        "N10": 0.091,
+        "N11": 0.682,
+        "N12": 0.661
+      },
+      "fixed": 6,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "288070477 HAAGEN DAZS (N07)",
+          1
+        ],
+        [
+          "B1 Crispy Pork In Sweet & Sour Glaze (N11)",
+          1
+        ],
+        [
+          "E24 Spicy Prawn Dry Pot (Spicy) (N11)",
+          2
+        ],
+        [
+          "GG BEEF (N04)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ]
+      ],
+      "broken_items": []
+    },
+    "price+brand+context": {
+      "correct": 313,
+      "accuracy": 0.6924778761061947,
+      "macro_f1": 0.635347864566191,
+      "class_f1": {
+        "N01": 0.814,
+        "N02": 0.892,
+        "N03": 0.703,
+        "N04": 0.602,
+        "N05": 0.676,
+        "N06": 0.533,
+        "N07": 0.633,
+        "N08": 0.522,
+        "N09": 0.725,
+        "N10": 0.111,
+        "N11": 0.752,
+        "N12": 0.661
+      },
+      "fixed": 28,
+      "broken": 1,
+      "fixed_items": [
+        [
+          "288070477 HAAGEN DAZS (N07)",
+          1
+        ],
+        [
+          "B1 Crispy Pork In Sweet & Sour Glaze (N11)",
+          1
+        ],
+        [
+          "CHOICE BNLS CHUCK DE (N04)",
+          1
+        ],
+        [
+          "E24 Spicy Prawn Dry Pot (Spicy) (N11)",
+          2
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "G18.spicy Dry Pot With Frog Legs (N11)",
+          1
+        ],
+        [
+          "GG BEEF (N04)",
+          1
+        ],
+        [
+          "MT MOCHI VANAILLA (N07)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "Napa Cabbage W. Dry Prawn (N11)",
+          3
+        ],
+        [
+          "Nugget (N11)",
+          1
+        ],
+        [
+          "POST SOLD CRISE (N06)",
+          1
+        ],
+        [
+          "Sargento (N05)",
+          1
+        ],
+        [
+          "Spicy And Sour Sliced Potatoes (N11)",
+          1
+        ],
+        [
+          "Spicy Crispy Dried Anchovies(spicy) (N11)",
+          1
+        ],
+        [
+          "V07. Spicy And Sour Sliced Potatoes (N11)",
+          4
+        ]
+      ],
+      "broken_items": [
+        [
+          "BNLS CHUCK ROAST (N04->N11)",
+          1
+        ]
+      ]
+    }
+  }
+}
