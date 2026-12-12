@@ -5,10 +5,10 @@ WildReceipt unspecified price is never silently treated as a final line amount.
 """
 from collections import defaultdict
 from datetime import datetime, timezone
-from decimal import Decimal
 import re
 
-from receipt_ocr import field_spans
+from receipt_evidence import (money, receipt_date, union, same_row, aligned, price_row, row_box,
+                              evidence, merchant, date_field, amount_fields, raw_payload)
 
 APP_SCHEMA = "receipt-12-v4"
 PREVIOUS_SCHEMA = "receipt-12-v2"
@@ -18,83 +18,13 @@ LEGACY_MAP = {"C01": "N01", "C02": "N02", "C03": "N03", "C04": "N04", "C05": "N0
               "C08": "N09", "C09": "N10", "C10": "N11", "C11": "N11", "C12": "N12"}
 
 
-def money(text):
-    """Read one explicit nonnegative dollar amount, without guessing OCR digits."""
-    match = re.fullmatch(r"\s*\$?\s*((?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2})\s*", text)
-    return int(Decimal(match[1].replace(",", "")) * 100) if match else None
-
-
-def receipt_date(text):
-    # The app currently handles US receipts. No current-date fallback.
-    matches = re.findall(r"\b(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{2,4})\b", text)
-    dates = set()
-    for match in matches:
-        for fmt in ("%Y-%m-%d", "%Y/%m/%d", "%m/%d/%Y", "%m/%d/%y", "%m-%d-%Y", "%m-%d-%y"):
-            try:
-                dates.add(datetime.strptime(match, fmt).date().isoformat())
-                break
-            except ValueError:
-                pass
-    months = {name: index for index, names in enumerate((
-        ("jan", "january"), ("feb", "february"), ("mar", "march"), ("apr", "april"),
-        ("may",), ("jun", "june"), ("jul", "july"), ("aug", "august"),
-        ("sep", "sept", "september"), ("oct", "october"), ("nov", "november"), ("dec", "december")), 1)
-        for name in names}
-    pattern = r"\b(" + "|".join(months) + r")\.?\s+(\d{1,2})(?:st|nd|rd|th)?[,]?\s+(\d{4})\b"
-    for month, day, year in re.findall(pattern, text, flags=re.I):
-        try:
-            dates.add(datetime(int(year), months[month.lower()], int(day)).date().isoformat())
-        except ValueError:
-            pass
-    return next(iter(dates)) if len(dates) == 1 else ""
-
-
-def union(boxes):
-    return [min(b[0] for b in boxes), min(b[1] for b in boxes),
-            max(b[2] for b in boxes), max(b[3] for b in boxes)]
-
-
-def same_row(a, b):
-    overlap = min(a[3], b[3]) - max(a[1], b[1])
-    return overlap >= 0.5 * min(a[3] - a[1], b[3] - b[1])
-
-
-def price_row(name, price):
-    """Same row or immediately following text row, with a bounded gap."""
-    a, b = name["box"], price["box"]
-    height = max(a[3] - a[1], b[3] - b[1])
-    return same_row(a, b) or (sum(b[1::2]) > sum(a[1::2]) and -.25 * height <= b[1] - a[3] <= .75 * height)
-
-
-def assemble(tokens, image_size, receipt_id, image_url, file_name, file_type):
+def assemble(tokens, image_size, receipt_id, image_url, file_name, file_type, ocr=None):
     width, height = image_size
-    spans = field_spans(tokens)
-    for span in spans:
-        b = span["box_normalized"]
-        span["box"] = [max(0, b[0] * width / 1000), max(0, b[1] * height / 1000),
-                       min(width, b[2] * width / 1000), min(height, b[3] * height / 1000)]
-    warnings, fields = [], {}
-
-    def one_field(label, parser, empty):
-        choices = [(parser(s["text"]), s) for s in spans if s["label"] == label]
-        choices = [(v, s) for v, s in choices if v is not None and v != ""]
-        if label == "MERCHANT":
-            noncontact = [(v, s) for v, s in choices if not re.search(r"@|https?://|www\.|\b[\w-]+\.(?:com|edu|org|net|gov|io)\b", v, re.I)]
-            if noncontact:
-                choices = noncontact
-        if len({v for v, _ in choices}) == 1:
-            value, span = choices[0]
-            fields[{"MERCHANT": "store", "DATE": "date"}.get(label, label.lower() + "_cents")] = span["box"]
-            return value
-        if choices:
-            warnings.append(f"Multiple {label.lower()} candidates were found. Please enter the correct value.")
-        return empty
-
-    store = one_field("MERCHANT", lambda s: s.strip(), "")
-    date = one_field("DATE", receipt_date, "")
-    subtotal = one_field("SUBTOTAL", money, None)
-    tax = one_field("TAX", money, None)
-    total = one_field("TOTAL", money, None)
+    spans, lines, raw_candidates = evidence(tokens, image_size, ocr)
+    warnings, fields, sources = [], {}, {}
+    store = merchant(spans, lines, fields, sources, warnings)
+    date = date_field(spans, lines, fields, sources, warnings)
+    amounts, reserved, discount_in_subtotal = amount_fields(spans, lines, fields, sources, warnings)
     by_line = defaultdict(list)
     for span in spans:
         if span["label"] == "ITEM_NAME":
@@ -103,50 +33,96 @@ def assemble(tokens, image_size, receipt_id, image_url, file_name, file_type):
     for pieces in by_line.values():
         pieces.sort(key=lambda s: s["box"][0])
         names.append({"text": " ".join(p["text"] for p in pieces),
+                      "line_id": pieces[0]["line_id"],
                       "box": union([p["box"] for p in pieces]),
+                      "row_box": union([row_box(p) for p in pieces]),
+                      "source_ids": list(dict.fromkeys(i for p in pieces for i in p["source_ids"])),
                       "needs_review": any(p["needs_review"] or p["minimum_field_score"] < .7 for p in pieces)})
     names.sort(key=lambda s: (s["box"][1], s["box"][0]))
     prices = [s for s in spans if s["label"] in {"LINE_AMOUNT", "ITEM_NET_AMOUNT", "ITEM_PRICE_UNSPECIFIED"}
-              and money(s["text"]) is not None]
+              and money(s["text"]) is not None and tuple(s["word_ids"]) not in reserved]
     # A taxability flag is excluded only if an item and price flank it.
     all_price_fields = [s for s in spans if s["label"] in {"LINE_AMOUNT", "ITEM_NET_AMOUNT", "ITEM_PRICE_UNSPECIFIED"}]
     omitted = []
     for name in names:
         if (name["text"].upper() in {"NF", "F", "T", "TF", "FT"}
                 and any(other is not name and len(other["text"]) > 2 and other["box"][2] < name["box"][0]
-                        and same_row(other["box"], name["box"]) for other in names)
-                and any(p["box"][0] > name["box"][2] and same_row(p["box"], name["box"]) for p in all_price_fields)):
+                        and aligned(other, name) for other in names)
+                and any(p["box"][0] > name["box"][2] and aligned(p, name) for p in all_price_fields)):
             omitted.append({**name, "reason": "Likely taxability flag between an item and its amount."})
     names = [n for n in names if not any(n["box"] == o["box"] for o in omitted)]
+    # Restaurant context and zero-priced, indented modifiers are retained as
+    # non-billable evidence. Positive-price options remain billable item rows.
+    service = re.compile(r"^(?:(?:cust(?:ard)?\s+only\s+)?dine(?:[ -]?in)?|take[ -]?out|walk[ -]?in|carry[ -]?out|(?:stations?|register|table|guests?|seat|check|order|server|cashier)\b.*)$", re.I)
+    service_lines = {line["line_id"] for line in lines if service.fullmatch(line["text"].strip())}
+    flavor = re.compile(r"^(?:(?:very|extra|less|not|no)\s+)?(?:spicy|mild|medium|hot|mixed|ice|salt|sugar|sauce)$", re.I)
+    first_priced = min((n["box"][1] for n in names if any(aligned(n, p) and p["box"][0] >= n["box"][2] - 2
+                       and (money(p["text"]) or 0) > 0 and tuple(p["word_ids"]) not in reserved for p in all_price_fields)), default=None)
+    header_end = max((line["box"][3] for line in lines if first_priced is not None
+                      and line["box"][1] < first_priced and service.fullmatch(line["text"].strip())), default=0)
+    total_end = fields.get("total_cents", [0, 0, 0, float("inf")])[3]
+    kept = []
+    for name in names:
+        nearby = [p for p in all_price_fields if aligned(name, p) and p["box"][0] >= name["box"][2] - 2
+                  and tuple(p["word_ids"]) not in reserved]
+        payable = any((money(p["text"]) or 0) > 0 for p in nearby)
+        reason, kind = None, None
+        if (service.fullmatch(name["text"].strip()) or name["line_id"] in service_lines) and not payable:
+            reason, kind = "Restaurant service information, not a purchased item.", "service"
+        elif not payable and name["box"][1] < header_end:
+            reason, kind = "Unpriced text above the table, seat or order heading; likely service information.", "service"
+        elif not payable and name["box"][1] > total_end:
+            reason, kind = "Unpriced text below the payment total; likely payment or footer information.", "footer"
+        elif kept and flavor.fullmatch(name["text"].strip()) and not payable:
+            parent = kept[-1]
+            gap = row_box(name)[1] - row_box(parent)[3]
+            h = max(name["box"][3] - name["box"][1], parent["box"][3] - parent["box"][1])
+            if name["box"][0] >= parent["box"][0] + .3 * h and 0 <= gap <= 3 * h:
+                reason, kind = "Indented preparation option with no positive amount; kept with its item.", "option"
+                parent.setdefault("options", []).append({"text": name["text"], "box": name["box"], "source_ids": name["source_ids"]})
+        if reason:
+            omitted.append({**name, "reason": reason, "kind": kind})
+            for p in nearby:
+                reserved.add(tuple(p["word_ids"]))
+        else:
+            kept.append(name)
+    names = kept
+    prices = [p for p in prices if tuple(p["word_ids"]) not in reserved]
     # Only unique bidirectional matches are accepted; never reuse one amount.
     candidates = [[j for j, p in enumerate(prices)
                    if p["box"][0] >= n["box"][2] - 2 and price_row(n, p)
-                   and (same_row(n["box"], p["box"]) or not any(
-                       other is not n and same_row(other["box"], p["box"])
+                   and (aligned(n, p) or not any(
+                       other is not n and aligned(other, p)
                        and p["box"][0] >= other["box"][2] - 2 for other in names))] for n in names]
     items, used = [], set()
     for index, (name, row) in enumerate(zip(names, candidates)):
-        reasons, price = [], None
+        reasons, price, amount_box = [], None, None
+        item_sources = list(name["source_ids"])
         explicit = [j for j in row if prices[j]["label"] in {"LINE_AMOUNT", "ITEM_NET_AMOUNT"}]
         selected = explicit if explicit else row
         if len(selected) == 1 and sum(selected[0] in r for r in candidates) == 1:
             p = prices[selected[0]]
             ambiguous = p["label"] == "ITEM_PRICE_UNSPECIFIED"
-            has_modifiers = any(s["label"] in {"QUANTITY", "UNIT_PRICE", "ITEM_DISCOUNT_UNSPECIFIED"}
-                                and (same_row(s["box"], name["box"]) or (
-                                    not same_row(name["box"], p["box"]) and same_row(s["box"], p["box"]))) for s in spans)
+            modifiers = [s for s in spans if s["label"] in {"QUANTITY", "UNIT_PRICE", "ITEM_DISCOUNT_UNSPECIFIED"}
+                         and (aligned(s, name) or (not aligned(name, p) and aligned(s, p)))]
+            quantity_one = len(modifiers) == 1 and modifiers[0]["label"] == "QUANTITY" and re.fullmatch(r"1(?:\.0+)?\s*[@x]?", modifiers[0]["text"], re.I)
+            has_modifiers = bool(modifiers) and not quantity_one
             # A separate left unit-price candidate agreeing with the printed
             # right-column amount permits a proposal without multiplying qty.
             agreeing_unit = any(q is not p and q["box"][2] <= name["box"][2]
-                                and same_row(q["box"], p["box"]) and money(q["text"]) == money(p["text"])
+                                and aligned(q, p) and money(q["text"]) == money(p["text"])
                                 for q in prices)
             has_discount = any(s["label"] == "ITEM_DISCOUNT_UNSPECIFIED" and price_row(name, s) for s in spans)
             if not ambiguous or ((not has_modifiers or agreeing_unit) and not has_discount):
                 price = money(p["text"])
                 used.add(selected[0])
+                amount_box = p["box"]
+                item_sources.extend(p["source_ids"])
                 if ambiguous:
                     reasons.append("Check this amount: the field model did not distinguish a unit price from a line total.")
-                if not same_row(name["box"], p["box"]):
+                    if quantity_one:
+                        reasons.append("The printed quantity was read as 1, so unit and line amounts are equal. Check the quantity.")
+                if not aligned(name, p):
                     reasons.append("The amount was matched from the following row. Check it against the image.")
                 if p["needs_review"] or p["minimum_field_score"] < .7:
                     reasons.append("The amount field needs review.")
@@ -156,12 +132,13 @@ def assemble(tokens, image_size, receipt_id, image_url, file_name, file_type):
             reasons.append("The item text or its position needs review.")
         items.append({"item_id": f"{receipt_id}-item-{index + 1}", "original_name": name["text"],
                       "name": name["text"], "price_cents": price, "box": name["box"],
+                      "amount_box": amount_box, "source_ids": item_sources, "options": name.get("options", []),
                       "predicted_category": None, "final_category": None, "confidence": None,
                       "review_reasons": reasons})
     if len(used) < len(prices):
         warnings.append("Some amount candidates could not be paired with an item. Check for missing items or amounts.")
     if omitted:
-        warnings.append(f"{len(omitted)} likely taxability flag(s) were excluded from the item list. Check for missing items.")
+        warnings.append(f"{len(omitted)} service, option or tax-flag candidate(s) are listed under Other detected text. Restore any purchased items if needed.")
     if not items:
         warnings.append("No item names were identified. You can add them manually from the image.")
     if any(s["label"] in {"TIP", "SERVICE_CHARGE", "OTHER_CHARGE", "RECEIPT_DISCOUNT_UNSPECIFIED", "SUBITEM_AMOUNT"}
@@ -171,8 +148,9 @@ def assemble(tokens, image_size, receipt_id, image_url, file_name, file_type):
     return dict(schema_version=1, category_schema_version=APP_SCHEMA, receipt_id=receipt_id,
                 source="model", image_url=image_url, image_width=width, image_height=height,
                 file_name=file_name, file_type=file_type, store=store, date=date, currency="USD",
-                subtotal_cents=subtotal, tax_cents=tax, total_cents=total, confirmed=False,
-                discrepancy_acknowledged=False, field_boxes=fields, items=items, warnings=warnings, omitted_candidates=omitted,
+                **amounts, discount_in_subtotal=discount_in_subtotal, confirmed=False,
+                discrepancy_acknowledged=False, field_boxes=fields, field_sources=sources, items=items, warnings=warnings, omitted_candidates=omitted,
+                **raw_payload(tokens, ocr, raw_candidates),
                 corrections=[], created_at=at, updated_at=at)
 
 

@@ -11,6 +11,7 @@ import numpy as np
 from receipt_assembly import APP_SCHEMA, assemble, apply_classifications
 from receipt_classifier import load_classifier, model_schema
 from receipt_ocr import OCRConfig, adapt_paddle_result, create_paddle_engine, dump_json, load_field_predictor
+from receipt_preprocessing import prepare_image
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -46,7 +47,7 @@ class Settings:
                    origins=tuple(s.strip() for s in os.environ.get("SNAP_CORS_ORIGINS", ",".join(defaults.origins)).split(",") if s.strip()))
 
 
-def prepare_preview(source, destination):
+def prepare_preview(source, destination, preprocessing="original"):
     """Save the exact EXIF-corrected/rendered RGB canvas used for inference."""
     source = Path(source)
     try:
@@ -74,6 +75,9 @@ def prepare_preview(source, destination):
                 if original.format not in {"JPEG", "PNG", "HEIF"}:
                     raise ValueError("Choose a valid JPG, PNG, HEIC or PDF file.")
                 image = ImageOps.exif_transpose(original).convert("RGB")
+        image = prepare_image(image, preprocessing)
+        if image.width * image.height > 40_000_000:
+            raise ValueError("The prepared image exceeds 40 megapixels. Choose Original or a smaller image.")
         image.save(destination, format="PNG")
         return list(image.size)
     except (UnidentifiedImageError, OSError, RuntimeError, Image.DecompressionBombError) as error:
@@ -143,7 +147,7 @@ class ReceiptPipeline:
         report("pairing")
         started = time.perf_counter()
         receipt = assemble(tokens, metadata["image_size"], metadata["job_id"], metadata["image_url"],
-                           metadata["file_name"], metadata["file_type"])
+                           metadata["file_name"], metadata["file_type"], ocr=ocr)
         if not ocr["units"]:
             receipt["warnings"].append("No readable text was found. Try a clearer image or enter the receipt manually.")
         elif ocr["needs_review"]:
@@ -165,6 +169,7 @@ class ReceiptPipeline:
         apply_classifications(receipt, predictions, self.schema, adjusted)
         elapsed["classification"] = time.perf_counter() - started
         receipt["inference"] = {"elapsed_seconds": elapsed, "layoutlmv3": self.field_meta,
-                                "classifier": self.classifier_meta, "pairing": "unique_same_or_following_row_v2",
+                                "classifier": self.classifier_meta, "pairing": "text_geometry_evidence_v3",
+                                "preprocessing": metadata.get("preprocessing", "original"),
                                 "postprocessing": "brand_and_context_v1_learned_keywords" if adjusted is not None else "unavailable_legacy_model"}
         return receipt

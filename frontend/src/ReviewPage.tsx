@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { category } from './categories';
 import { CategorySelect, MoneyInput, ReceiptViewer } from './components';
+import RecognitionInspector, { amountLabels } from './RecognitionInspector';
+import type { CandidateAssignment } from './RecognitionInspector';
 import {
   discrepancies,
   itemSum,
@@ -21,7 +23,7 @@ import {
   saveCorrections,
   validationErrors,
 } from './domain';
-import type { Receipt, ReceiptItem } from './types';
+import type { Receipt, ReceiptField, ReceiptItem } from './types';
 
 export default function ReviewPage({
   receipt,
@@ -36,12 +38,15 @@ export default function ReviewPage({
 }) {
   const [draft, setDraft] = useState(receipt),
     [selected, setSelected] = useState(''),
+    [rawSelected, setRawSelected] = useState(''),
     [priority, setPriority] = useState(true),
     [errors, setErrors] = useState<string[]>([]),
     [saving, setSaving] = useState(false);
   const editor = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setDraft(receipt);
+    setSelected('');
+    setRawSelected('');
     onDirty(false);
   }, [receipt, onDirty]);
   function update(patch: Partial<Receipt>) {
@@ -64,9 +69,52 @@ export default function ReviewPage({
     : draft.items;
   function selectFromImage(id: string) {
     setSelected(id);
-    const row = editor.current?.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(id)}"]`);
+    setRawSelected('');
+    const rowId = id.endsWith(':amount') ? id.slice(0, -7) : id;
+    const row = editor.current?.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(rowId)}"]`);
     row?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    row?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
+    row
+      ?.querySelector<HTMLInputElement>(id.endsWith(':amount') ? '.item-price input' : 'input')
+      ?.focus({ preventScroll: true });
+  }
+  function selectRaw(id: string) {
+    setRawSelected(id);
+    const field = Object.entries(draft.field_sources ?? {}).find(([, ids]) => ids?.includes(id));
+    const item = draft.items.find((i) => i.source_ids?.includes(id));
+    if (field) setSelected(field[0]);
+    else if (item) {
+      const c = draft.recognition_candidates?.find((v) => v.candidate_id === id);
+      setSelected(
+        item.item_id + (c?.amount_cents !== null && c?.amount_cents !== undefined ? ':amount' : ''),
+      );
+    }
+  }
+  function applyCandidate({ target, value, box, candidate }: CandidateAssignment) {
+    if (target === 'new-item') {
+      const item = {
+        ...newItem(),
+        name: String(value),
+        original_name: candidate.text,
+        box,
+        source_ids: [candidate.candidate_id],
+      };
+      update({ items: [...draft.items, item] });
+      setSelected(item.item_id);
+    } else if (target.startsWith('name/')) {
+      const id = target.slice(5);
+      updateItem(id, { name: String(value), box });
+      setSelected(id);
+    } else if (target.startsWith('amount/')) {
+      const id = target.slice(7);
+      updateItem(id, { price_cents: Number(value), amount_box: box });
+      setSelected(`${id}:amount`);
+    } else {
+      update({
+        [target]: value,
+        field_boxes: { ...draft.field_boxes, [target as ReceiptField]: box },
+      });
+      setSelected(target);
+    }
   }
   async function save(confirmed: boolean) {
     const issues = confirmed ? validationErrors(draft) : [];
@@ -134,8 +182,21 @@ export default function ReviewPage({
         </div>
       )}
       <div className="review-layout">
-        <ReceiptViewer receipt={draft} selected={selected} onSelect={selectFromImage} />
+        <ReceiptViewer
+          receipt={draft}
+          selected={selected}
+          onSelect={selectFromImage}
+          rawSelected={rawSelected}
+          onRawSelect={selectRaw}
+        />
         <div className="editor" ref={editor}>
+          <RecognitionInspector
+            receipt={draft}
+            candidateId={rawSelected}
+            selected={selected}
+            onSelect={selectRaw}
+            onApply={applyCandidate}
+          />
           <section className="panel receipt-details">
             <div className="panel-heading">
               <h2>Receipt details</h2>
@@ -170,26 +231,34 @@ export default function ReviewPage({
               </label>
             </div>
             <div className="amount-fields">
-              {(['subtotal_cents', 'tax_cents', 'total_cents'] as const).map((field) => (
+              {(Object.keys(amountLabels) as (keyof typeof amountLabels)[]).map((field) => (
                 <label
                   key={field}
                   data-row-id={field}
                   onFocus={() => setSelected(field)}
                   className={selected === field ? 'field-selected' : ''}
                 >
-                  {field === 'subtotal_cents'
-                    ? 'Subtotal'
-                    : field === 'tax_cents'
-                      ? 'Tax'
-                      : 'Total'}
+                  {amountLabels[field]}
                   <MoneyInput
                     label={field.replace('_cents', '')}
-                    value={draft[field]}
+                    value={draft[field] === undefined ? 0 : draft[field]}
                     onChange={(v) => update({ [field]: v })}
                   />
                 </label>
               ))}
             </div>
+            <label className="checkbox-label discount-setting">
+              <input
+                type="checkbox"
+                checked={draft.discount_in_subtotal ?? false}
+                onChange={(e) => update({ discount_in_subtotal: e.target.checked })}
+              />
+              Subtotal already includes the discount
+            </label>
+            <p className="score-note">
+              Enter discounts as a positive amount. Tips and service fees are included in the total,
+              not category spending.
+            </p>
           </section>
           <section className="panel items-panel">
             <div className="panel-heading">
@@ -286,8 +355,23 @@ export default function ReviewPage({
                         {reason}
                       </small>
                     ))}
+                    {!!item.options?.length && (
+                      <small className="item-review-note">
+                        Options: {item.options.map((option) => option.text).join(' · ')}
+                      </small>
+                    )}
                   </div>
-                  <div className="item-price">
+                  <div
+                    className="item-price"
+                    onFocus={(e) => {
+                      e.stopPropagation();
+                      setSelected(`${item.item_id}:amount`);
+                    }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelected(`${item.item_id}:amount`);
+                    }}
+                  >
                     <MoneyInput
                       label={`Amount for ${item.name || 'new item'}`}
                       value={item.price_cents}
@@ -324,6 +408,44 @@ export default function ReviewPage({
               Scores below 70% and unscored items are highlighted. Always check the original.
             </p>
           </section>
+          {!!draft.omitted_candidates?.length && (
+            <details className="panel omitted-text">
+              <summary>Other detected text ({draft.omitted_candidates.length})</summary>
+              <p>Service information and preparation options stay here for review.</p>
+              {draft.omitted_candidates.map((candidate, index) => {
+                const restored = draft.items.some(
+                  (i) =>
+                    i.original_name === candidate.text &&
+                    i.source_ids?.some((id) => candidate.source_ids?.includes(id)),
+                );
+                return (
+                  <div className="omitted-row" key={index}>
+                    <div>
+                      <strong>{candidate.text}</strong>
+                      <small>{candidate.reason}</small>
+                    </div>
+                    <button
+                      className="text-button"
+                      disabled={restored}
+                      onClick={() => {
+                        const item = {
+                          ...newItem(),
+                          name: candidate.text,
+                          original_name: candidate.text,
+                          box: candidate.box,
+                          source_ids: candidate.source_ids,
+                        };
+                        update({ items: [...draft.items, item] });
+                        setSelected(item.item_id);
+                      }}
+                    >
+                      {restored ? 'Added to items' : 'Restore as item'}
+                    </button>
+                  </div>
+                );
+              })}
+            </details>
+          )}
           {warnings.length ? (
             <div className="amount-warning">
               <AlertCircle size={18} />
@@ -347,7 +469,8 @@ export default function ReviewPage({
             draft.subtotal_cents !== null &&
             draft.items.every((i) => i.price_cents !== null) && (
               <div className="amount-success">
-                <CheckCircle2 size={16} /> Item amounts match the subtotal.
+                <CheckCircle2 size={16} /> Item amounts
+                {draft.discount_in_subtotal ? ' minus discount' : ''} match the subtotal.
               </div>
             )
           )}

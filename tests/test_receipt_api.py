@@ -267,4 +267,19 @@ def test_pipeline_connects_ocr_fields_pairing_classifier(monkeypatch, settings, 
     assert stages == ["ocr", "fields", "pairing", "classification"]
     assert result["items"][0]["price_cents"] == 348
     assert result["items"][0]["final_category"] == "N05"
+    assert len(result["raw_fields"]) == len(tokens)
+    assert len(result["raw_ocr"]["units"]) == len(tokens)
+    assert len([c for c in result["recognition_candidates"] if c["source"] == "layoutlmv3"]) == len(tokens)
     assert ("postprocessing" in result["items"][0]) == (schema == APP_SCHEMA)
+
+
+def test_preprocessing_choice_validated_and_preview_matches_ocr_canvas(settings):
+    with TestClient(create_app(settings, injected_pipeline)) as client:
+        assert client.post("/receipt-jobs", files={"file": ("receipt.png", png())},
+                           data={"preprocessing": "invented"}).status_code == 422
+        response = client.post("/receipt-jobs", files={"file": ("receipt.png", png())}, data={"preprocessing": "padded"})
+        result = wait_job(client, response.json()["job_id"])
+        assert result["receipt"]["image_width"] == 82
+        assert result["receipt"]["image_height"] == 132
+        preview = Image.open(BytesIO(client.get(result["receipt"]["image_url"]).content))
+        assert preview.size == (82, 132)

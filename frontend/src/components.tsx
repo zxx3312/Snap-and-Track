@@ -179,15 +179,24 @@ export function ReceiptViewer({
   receipt,
   selected,
   onSelect,
+  rawSelected = '',
+  onRawSelect,
 }: {
   receipt: Receipt;
   selected: string;
   onSelect: (id: string) => void;
+  rawSelected?: string;
+  onRawSelect?: (id: string) => void;
 }) {
   const [url, setUrl] = useState(receipt.image_url);
   const [original, setOriginal] = useState('');
   const [zoom, setZoom] = useState(1);
   const [showBoxes, setShowBoxes] = useState(true);
+  const [layer, setLayer] = useState(
+    receipt.recognition_candidates?.length ? 'layoutlmv3' : 'assembled',
+  );
+  const [includeOther, setIncludeOther] = useState(true);
+  const [labelFilter, setLabelFilter] = useState('all');
   const [failed, setFailed] = useState(false);
   const surface = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
@@ -225,7 +234,7 @@ export function ReceiptViewer({
   ]);
   useEffect(() => {
     const node = canvas.current?.querySelector<HTMLElement>(
-      `[data-box-id="${CSS.escape(selected)}"]`,
+      `[data-box-id="${CSS.escape(rawSelected || selected)}"], [data-active="true"]`,
     );
     const scroller = surface.current;
     if (node && scroller) {
@@ -237,8 +246,8 @@ export function ReceiptViewer({
         behavior: 'smooth',
       });
     }
-  }, [selected]);
-  const boxes = [
+  }, [selected, rawSelected, layer]);
+  const editedBoxes = [
     ...Object.entries(receipt.field_boxes).map(([id, box]) => ({
       id,
       box,
@@ -247,16 +256,90 @@ export function ReceiptViewer({
     ...receipt.items
       .filter((i) => i.box)
       .map((i) => ({ id: i.item_id, box: i.box!, name: i.name || 'Item' })),
+    ...receipt.items
+      .filter((i) => i.amount_box)
+      .map((i) => ({
+        id: `${i.item_id}:amount`,
+        box: i.amount_box!,
+        name: `Amount for ${i.name}`,
+      })),
   ];
+  const linked = selected.endsWith(':amount') ? selected.slice(0, -7) : selected;
+  const sourceIds =
+    receipt.items.find((i) => i.item_id === linked)?.source_ids ??
+    receipt.field_sources?.[linked as keyof typeof receipt.field_sources] ??
+    [];
+  const boxes =
+    layer === 'assembled'
+      ? editedBoxes.map((b) => ({ ...b, raw: false, other: false }))
+      : (receipt.recognition_candidates ?? [])
+          .filter(
+            (c) =>
+              c.source === layer &&
+              (includeOther || c.label !== 'O') &&
+              (labelFilter === 'all' || c.label === labelFilter),
+          )
+          .map((c) => ({
+            id: c.candidate_id,
+            box: c.box,
+            name: `${c.label}: ${c.text}`,
+            raw: true,
+            other: c.label === 'O',
+          }));
+  const labels = [
+    ...new Set(
+      (receipt.recognition_candidates ?? []).filter((c) => c.source === layer).map((c) => c.label),
+    ),
+  ].sort();
   const canShow = url && !failed;
   return (
     <section className="viewer panel">
       <div className="panel-heading">
         <span>
-          <ScanLine size={17} /> Original receipt
+          <ScanLine size={17} /> Receipt image
         </span>
-        <span className="eyebrow">{receipt.source === 'demo' ? 'SAMPLE' : 'ORIGINAL'}</span>
+        <span className="eyebrow">{receipt.source === 'demo' ? 'SAMPLE' : 'PREVIEW'}</span>
       </div>
+      {!!receipt.recognition_candidates?.length && (
+        <div className="recognition-layers">
+          <label>
+            Box layer
+            <select
+              value={layer}
+              onChange={(e) => {
+                setLayer(e.target.value);
+                setLabelFilter('all');
+              }}
+            >
+              <option value="layoutlmv3">All predicted fields</option>
+              <option value="ocr">All OCR text lines</option>
+              <option value="assembled">Editable receipt fields</option>
+            </select>
+          </label>
+          {layer !== 'assembled' && (
+            <label>
+              Field filter
+              <select value={labelFilter} onChange={(e) => setLabelFilter(e.target.value)}>
+                <option value="all">All labels</option>
+                {labels.map((label) => (
+                  <option key={label}>{label}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          {layer === 'layoutlmv3' && (
+            <label className="checkbox-label">
+              <input
+                type="checkbox"
+                checked={includeOther}
+                onChange={(e) => setIncludeOther(e.target.checked)}
+              />
+              Include unassigned text (O)
+            </label>
+          )}
+          <small>{boxes.length} boxes · predictions can be wrong</small>
+        </div>
+      )}
       <div
         className="viewer-canvas"
         ref={surface}
@@ -306,9 +389,20 @@ export function ReceiptViewer({
                 <button
                   key={b.id}
                   data-box-id={b.id}
+                  data-active={
+                    selected === b.id || rawSelected === b.id || (b.raw && sourceIds.includes(b.id))
+                  }
                   title={b.name}
                   aria-label={`Select receipt field ${b.name}`}
-                  className={'receipt-box ' + (selected === b.id ? 'selected' : '')}
+                  className={
+                    'receipt-box ' +
+                    (b.other ? 'unassigned ' : '') +
+                    (selected === b.id ||
+                    rawSelected === b.id ||
+                    (b.raw && sourceIds.includes(b.id))
+                      ? 'selected'
+                      : '')
+                  }
                   style={{
                     left: `${(b.box![0] / receipt.image_width) * 100}%`,
                     top: `${(b.box![1] / receipt.image_height) * 100}%`,
@@ -316,7 +410,10 @@ export function ReceiptViewer({
                     height: `${((b.box![3] - b.box![1]) / receipt.image_height) * 100}%`,
                   }}
                   onClick={() => {
-                    if (!moved.current) onSelect(b.id);
+                    if (!moved.current) {
+                      if (b.raw) onRawSelect?.(b.id);
+                      else onSelect(b.id);
+                    }
                   }}
                 />
               ))}
@@ -364,7 +461,12 @@ export function ReceiptViewer({
           Show fields
         </label>
       </div>
-      <p className="viewer-help">Drag to move · Select a field to find its item</p>
+      <p className="viewer-help">Drag to move · Select a box to inspect or use its value</p>
+      {original && (
+        <a className="original-download text-button" href={original} download={receipt.file_name}>
+          Download original file
+        </a>
+      )}
     </section>
   );
 }

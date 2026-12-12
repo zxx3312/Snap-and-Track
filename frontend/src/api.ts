@@ -1,5 +1,5 @@
 import { isCategory, isCategoryFor } from './categories';
-import type { Receipt, Stage } from './types';
+import type { Preprocessing, Receipt, Stage } from './types';
 
 export const apiBase = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 export const stages: { id: Stage; label: string }[] = [
@@ -72,6 +72,72 @@ export function validateModelReceipt(value: unknown): Receipt {
   }
   if (!Object.values(r.field_boxes).every(box))
     throw new Error('The server returned invalid image coordinates.');
+  if (
+    [r.tip_cents, r.service_charge_cents, r.discount_cents].some(
+      (x) => x !== undefined && !amount(x),
+    ) ||
+    (r.discount_in_subtotal !== undefined && typeof r.discount_in_subtotal !== 'boolean')
+  )
+    throw new Error('The server returned invalid receipt adjustments.');
+  if (r.recognition_candidates !== undefined) {
+    const evidenceIds = new Set<string>();
+    const score = (x: unknown) =>
+      x === null || (typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= 1);
+    if (!Array.isArray(r.recognition_candidates)) throw new Error('Invalid recognition evidence.');
+    for (const c of r.recognition_candidates) {
+      if (
+        !c ||
+        typeof c.candidate_id !== 'string' ||
+        !c.candidate_id ||
+        evidenceIds.has(c.candidate_id) ||
+        !['ocr', 'layoutlmv3'].includes(c.source) ||
+        typeof c.text !== 'string' ||
+        typeof c.label !== 'string' ||
+        !c.box ||
+        !box(c.box) ||
+        !c.line_box ||
+        !box(c.line_box) ||
+        typeof c.line_text !== 'string' ||
+        !Number.isInteger(c.line_id) ||
+        !score(c.confidence) ||
+        !score(c.ocr_confidence) ||
+        !amount(c.amount_cents) ||
+        typeof c.date_value !== 'string'
+      )
+        throw new Error('Invalid recognition evidence.');
+      evidenceIds.add(c.candidate_id);
+    }
+  }
+  const sourceIds = (v: unknown) =>
+    v === undefined || (Array.isArray(v) && v.every((id) => typeof id === 'string'));
+  const detected = (v: unknown) =>
+    v === undefined ||
+    (Array.isArray(v) &&
+      v.every(
+        (entry) =>
+          entry &&
+          typeof entry.text === 'string' &&
+          entry.box !== null &&
+          box(entry.box) &&
+          sourceIds(entry.source_ids) &&
+          (entry.reason === undefined || typeof entry.reason === 'string'),
+      ));
+  if (
+    (r.raw_fields !== undefined && !Array.isArray(r.raw_fields)) ||
+    !detected(r.omitted_candidates) ||
+    r.items.some(
+      (i) =>
+        !sourceIds(i.source_ids) ||
+        !detected(i.options) ||
+        (i.amount_box !== undefined && !box(i.amount_box)),
+    ) ||
+    (r.field_sources !== undefined &&
+      (!r.field_sources ||
+        typeof r.field_sources !== 'object' ||
+        Array.isArray(r.field_sources) ||
+        !Object.values(r.field_sources).every(sourceIds)))
+  )
+    throw new Error('Invalid recognition evidence.');
   const messages = (v: unknown) =>
     v === undefined || (Array.isArray(v) && v.every((x) => typeof x === 'string'));
   if (!messages(r.warnings) || r.items.some((i) => !messages(i.review_reasons)))
@@ -120,6 +186,7 @@ export async function recognize(
   file: File,
   onStage: (stage: Stage) => void,
   signal: AbortSignal,
+  preprocessing: Preprocessing = 'original',
 ): Promise<Receipt> {
   const timeout = AbortSignal.timeout(300000);
   const combined = AbortSignal.any([signal, timeout]);
@@ -146,6 +213,7 @@ export async function recognize(
   }
   const form = new FormData();
   form.append('file', file);
+  form.append('preprocessing', preprocessing);
   try {
     const job = await request('/receipt-jobs', { method: 'POST', body: form });
     if (typeof job.job_id !== 'string' || !job.job_id)

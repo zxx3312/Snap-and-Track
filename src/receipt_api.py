@@ -8,13 +8,14 @@ from pathlib import Path
 from threading import BoundedSemaphore, Event, Lock
 from uuid import UUID, uuid4
 
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from starlette.concurrency import run_in_threadpool
 
 from receipt_ocr import dump_json
 from receipt_service import ReceiptPipeline, Settings, prepare_preview
+from receipt_preprocessing import PROFILES
 
 log = logging.getLogger(__name__)
 STAGES = {"ocr", "fields", "pairing", "classification"}
@@ -123,8 +124,11 @@ def create_app(settings=None, pipeline=None):
                 "history_storage": "browser-indexeddb"}
 
     @app.post("/receipt-jobs", status_code=202)
-    async def upload(request: Request, file: UploadFile = File(...)):
+    async def upload(request: Request, file: UploadFile = File(...), preprocessing: str = Form("original")):
         jobs = request.app.state.jobs
+        if preprocessing not in PROFILES:
+            await file.close()
+            raise HTTPException(422, "Unknown image preparation option.")
         suffix = Path(file.filename or "").suffix.lower()
         if suffix not in {".jpg", ".jpeg", ".png", ".heic", ".heif", ".pdf"}:
             await file.close()
@@ -148,12 +152,12 @@ def create_app(settings=None, pipeline=None):
             if size == 0:
                 raise HTTPException(422, "The file is empty.")
             try:
-                image_size = await run_in_threadpool(prepare_preview, source, directory / "preview.png")
+                image_size = await run_in_threadpool(prepare_preview, source, directory / "preview.png", preprocessing)
             except ValueError as error:
                 raise HTTPException(422, str(error)) from error
             metadata = {"job_id": job_id, "image_size": image_size, "file_name": Path(file.filename).name,
                         "file_type": file.content_type or "application/octet-stream",
-                        "image_url": str(request.url_for("preview", job_id=job_id))}
+                        "image_url": str(request.url_for("preview", job_id=job_id)), "preprocessing": preprocessing}
             dump_json(directory / "request.json", metadata)
             dump_json(directory / "status.json", {"job_id": job_id, "status": "queued", "stage": "ocr"})
             jobs.submit(directory, metadata)

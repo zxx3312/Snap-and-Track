@@ -26,9 +26,11 @@ The production output is `frontend/dist/`. Routes use URL hashes, so static host
 
 - A separate sample workspace with synthetic receipts; three examples show a clearly labeled simulated processing flow.
 - With the inference backend configured, real JPG / PNG / HEIC / single-page PDF uploads run through OCR, fields, amount pairing and classification. Without it, uploads support manual entry (JPG/PNG previews; other originals remain downloadable). No synthetic predictions are attached to personal uploads.
-- Editable metadata and item rows, all 12 categories, low-score prioritization, zoom/pan, field-to-row selection, amount reconciliation, drafts, confirmation, and unsaved-edit protection.
+- Editable metadata, tips, service fees, discounts and item rows; all 12 categories, low-score prioritization, zoom/pan, amount reconciliation, drafts, confirmation and unsaved-edit protection.
+- Three image layers: every LayoutLMv3 token (including O), every OCR line, and editable receipt fields. Filter by label, inspect raw scores/text, select a target and use a candidate value. The full OCR line can be used for a name or date. Raw predictions are never overwritten. Service text/free options remain recoverable under Other detected text.
+- Original, contrast, white-margin and enlargement options on real uploads. The preview and all image boxes use the selected canvas. The original file remains downloadable.
 - Confirmed-only totals, category bars, weekly/monthly trends, date ranges, item drill-down, searchable history, deletion and filtered CSV export.
-- IndexedDB persists receipts and original file blobs. Edits preserve model predictions and append correction history. This is browser-local storage, not a server backup. CSV preserves original and final item values; it does not include images or the full correction event history.
+- IndexedDB persists receipts, complete raw recognition evidence, original file blobs and prepared previews. Edits preserve model predictions and append correction history. This is browser-local storage, not a server backup. CSV preserves original and final item values; it does not include images or the full correction event history.
 
 ## Connecting recognition
 
@@ -37,7 +39,7 @@ Copy `.env.example` to `.env.local`, set `VITE_API_BASE_URL` to your service URL
 The local backend is included; see [backend setup](../docs/backend.md). The default address in `.env.example` is `http://127.0.0.1:8000`. Clear it for manual-only mode.
 
 ```text
-POST /receipt-jobs       multipart file -> { job_id: string }
+POST /receipt-jobs       multipart file + optional preprocessing -> { job_id: string }
 GET  /receipt-jobs/:id   -> { status, stage, receipt?, error? }
 DELETE /receipt-jobs/:id -> cooperative cancellation
 ```

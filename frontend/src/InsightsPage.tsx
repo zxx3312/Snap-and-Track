@@ -92,7 +92,7 @@ export default function InsightsPage({
       )}
       <div className="counter-strip insight-counters">
         <Counter
-          label="Total spent · including tax"
+          label="Total spent · including tax & fees"
           value={money(summary.total)}
           icon={<Wallet size={21} />}
         />
@@ -168,7 +168,7 @@ export default function InsightsPage({
                   <p>
                     {selected
                       ? `${activeCategory?.name} · before tax`
-                      : 'Receipt totals · including tax'}
+                      : 'Receipt totals · including tax & fees'}
                   </p>
                 </div>
               </div>
@@ -311,7 +311,8 @@ export default function InsightsPage({
         </>
       )}
       <p className="page-footnote">
-        Totals use confirmed receipts. Category amounts exclude tax and use your final categories.
+        Totals use confirmed receipts. Category amounts use item prices and your final categories;
+        tax, tips, fees and receipt-level discounts are not allocated to categories.
       </p>
     </div>
   );

@@ -34,22 +34,32 @@ export const needsReview = (item: ReceiptItem) =>
 export const itemSum = (r: Receipt) => r.items.reduce((sum, i) => sum + (i.price_cents ?? 0), 0);
 export function discrepancies(r: Receipt) {
   const messages: string[] = [];
+  const discount = r.discount_cents ?? 0;
+  const expectedSubtotal = itemSum(r) - (r.discount_in_subtotal ? discount : 0);
   if (
     r.subtotal_cents !== null &&
     r.items.every((i) => i.price_cents !== null) &&
-    itemSum(r) !== r.subtotal_cents
+    expectedSubtotal !== r.subtotal_cents
   )
     messages.push(
-      `Items add up to ${money(itemSum(r))}; the subtotal is ${money(r.subtotal_cents)}.`,
+      `Items${r.discount_in_subtotal ? ' minus discount' : ''} add up to ${money(expectedSubtotal)}; the subtotal is ${money(r.subtotal_cents)}.`,
     );
   if (
     r.subtotal_cents !== null &&
     r.tax_cents !== null &&
     r.total_cents !== null &&
-    r.subtotal_cents + r.tax_cents !== r.total_cents
+    r.tip_cents !== null &&
+    r.service_charge_cents !== null &&
+    r.discount_cents !== null &&
+    r.subtotal_cents +
+      r.tax_cents +
+      (r.tip_cents ?? 0) +
+      (r.service_charge_cents ?? 0) -
+      (r.discount_in_subtotal ? 0 : discount) !==
+      r.total_cents
   )
     messages.push(
-      `Subtotal + tax is ${money(r.subtotal_cents + r.tax_cents)}; the total is ${money(r.total_cents)}.`,
+      `Subtotal + tax + tip + service fee${r.discount_in_subtotal ? '' : ' − discount'} is ${money(r.subtotal_cents + r.tax_cents + (r.tip_cents ?? 0) + (r.service_charge_cents ?? 0) - (r.discount_in_subtotal ? 0 : discount))}; the total is ${money(r.total_cents)}.`,
     );
   return messages;
 }
@@ -63,6 +73,12 @@ export function validationErrors(r: Receipt) {
     )
   )
     messages.push('Enter a subtotal, tax and total (use 0 for no tax).');
+  if (
+    [r.tip_cents, r.service_charge_cents, r.discount_cents].some(
+      (x) => x !== undefined && (x === null || !Number.isSafeInteger(x) || x < 0),
+    )
+  )
+    messages.push('Enter a valid tip, service fee and discount (use 0 when absent).');
   if (!r.items.length) messages.push('Add at least one item.');
   if (
     r.items.some(
@@ -82,7 +98,17 @@ export function validationErrors(r: Receipt) {
 export function saveCorrections(before: Receipt, after: Receipt): Receipt {
   const at = new Date().toISOString();
   const changes = [...before.corrections];
-  for (const field of ['store', 'date', 'subtotal_cents', 'tax_cents', 'total_cents'] as const) {
+  for (const field of [
+    'store',
+    'date',
+    'subtotal_cents',
+    'tax_cents',
+    'total_cents',
+    'tip_cents',
+    'service_charge_cents',
+    'discount_cents',
+    'discount_in_subtotal',
+  ] as const) {
     if (before[field] !== after[field])
       changes.push({ at, item_id: null, field, before: before[field], after: after[field] });
   }
@@ -183,6 +209,10 @@ export function exportCsv(receipts: Receipt[]) {
       'currency',
       'confirmed',
       'receipt_total',
+      'receipt_tip',
+      'receipt_service_fee',
+      'receipt_discount',
+      'discount_in_subtotal',
       'item_id',
       'original_name',
       'name',
@@ -208,6 +238,10 @@ export function exportCsv(receipts: Receipt[]) {
         r.currency,
         r.confirmed,
         r.total_cents === null ? '' : (r.total_cents / 100).toFixed(2),
+        r.tip_cents === null ? '' : ((r.tip_cents ?? 0) / 100).toFixed(2),
+        r.service_charge_cents === null ? '' : ((r.service_charge_cents ?? 0) / 100).toFixed(2),
+        r.discount_cents === null ? '' : ((r.discount_cents ?? 0) / 100).toFixed(2),
+        r.discount_in_subtotal ?? false,
         i?.item_id,
         i?.original_name,
         i?.name,
@@ -255,6 +289,10 @@ export function blankReceipt(file: File): Receipt {
     subtotal_cents: null,
     tax_cents: null,
     total_cents: null,
+    tip_cents: 0,
+    service_charge_cents: 0,
+    discount_cents: 0,
+    discount_in_subtotal: false,
     confirmed: false,
     discrepancy_acknowledged: false,
     field_boxes: {},

@@ -195,7 +195,7 @@ export default function App() {
       setProcessing(null);
     }
   }
-  async function upload(file: File) {
+  async function upload(file: File, preprocessing: import('./types').Preprocessing = 'original') {
     if (abort.current) return;
     setError('');
     if (!/\.(jpe?g|png|heic|heif|pdf)$/i.test(file.name)) {
@@ -216,6 +216,7 @@ export default function App() {
           file,
           (stage) => setProcessing({ stage, demo: false }),
           controller.signal,
+          preprocessing,
         );
       } else {
         receipt = blankReceipt(file);

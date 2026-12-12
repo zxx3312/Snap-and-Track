@@ -69,7 +69,7 @@ Previously saved `receipt-12-v2` browser records are not rewritten or migrated. 
 
 | Endpoint | Result |
 | --- | --- |
-| `POST /receipt-jobs` | Multipart `file`; HTTP 202 `{ "job_id": "UUID" }` |
+| `POST /receipt-jobs` | Multipart `file`, optional `preprocessing` (`original`, `contrast`, `padded`, `upscale`); HTTP 202 `{ "job_id": "UUID" }` |
 | `GET /receipt-jobs/{id}` | `status`, `stage`, optional `receipt` / `error` |
 | `DELETE /receipt-jobs/{id}` | Cooperative cancellation request; does not delete saved files |
 | `GET /receipt-jobs/{id}/preview` | The exact PNG canvas used for OCR and field coordinates |
@@ -84,12 +84,14 @@ The frontend saves both the original file and the converted PNG as Blobs in Inde
 ## What is inferred, and what needs review
 
 - JPG / PNG / HEIC images are EXIF-corrected and converted to RGB. Only one-page PDFs are accepted; PDF pages render at 200 dpi. Uploads are limited to 20 MiB and decoded images to 40 megapixels. Empty, corrupt, unsupported, multi-frame and multi-page inputs produce errors.
-- The OCR and LayoutLMv3 components are the existing project models. The web adapter converts normalized field boxes into coordinates of the exact preview image.
+- The OCR and LayoutLMv3 components are the existing project models. `raw_ocr` retains lines, word geometry, scores and rejected/unpositioned words; `raw_fields` retains every LayoutLMv3 token unchanged, including O. `recognition_candidates` supplies every predicted word and OCR line in preview pixels for the viewer. `field_sources` and item `source_ids` link proposals to evidence. The original upload remains downloadable. Old browser records without raw evidence are preserved; re-upload to generate the new result.
 - Names and amounts are paired on the same row or the immediately following row within a bounded text-height gap. Same-row names take precedence. Both directions must be unique; amounts are never reused. Following-row proposals receive a review note. Unit-price multiplication and discount arithmetic are not guessed.
-- An unspecified price is proposed for a unique row without quantity/unit-price/discount modifiers, or when a separate left-column price exactly agrees with the printed right-column amount and there is no discount. Every such proposal is flagged for review; other ambiguous amounts stay `null`.
-- Short taxability flags such as NF are excluded only when another item name and price flank them on the same row. These candidates and their reasons remain in `omitted_candidates`; the result warns the user to check for missing items. Other spurious item predictions are retained for manual correction.
-- Date parsing accepts numeric US/ISO dates and English month names. Competing dates remain blank. Merchant candidates that are email/web contacts are ignored only when another non-contact merchant candidate exists.
-- Missing or conflicting metadata stays blank / `null`. Tax is not silently set to zero and the receipt date is not replaced with today's date. Empty OCR results open a manual-correction result with a warning.
+- An unspecified price is proposed for a unique row without quantity/unit-price/discount modifiers, when the only modifier is a clearly read quantity of 1, or when a separate left-column price exactly agrees with the printed right-column amount and there is no discount. Every such proposal is flagged for review; other ambiguous amounts stay `null`.
+- Short taxability flags are excluded only between an item and amount. Explicit dining/service headers, unpriced text above table/seat headings or below the payment total, and indented free preparation options are separated from billable items. Positive-price options remain items. Every excluded candidate and reason is retained in `omitted_candidates`; options also remain on the parent item. The UI can restore excluded text as an unscored item.
+- Date parsing accepts numeric US/ISO dates and English month names, including `Sep 13,2026121635PM`; it takes the four-digit year before the attached time. Reprint/expiry timestamps are excluded, and competing transaction dates remain blank. Merchant selection prefers the top heading, merges adjacent overlapping heading lines, and excludes contact lines and payment-platform branding.
+- Summary amounts use the words Subtotal, Tax, Tips, Gratuity, Service fee, Discount and Payment total plus row geometry (including an estimated text slope). Clear printed labels take precedence over a conflicting field-model label. Missing/conflicting amounts remain `null`; tax and transaction date are never invented. A single missing decimal in a currency token is proposed only when all other summary components are known and it exactly reconciles the printed total; this carries an explicit warning and retains the raw token.
+- `tip_cents`, `service_charge_cents`, `discount_cents` are editable, nonnegative integer cents. No evidence of an optional charge means 0; a detected but unreadable charge means `null`. `discount_in_subtotal` records whether the printed subtotal already includes the discount, preventing double subtraction. Both discount conventions are checked against items and total. Fees/tips are not allocated to item categories. The fields and corrections persist in IndexedDB and the amounts appear in CSV.
+- Image preparation is opt-in: original RGB, grayscale/autocontrast, white margin, or bounded enlargement. OCR and LayoutLMv3 always use the exact same prepared PNG that the viewer displays. Uploads remain unchanged. The selected mode is stored in request and inference metadata. See [development comparison](recognition_review.md); no variant consistently improved all three development examples.
 - Scores are model outputs, not calibrated correctness probabilities. All results start unconfirmed. Confirmation uses the existing required-field and amount-discrepancy checks.
 
 This is an integration and pairing baseline, not an end-to-end accuracy evaluation. Existing development receipts may be used to check connectivity but do not constitute an unseen final evaluation set.
@@ -98,7 +100,7 @@ This is an integration and pairing baseline, not an end-to-end accuracy evaluati
 
 ```powershell
 .\.venv-backend\Scripts\python.exe -m pip install pytest httpx
-.\.venv-backend\Scripts\python.exe -m pytest tests/test_receipt_api.py tests/test_receipt_categories.py -q -p no:cacheprovider
+.\.venv-backend\Scripts\python.exe -m pytest tests/test_receipt_api.py tests/test_receipt_categories.py tests/test_receipt_evidence.py -q -p no:cacheprovider
 cd frontend
 npm test
 npm run build

@@ -18,7 +18,7 @@ import { Counter, ReceiptRow } from './components';
 import { apiBase, stages } from './api';
 import { dateRange, money, summarize } from './domain';
 import { makeDemo, samples } from './demo';
-import type { Receipt, Stage, Workspace } from './types';
+import type { Preprocessing, Receipt, Stage, Workspace } from './types';
 
 const samplePreviews = samples.map((_, i) => makeDemo(i));
 function RecognitionStatus() {
@@ -76,7 +76,7 @@ export default function UploadPage({
 }: {
   receipts: Receipt[];
   workspace: Workspace;
-  onFile: (file: File) => void;
+  onFile: (file: File, preprocessing: Preprocessing) => void;
   onSample: (index: number) => void;
   onOpen: (r: Receipt) => void;
   onHistory: () => void;
@@ -87,6 +87,7 @@ export default function UploadPage({
   const file = useRef<HTMLInputElement>(null),
     camera = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+  const [preprocessing, setPreprocessing] = useState<Preprocessing>('original');
   const range = dateRange('month'),
     summary = summarize(receipts, range.start, range.end);
   const recent = [...receipts]
@@ -154,7 +155,8 @@ export default function UploadPage({
           onDrop={(e) => {
             e.preventDefault();
             setDragging(false);
-            if (!processing && e.dataTransfer.files[0]) onFile(e.dataTransfer.files[0]);
+            if (!processing && e.dataTransfer.files[0])
+              onFile(e.dataTransfer.files[0], preprocessing);
           }}
         >
           {processing ? (
@@ -204,6 +206,21 @@ export default function UploadPage({
               <span className="file-support">
                 JPG, PNG, HEIC or PDF <span>·</span> Up to 20 MB
               </span>
+              {apiBase && (
+                <label className="preprocessing-choice">
+                  Image preparation
+                  <select
+                    value={preprocessing}
+                    onChange={(e) => setPreprocessing(e.target.value as Preprocessing)}
+                  >
+                    <option value="original">Original image</option>
+                    <option value="contrast">Improve faded text contrast</option>
+                    <option value="padded">Add a white margin</option>
+                    <option value="upscale">Enlarge a small image</option>
+                  </select>
+                  <small>Try another option if recognition is poor. Always check the result.</small>
+                </label>
+              )}
               <div className="upload-footnote">
                 <ShieldCheck size={14} />
                 {apiBase
@@ -219,7 +236,7 @@ export default function UploadPage({
             accept=".jpg,.jpeg,.png,.heic,.heif,.pdf"
             aria-label="Upload receipt file"
             onChange={(e) => {
-              if (e.target.files?.[0]) onFile(e.target.files[0]);
+              if (e.target.files?.[0]) onFile(e.target.files[0], preprocessing);
               e.target.value = '';
             }}
           />
@@ -231,7 +248,7 @@ export default function UploadPage({
             capture="environment"
             aria-label="Take receipt photo"
             onChange={(e) => {
-              if (e.target.files?.[0]) onFile(e.target.files[0]);
+              if (e.target.files?.[0]) onFile(e.target.files[0], preprocessing);
               e.target.value = '';
             }}
           />
