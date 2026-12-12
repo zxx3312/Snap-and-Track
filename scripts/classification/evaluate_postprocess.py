@@ -48,6 +48,8 @@ def main():
     p.add_argument("--stores", type=Path, default=Path("data/store_types/store_keywords.json"))
     p.add_argument("--prices", type=Path, default=None, help="Price table; adds the price variants.")
     p.add_argument("--store-input", action="store_true", help="The model reads item and store (v12).")
+    p.add_argument("--no-store", action="store_true",
+                   help="Ablation: hide the store name from the model and from the receipt context.")
     args = p.parse_args()
     table = Prices(args.prices) if args.prices else None
     variants = {name: (*flags, None) for name, flags in VARIANTS.items()}
@@ -60,6 +62,8 @@ def main():
     rows = [json.loads(line) for line in args.reference.read_text(encoding="utf8").splitlines()]
     scored = [r for r in rows if r["score_classifier"]]
     merchants = {page: merchant(args.reference.parent / f"page_{page:04d}") for page in dict.fromkeys(r["page"] for r in scored)}
+    if args.no_store:
+        merchants = dict.fromkeys(merchants, "")
     texts = [r["layout_text"] for r in scored]
     if args.store_input:
         from build_store_input import model_text, segmenter
@@ -108,7 +112,7 @@ def main():
     if table:
         meta.update(prices=str(args.prices), items_with_price=sum(v is not None for v in prices.values()))
     out = (Path("results") / args.run / ("receipt154_" + args.reference.stem.rsplit("_", 1)[-1])
-           / f'postprocess_{args.stores.stem}{"_price" if table else ""}')
+           / f'postprocess_{args.stores.stem}{"_price" if table else ""}{"_no_store" if args.no_store else ""}')
     out.mkdir(parents=True, exist_ok=True)
     (out / "metrics.json").write_text(json.dumps(dict(meta=meta, variants=summary), ensure_ascii=False, indent=2),
                                       encoding="utf8")

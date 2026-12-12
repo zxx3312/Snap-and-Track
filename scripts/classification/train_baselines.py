@@ -144,6 +144,15 @@ def load_receipt154(path, names):
     return scored
 
 
+def add_stores(rows, pages_dir):
+    """Give the receipt rows the v12 input "item [SEP] store"; no other receipt-level information is used."""
+    from build_store_input import model_text, segmenter
+    from evaluate_postprocess import merchant
+    segment = segmenter()
+    stores = {page: merchant(pages_dir / f"page_{page:04d}") for page in {r["page"] for r in rows}}
+    return [{**r, "item_text": r["text"], "text": model_text(r["text"], stores[r["page"]], segment)} for r in rows]
+
+
 def metrics(y, p):
     return dict(
         samples=int(len(y)),
@@ -203,11 +212,11 @@ class LookupBaseline:
     def predict(self, rows):
         preds = []
         for r in rows:
-            key_text = normalized(r["text"])
+            key_text, key_item = normalized(r["text"]), normalized(r.get("item_text", r["text"]))
             if key_text in self.text_map:
                 preds.append(self.text_map[key_text])
-            elif key_text in self.item_map:
-                preds.append(self.item_map[key_text])
+            elif key_item in self.item_map:
+                preds.append(self.item_map[key_item])
             else:
                 preds.append(self.default_label)
         return np.array(preds), None
@@ -287,10 +296,14 @@ def main():
         default=["lookup", "tfidf_logreg", "sbert_logreg"],
         choices=["lookup", "tfidf_logreg", "sbert_logreg"],
     )
+    parser.add_argument("--store-input", action="store_true",
+                        help="Add the store name to the receipt test rows, as in the v12 training data.")
     args = parser.parse_args()
 
     raw, names = load_v2_splits(args.data)
     test_154 = load_receipt154(args.test_154, names)
+    if args.store_input:
+        test_154 = add_stores(test_154, args.test_154.parent)
     y_train = np.array([r["label"] for r in raw["train"]])
     counts = np.bincount(y_train, minlength=len(LABELS))
     weights = np.power(counts, -0.5)
@@ -301,6 +314,7 @@ def main():
         data=str(args.data),
         test_154=str(args.test_154) if test_154 else None,
         models_dir=str(args.models_dir),
+        test_store_input=args.store_input,
         loss_alignment="inverse-square-root training class frequency, normalized to mean sample weight one",
         split_sha256={
             s: hashlib.sha256((args.data / f"{s}.jsonl").read_bytes()).hexdigest()

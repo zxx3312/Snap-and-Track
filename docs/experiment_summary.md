@@ -4,11 +4,16 @@
 
 最终版本是 **v12**：DistilBERT 读取“商品名 + 店名”，预测之后再用价格、品牌词典和小票上下文修正结果。
 
-| 452 条真实小票商品，3 个随机种子平均 | 准确率 | Macro-F1 |
+基线和最终方法使用相同的输入（商品名 + 店名）和相同的训练数据，在 452 条真实小票商品上比较：
+
+| 方法 | 准确率 | Macro-F1 |
 |---|---:|---:|
-| 基线 v5，仅模型 | 63.0% | 0.584 |
-| 最终 v12，仅模型 | 71.5% | 0.668 |
-| **最终 v12，加预测后修正** | **75.3%** | **0.706** |
+| 基线：TF-IDF + 逻辑回归 | 64.2% | 0.574 |
+| v12，仅模型 | 71.5% | 0.668 |
+| **v12，加预测后修正（最终方法）** | **75.3%** | **0.706** |
+| 对照：最终方法去掉店名 | 72.5% | 0.703 |
+
+v12 的成绩是 3 个随机种子的平均。最终方法比基线高 11.1 个百分点（95% 置信区间 [+6.3, +15.9]）。
 
 **引用 75.3% 时要一并说明版本是怎么选的。** 训练 v12 之前定下的规则是：在验证集上比 v11 高至少 1 个百分点才采用。v12 只高 0.2 个百分点，没有达到。它在测试集上高 1.8 个百分点，项目组看到这个结果后决定采用 v12，所以 75.3% 略偏乐观。按事先规则选出的是 v11，成绩为 73.5%，Macro-F1 0.704。
 
@@ -39,6 +44,16 @@
 
 ## 3. 实验怎么进行
 
+### 3.1 基线
+
+三个基线都用 v12 的训练集训练，测试时输入 `商品名 [SEP] 店名`，不使用价格、品牌词典和小票上下文：
+
+- **查表：** 在训练集中找完全相同的文字，找不到时判为最多的一类（熟食与餐食）。
+- **SBERT + 逻辑回归：** 用 `all-MiniLM-L6-v2` 把文字转成向量，再分类。
+- **TF-IDF + 逻辑回归：** 按单词和相邻两个单词的频率分类。
+
+### 3.2 DistilBERT 各版本
+
 所有版本用同一套训练设置，只改变数据或输入：
 
 - 基础模型 `distilbert-base-uncased`，4 轮，学习率 2e-5，batch 16，梯度累积 2，最长 96 个 token。
@@ -50,14 +65,45 @@
 
 | 版本 | 与谁对照 | 改变了什么 | 要回答的问题 |
 |---|---|---|---|
-| **v5_aug** | 基线 | Open Food Facts + WildReceipt，19,788 行 | — |
+| **v5_aug** | 起始版本 | Open Food Facts + WildReceipt，19,788 行 | — |
 | **v9_lxe** | v9_mix | 只用 lxe 的两个数据集，26,615 行 | 新数据能否取代原有数据？ |
 | **v9_mix** | v5_aug | v5 + lxe，46,221 行 | 加入大量小票缩写有没有用？ |
 | **v10_mix** | v9_mix | 572 条新标注的超市商品按小票分入训练集和验证集，47,044 行 | 只保留训练、验证、测试三个集合后，成绩是否稳定？ |
 | **v11_mix** | v10_mix | 去掉 1,907 行无关数据，针对弱项补 4,157 行，49,294 行 | 按弱项补数据有没有用？ |
 | **v12** | v11_mix | 商品和标签不变，输入加上店名 | 店名放进模型有没有用？ |
 
+v5 到 v11 的模型只读取商品名，店名只用于预测后的小票上下文；v12 的模型同时读取店名。
+
+### 3.3 去掉店名的对照
+
+使用同一组 v12 模型，不重新训练。测试时模型只读取商品名，小票上下文也不使用店名，只看同一张小票上的其他商品。
+
 ## 4. 结果
+
+### 4.1 与基线比较
+
+测试集 452 条，输入都是商品名 + 店名。DistilBERT 为三个种子的平均。
+
+| 方法 | 答对 | 准确率 | Macro-F1 |
+|---|---:|---:|---:|
+| 查表 | 150 | 33.2% | 0.161 |
+| SBERT + 逻辑回归 | 248 | 54.9% | 0.428 |
+| TF-IDF + 逻辑回归 | 290 | 64.2% | 0.574 |
+| DistilBERT v12，仅模型 | 323 | 71.5% | 0.668 |
+| **DistilBERT v12，加预测后修正** | **340** | **75.3%** | **0.706** |
+
+v12 仅模型比 TF-IDF 高 7.4 个百分点（置信区间 [+2.9, +12.0]），加修正后高 11.1 个百分点（[+6.3, +15.9]）。
+
+### 4.2 去掉店名会怎样
+
+| v12，三个种子 | 有店名 | 去掉店名 | 差值 | 置信区间 |
+|---|---|---|---:|---|
+| 仅模型 | 328 / 319 / 323，71.5%，0.668 | 310 / 311 / 303，68.1%，0.656 | −3.4 点 | [−6.4, −0.7] |
+| 加预测后修正 | 342 / 339 / 340，75.3%，0.706 | 321 / 329 / 333，72.5%，0.703 | −2.8 点 | [−5.8, −0.1] |
+
+**去掉店名后准确率下降，原因是熟食变差：** 加修正后，熟食从 80.4% 降到 64.8%，其他类别从 73.4% 升到 75.4%。例如 `Classica Herbal Beef Bone Broth` 被判为肉禽水产，`White Rice` 被判为粮食；有店名时，模型知道它们来自餐馆，三个种子都判对。受影响的商品集中在少数几家餐馆。因为只有熟食一类受损，其他类别略有改善，Macro-F1 变化很小。
+
+### 4.3 各版本比较
 
 测试集 452 条，每格为三个种子答对的条数、平均准确率和 Macro-F1。
 
@@ -86,7 +132,7 @@
 1. **小票缩写数据有用，但不能单独使用。** v9_mix 仅模型比 v5 高 4.6 点（置信区间 [+1.1, +8.3]）。只用 lxe 时，冷冻蔬菜只有 258 条训练数据，该类 F1 只有 0.36。
 2. **取消额外的开发集没有损失成绩。** v10 与 v9 持平，因此最终只保留三个集合。
 3. **按弱项补数据有效。** v11 在验证集上高 2.4 点（置信区间 [+0.6, +4.1]）。详见 [targeted_report.md](../results/distilbert_items_v11_mix/targeted_report.md)。
-4. **店名主要帮助判断熟食。** v12 的熟食从 68.0% 升到 80.4%，其他类别从 75.6% 降到 73.4%。增益集中在两家中餐馆，去掉它们后 v12 比 v11 少对约 4 条。详见 [store_input_report.md](../results/distilbert_items_v12/store_input_report.md)。
+4. **店名主要帮助判断熟食。** 与 v11 相比，v12 的熟食从 68.0% 升到 80.4%，其他类别从 75.6% 降到 73.4%，与 4.2 节一致。增益集中在两家中餐馆，去掉它们后 v12 比 v11 少对约 4 条。详见 [store_input_report.md](../results/distilbert_items_v12/store_input_report.md)。
 
 ## 5. 最终方法
 
@@ -171,6 +217,13 @@ python scripts/classification/evaluate_postprocess.py --run distilbert_items_v12
 
 最后一条命令应输出 `price+brand+context 340/452`。评估 v11 及更早的版本时去掉 `--store-input`。
 
+```powershell
+# 去掉店名的对照：在上面的测试命令后加 --no-store，应输出 333/452
+
+# 基线
+python scripts/classification/train_baselines.py --data data/classification_v12 --test-154 runs/paddle_layout_20261209_202137_053ddb/receipt154_item_reference_v4.jsonl --store-input --out results/baselines_v12_store --models-dir models/baselines_v12
+```
+
 - `build_store_types.py` 会用到 v5 的模型，所以需要先有 v5。
 - v5 和 v9 的训练数据 `classification_v5_aug`、`classification_v9_lxe`、`classification_v9_mix` 保留在本地，构建方法见 [lxe_report.md](../results/distilbert_items_v9_mix/lxe_report.md)。
 
@@ -180,6 +233,8 @@ python scripts/classification/evaluate_postprocess.py --run distilbert_items_v12
 |---|---|
 | 模型权重（本地，不进 Git） | `models/distilbert_items_<版本>`，另外两个种子带后缀 `_s442`、`_s443` |
 | 成绩；逐条预测（含小票文字，只存本地） | `results/distilbert_items_<版本>/receipt154_v4/postprocess_store_keywords_learned_price/` |
+| 基线成绩 | `results/baselines_v12_store/` |
+| 去掉店名的成绩 | `results/distilbert_items_v12*/receipt154_v4/postprocess_store_keywords_learned_price_no_store/` |
 | 测试集标签 | `runs/paddle_layout_20261209_202137_053ddb/receipt154_item_reference_v4.jsonl` |
 | 已删除版本的成绩 | [version_history.md](../results/version_history.md) |
 | 怎样接入网页后端 | [backend_design.md](backend_design.md) |

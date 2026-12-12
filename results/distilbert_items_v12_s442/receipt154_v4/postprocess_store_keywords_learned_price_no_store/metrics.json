@@ -1,0 +1,436 @@
+{
+  "meta": {
+    "model": "distilbert_items_v12_s442",
+    "reference": "runs\\paddle_layout_20261209_202137_053ddb\\receipt154_item_reference_v4.jsonl",
+    "brands": "data\\brand_table\\brands.json",
+    "stores": "data\\store_types\\store_keywords_learned.json",
+    "items": 452,
+    "pages": 143,
+    "page_store_types": {
+      "None": 143
+    },
+    "items_with_brand": 29,
+    "items_with_store_type": 0,
+    "items_with_neighbour_type": 345,
+    "prices": "data\\price_table\\prices.json",
+    "items_with_price": 391
+  },
+  "variants": {
+    "model": {
+      "correct": 311,
+      "accuracy": 0.6880530973451328,
+      "macro_f1": 0.6678718311821754,
+      "class_f1": {
+        "N01": 0.877,
+        "N02": 0.914,
+        "N03": 0.722,
+        "N04": 0.651,
+        "N05": 0.687,
+        "N06": 0.438,
+        "N07": 0.531,
+        "N08": 0.293,
+        "N09": 0.75,
+        "N10": 0.75,
+        "N11": 0.685,
+        "N12": 0.717
+      },
+      "fixed": 0,
+      "broken": 0,
+      "fixed_items": [],
+      "broken_items": []
+    },
+    "brand": {
+      "correct": 320,
+      "accuracy": 0.7079646017699115,
+      "macro_f1": 0.7001564539955112,
+      "class_f1": {
+        "N01": 0.893,
+        "N02": 0.914,
+        "N03": 0.722,
+        "N04": 0.659,
+        "N05": 0.735,
+        "N06": 0.485,
+        "N07": 0.567,
+        "N08": 0.511,
+        "N09": 0.759,
+        "N10": 0.75,
+        "N11": 0.685,
+        "N12": 0.723
+      },
+      "fixed": 9,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "LIFEWAY (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "POST SOLD CRISE (N06)",
+          1
+        ]
+      ],
+      "broken_items": []
+    },
+    "context": {
+      "correct": 312,
+      "accuracy": 0.6902654867256637,
+      "macro_f1": 0.6695330419499501,
+      "class_f1": {
+        "N01": 0.877,
+        "N02": 0.914,
+        "N03": 0.722,
+        "N04": 0.667,
+        "N05": 0.706,
+        "N06": 0.438,
+        "N07": 0.531,
+        "N08": 0.279,
+        "N09": 0.75,
+        "N10": 0.75,
+        "N11": 0.694,
+        "N12": 0.706
+      },
+      "fixed": 3,
+      "broken": 2,
+      "fixed_items": [
+        [
+          "BUTTERFLY CHOPS (N04)",
+          1
+        ],
+        [
+          "CHEESE (N05)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "Ib Rich Curry (N11->N08)",
+          1
+        ],
+        [
+          "Shuttlecock-Nylon (CRCE) (N12->N11)",
+          1
+        ]
+      ]
+    },
+    "brand+context": {
+      "correct": 321,
+      "accuracy": 0.7101769911504425,
+      "macro_f1": 0.701137290265318,
+      "class_f1": {
+        "N01": 0.893,
+        "N02": 0.914,
+        "N03": 0.722,
+        "N04": 0.674,
+        "N05": 0.754,
+        "N06": 0.485,
+        "N07": 0.567,
+        "N08": 0.49,
+        "N09": 0.759,
+        "N10": 0.75,
+        "N11": 0.694,
+        "N12": 0.712
+      },
+      "fixed": 12,
+      "broken": 2,
+      "fixed_items": [
+        [
+          "BUTTERFLY CHOPS (N04)",
+          1
+        ],
+        [
+          "CHEESE (N05)",
+          1
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "LIFEWAY (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "POST SOLD CRISE (N06)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "Ib Rich Curry (N11->N08)",
+          1
+        ],
+        [
+          "Shuttlecock-Nylon (CRCE) (N12->N11)",
+          1
+        ]
+      ]
+    },
+    "price": {
+      "correct": 317,
+      "accuracy": 0.7013274336283186,
+      "macro_f1": 0.6788423558796812,
+      "class_f1": {
+        "N01": 0.893,
+        "N02": 0.901,
+        "N03": 0.75,
+        "N04": 0.643,
+        "N05": 0.778,
+        "N06": 0.412,
+        "N07": 0.523,
+        "N08": 0.3,
+        "N09": 0.759,
+        "N10": 0.75,
+        "N11": 0.703,
+        "N12": 0.735
+      },
+      "fixed": 8,
+      "broken": 2,
+      "fixed_items": [
+        [
+          "GRADE A MED 18PK EG (N05)",
+          3
+        ],
+        [
+          "Northeast Malatang (N11)",
+          1
+        ],
+        [
+          "ORG VALLY UHT WHOLE (N05)",
+          2
+        ],
+        [
+          "Soondubu Jjigae sS4> (N11)",
+          1
+        ],
+        [
+          "VEGETABLE CRUNCHY RO (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "CHOICE PETITE SIRLIO (N04->N11)",
+          1
+        ],
+        [
+          "GV CAULR 12 (N03->N02)",
+          1
+        ]
+      ]
+    },
+    "price+brand": {
+      "correct": 327,
+      "accuracy": 0.7234513274336283,
+      "macro_f1": 0.7140584686218411,
+      "class_f1": {
+        "N01": 0.909,
+        "N02": 0.901,
+        "N03": 0.75,
+        "N04": 0.651,
+        "N05": 0.822,
+        "N06": 0.457,
+        "N07": 0.557,
+        "N08": 0.553,
+        "N09": 0.767,
+        "N10": 0.75,
+        "N11": 0.703,
+        "N12": 0.748
+      },
+      "fixed": 18,
+      "broken": 2,
+      "fixed_items": [
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "GRADE A MED 18PK EG (N05)",
+          3
+        ],
+        [
+          "LIFEWAY (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "Northeast Malatang (N11)",
+          1
+        ],
+        [
+          "ORG VALLY UHT WHOLE (N05)",
+          2
+        ],
+        [
+          "POST SOLD CRISE (N06)",
+          1
+        ],
+        [
+          "Soondubu Jjigae sS4> (N11)",
+          1
+        ],
+        [
+          "VEGETABLE CRUNCHY RO (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "CHOICE PETITE SIRLIO (N04->N11)",
+          1
+        ],
+        [
+          "GV CAULR 12 (N03->N02)",
+          1
+        ]
+      ]
+    },
+    "price+brand+context": {
+      "correct": 329,
+      "accuracy": 0.7278761061946902,
+      "macro_f1": 0.7157499165938482,
+      "class_f1": {
+        "N01": 0.893,
+        "N02": 0.914,
+        "N03": 0.75,
+        "N04": 0.643,
+        "N05": 0.838,
+        "N06": 0.457,
+        "N07": 0.557,
+        "N08": 0.553,
+        "N09": 0.767,
+        "N10": 0.75,
+        "N11": 0.718,
+        "N12": 0.748
+      },
+      "fixed": 21,
+      "broken": 3,
+      "fixed_items": [
+        [
+          "BOWL (N12)",
+          1
+        ],
+        [
+          "CHEESE (N05)",
+          1
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "GRADE A MED 18PK EG (N05)",
+          3
+        ],
+        [
+          "LIFEWAY (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "ORG VALLY UHT WHOLE (N05)",
+          2
+        ],
+        [
+          "POST SOLD CRISE (N06)",
+          1
+        ],
+        [
+          "Soondubu Jjigae sS4> (N11)",
+          1
+        ],
+        [
+          "Spicy And Sour Sliced Potatoes (N11)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ],
+        [
+          "VEGETABLE CRUNCHY RO (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "CHOICE PETITE SIRLIO (N04->N11)",
+          1
+        ],
+        [
+          "GV CAULR 12 (N03->N02)",
+          1
+        ],
+        [
+          "Shuttlecock-Nylon (CRCE) (N12->N11)",
+          1
+        ]
+      ]
+    }
+  }
+}
