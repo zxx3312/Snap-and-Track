@@ -35,7 +35,8 @@ class Settings:
             value = Path(os.environ.get(name, str(default)))
             return value if value.is_absolute() else ROOT / value
         defaults = cls()
-        preferred = next((candidate for name in ("distilbert_items_v5_aug", "distilbert_items_v7_aug")
+        preferred = next((candidate for name in ("distilbert_items_v5_aug", "distilbert_items_v7_aug",
+                                                  "distilbert_items_v12_s443")
                           for candidate in (ROOT / "models" / name, ROOT / "models" / (name + ".zip"))
                           if candidate.exists()), defaults.classifier_model)
         return cls(data_dir=path("SNAP_DATA_DIR", defaults.data_dir),
@@ -169,7 +170,7 @@ class ReceiptPipeline:
         apply_classifications(receipt, predictions, self.schema, adjusted)
         elapsed["classification"] = time.perf_counter() - started
         receipt["inference"] = {"elapsed_seconds": elapsed, "layoutlmv3": self.field_meta,
-                                "classifier": self.classifier_meta, "pairing": "text_geometry_evidence_v3",
+                                "classifier": self.classifier_meta, "pairing": "text_geometry_evidence_v6",
                                 "preprocessing": metadata.get("preprocessing", "original"),
                                 "postprocessing": "brand_and_context_v1_learned_keywords" if adjusted is not None else "unavailable_legacy_model"}
         return receipt

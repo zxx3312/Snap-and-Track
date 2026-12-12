@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { parseMoney, validDate } from './domain';
-import type { Box, Receipt, RecognitionCandidate } from './types';
+import type { AmountField, Box, Receipt, RecognitionCandidate } from './types';
 
-export const amountLabels = {
+const amountLabels = {
   subtotal_cents: 'Subtotal',
   tax_cents: 'Tax',
   tip_cents: 'Tip',
@@ -10,6 +10,14 @@ export const amountLabels = {
   discount_cents: 'Discount',
   total_cents: 'Total',
 } as const;
+
+export function amountFields(receipt: Receipt) {
+  const labels =
+    receipt.payment_cents === undefined
+      ? amountLabels
+      : { ...amountLabels, total_cents: 'Bill total', payment_cents: 'Amount paid' };
+  return Object.entries(labels) as [AmountField, string][];
+}
 
 export interface CandidateAssignment {
   target: string;
@@ -39,6 +47,12 @@ export default function RecognitionInspector({
   const [error, setError] = useState('');
   function proposal(c: RecognitionCandidate, destination: string, line: boolean) {
     if (destination === 'date') return c.date_value || '';
+    if (
+      !line &&
+      (destination.endsWith('_cents') || destination.startsWith('amount/')) &&
+      c.amount_cents !== null
+    )
+      return (c.amount_cents / 100).toFixed(2);
     return line ? c.line_text : c.text;
   }
   useEffect(() => {
@@ -46,7 +60,7 @@ export default function RecognitionInspector({
     let destination = selected;
     if (receipt.items.some((i) => i.item_id === selected)) destination = `name/${selected}`;
     else if (selected.endsWith(':amount')) destination = `amount/${selected.slice(0, -7)}`;
-    else if (!['store', 'date', ...Object.keys(amountLabels)].includes(selected)) {
+    else if (!['store', 'date', ...Object.keys(amountLabels), 'payment_cents'].includes(selected)) {
       const labels: Record<string, string> = {
         MERCHANT: 'store',
         DATE: 'date',
@@ -149,14 +163,20 @@ export default function RecognitionInspector({
             <select
               value={target}
               onChange={(e) => {
-                setTarget(e.target.value);
-                setValue(proposal(candidate, e.target.value, wholeLine));
+                const destination = e.target.value;
+                const useLine =
+                  destination === 'store' ||
+                  destination.startsWith('name/') ||
+                  destination === 'new-item';
+                setTarget(destination);
+                setWholeLine(useLine);
+                setValue(proposal(candidate, destination, useLine));
                 setError('');
               }}
             >
               <option value="store">Store name</option>
               <option value="date">Receipt date</option>
-              {Object.entries(amountLabels).map(([id, label]) => (
+              {amountFields(receipt).map(([id, label]) => (
                 <option key={id} value={id}>
                   {label}
                 </option>

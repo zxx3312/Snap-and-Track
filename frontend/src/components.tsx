@@ -12,7 +12,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { categoriesFor, category } from './categories';
-import { displayDate, money, parseMoney } from './domain';
+import { amountPaid, displayDate, money, parseMoney } from './domain';
 import type { CategoryId, CategorySchema, Receipt } from './types';
 
 export function CategorySelect({
@@ -62,7 +62,7 @@ export function MoneyInput({
       <input
         aria-label={label}
         inputMode="decimal"
-        placeholder="0.00"
+        placeholder={value === null ? 'Missing' : undefined}
         value={text}
         aria-invalid={text !== '' && parseMoney(text) === null}
         onFocus={() => {
@@ -123,7 +123,7 @@ export function ReceiptRow({ receipt, onOpen }: { receipt: Receipt; onOpen: () =
         </small>
       </span>
       <Status confirmed={receipt.confirmed} />
-      <strong className="recent-amount">{money(receipt.total_cents)}</strong>
+      <strong className="recent-amount">{money(amountPaid(receipt))}</strong>
       <ArrowUpRight size={17} />
     </button>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -6,35 +6,41 @@ import {
   CheckCircle2,
   ChevronDown,
   Plus,
+  RefreshCw,
   Save,
   SlidersHorizontal,
   Trash2,
 } from 'lucide-react';
 import { category } from './categories';
+import { apiBase } from './api';
+import BackendOutput from './BackendOutput';
 import { CategorySelect, MoneyInput, ReceiptViewer } from './components';
-import RecognitionInspector, { amountLabels } from './RecognitionInspector';
+import RecognitionInspector, { amountFields } from './RecognitionInspector';
 import type { CandidateAssignment } from './RecognitionInspector';
 import {
   discrepancies,
   itemSum,
   money,
   needsReview,
+  reviewNotes,
   newItem,
   saveCorrections,
   validationErrors,
 } from './domain';
-import type { Receipt, ReceiptField, ReceiptItem } from './types';
+import type { Preprocessing, Receipt, ReceiptField, ReceiptItem } from './types';
 
 export default function ReviewPage({
   receipt,
   onSave,
   onBack,
   onDirty,
+  onReprocess,
 }: {
   receipt: Receipt;
   onSave: (r: Receipt, confirmed: boolean) => Promise<void>;
   onBack: () => void;
   onDirty: (v: boolean) => void;
+  onReprocess?: (preparation: Preprocessing) => void;
 }) {
   const [draft, setDraft] = useState(receipt),
     [selected, setSelected] = useState(''),
@@ -42,11 +48,20 @@ export default function ReviewPage({
     [priority, setPriority] = useState(true),
     [errors, setErrors] = useState<string[]>([]),
     [saving, setSaving] = useState(false);
+  const [preparation, setPreparation] = useState<Preprocessing>('original');
+  const [editingPrice, setEditingPrice] = useState<{ id: string; missing: boolean } | null>(null);
   const editor = useRef<HTMLDivElement>(null);
+  const itemPanel = useRef<HTMLElement>(null);
+  const reprocessPanel = useRef<HTMLDetailsElement>(null);
+  const errorSummary = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (errors.length) errorSummary.current?.scrollIntoView?.({ block: 'center' });
+  }, [errors]);
   useEffect(() => {
     setDraft(receipt);
     setSelected('');
     setRawSelected('');
+    setEditingPrice(null);
     onDirty(false);
   }, [receipt, onDirty]);
   function update(patch: Partial<Receipt>) {
@@ -64,9 +79,35 @@ export default function ReviewPage({
   }
   const warnings = discrepancies(draft);
   const reviewCount = draft.items.filter(needsReview).length;
-  const items = priority
-    ? [...draft.items].sort((a, b) => Number(needsReview(b)) - Number(needsReview(a)))
+  // Keep the original review order within each price group while editing.
+  const initialReview = new Map(
+    receipt.items.map((item) => [
+      item.item_id,
+      !item.final_category
+        ? 3
+        : item.confidence === null || item.confidence < 0.7
+          ? 2
+          : needsReview(item)
+            ? 1
+            : 0,
+    ]),
+  );
+  const ordered = priority
+    ? [...draft.items].sort(
+        (a, b) => (initialReview.get(b.item_id) ?? 0) - (initialReview.get(a.item_id) ?? 0),
+      )
     : draft.items;
+  // Switch groups on blur, so the row stays put while entering a decimal.
+  const priced: ReceiptItem[] = [];
+  const missing: ReceiptItem[] = [];
+  for (const item of ordered) {
+    const isMissing =
+      editingPrice?.id === item.item_id ? editingPrice.missing : item.price_cents === null;
+    (isMissing ? missing : priced).push(item);
+  }
+  const items = [...priced, ...missing];
+  const missingItems = items.filter((item) => item.price_cents === null);
+  const filledCount = items.length - missingItems.length;
   function selectFromImage(id: string) {
     setSelected(id);
     setRawSelected('');
@@ -102,16 +143,43 @@ export default function ReviewPage({
       setSelected(item.item_id);
     } else if (target.startsWith('name/')) {
       const id = target.slice(5);
-      updateItem(id, { name: String(value), box });
+      updateItem(id, {
+        name: String(value),
+        box,
+        source_ids: [
+          ...new Set([
+            ...(draft.items.find((i) => i.item_id === id)?.source_ids ?? []),
+            candidate.candidate_id,
+          ]),
+        ],
+      });
       setSelected(id);
     } else if (target.startsWith('amount/')) {
       const id = target.slice(7);
-      updateItem(id, { price_cents: Number(value), amount_box: box });
+      updateItem(id, {
+        price_cents: Number(value),
+        amount_box: box,
+        source_ids: [
+          ...new Set([
+            ...(draft.items.find((i) => i.item_id === id)?.source_ids ?? []),
+            candidate.candidate_id,
+          ]),
+        ],
+      });
       setSelected(`${id}:amount`);
     } else {
       update({
         [target]: value,
         field_boxes: { ...draft.field_boxes, [target as ReceiptField]: box },
+        field_sources: {
+          ...draft.field_sources,
+          [target as ReceiptField]: [
+            ...new Set([
+              ...(draft.field_sources?.[target as ReceiptField] ?? []),
+              candidate.candidate_id,
+            ]),
+          ],
+        },
       });
       setSelected(target);
     }
@@ -181,6 +249,45 @@ export default function ReviewPage({
           </div>
         </div>
       )}
+      {receipt.source === 'model' && (
+        <div className="price-overview panel">
+          <div>
+            <strong>
+              {draft.items.length
+                ? `${filledCount} of ${draft.items.length} item ${draft.items.length === 1 ? 'price' : 'prices'} filled`
+                : 'No items detected'}
+            </strong>
+            {filledCount > 0 && (
+              <span>
+                {money(itemSum(draft))} in {missingItems.length ? 'priced items' : 'items'}
+                {draft.subtotal_cents !== null && ' · ' + money(draft.subtotal_cents) + ' subtotal'}
+              </span>
+            )}
+          </div>
+          {onReprocess && (!draft.items.length || missingItems.length > 0) && (
+            <button
+              className="text-button"
+              onClick={() => {
+                if (!reprocessPanel.current) return;
+                reprocessPanel.current.open = true;
+                reprocessPanel.current.scrollIntoView({ block: 'center' });
+              }}
+            >
+              <RefreshCw size={14} /> Retry from original
+            </button>
+          )}
+          <button
+            className="text-button"
+            onClick={() => {
+              if (missingItems.length) selectFromImage(missingItems[0].item_id + ':amount');
+              else itemPanel.current?.scrollIntoView({ block: 'start' });
+            }}
+          >
+            {missingItems.length ? 'Find missing price' : 'Review items'} <ChevronDown size={15} />
+          </button>
+        </div>
+      )}
+      {receipt.source === 'model' && apiBase && <BackendOutput id={receipt.receipt_id} />}
       <div className="review-layout">
         <ReceiptViewer
           receipt={draft}
@@ -190,6 +297,34 @@ export default function ReviewPage({
           onRawSelect={selectRaw}
         />
         <div className="editor" ref={editor}>
+          {onReprocess && (
+            <details className="panel reprocess-panel" ref={reprocessPanel}>
+              <summary>Try recognition again</summary>
+              <p>
+                Creates a new draft from the original file. This saved receipt and its edits stay in
+                history.
+              </p>
+              <label>
+                Image preparation
+                <select
+                  value={preparation}
+                  onChange={(e) => setPreparation(e.target.value as Preprocessing)}
+                >
+                  <option value="original">Original image</option>
+                  <option value="contrast">Improve faded text</option>
+                  <option value="padded">Add a white margin</option>
+                  <option value="upscale">Enlarge small image</option>
+                </select>
+              </label>
+              <button
+                className="button secondary"
+                onClick={() => onReprocess(preparation)}
+                disabled={saving}
+              >
+                <RefreshCw size={16} /> Reprocess original
+              </button>
+            </details>
+          )}
           <RecognitionInspector
             receipt={draft}
             candidateId={rawSelected}
@@ -210,8 +345,9 @@ export default function ReviewPage({
               >
                 Store name
                 <input
+                  aria-label="Store name"
                   value={draft.store}
-                  placeholder="Store name"
+                  placeholder="Unknown store (optional)"
                   onChange={(e) => update({ store: e.target.value })}
                 />
               </label>
@@ -230,23 +366,38 @@ export default function ReviewPage({
                 />
               </label>
             </div>
+            {!draft.store.trim() && (
+              <p className="score-note">
+                Store name is optional when it is missing from the image.
+              </p>
+            )}
             <div className="amount-fields">
-              {(Object.keys(amountLabels) as (keyof typeof amountLabels)[]).map((field) => (
+              {amountFields(draft).map(([field, label]) => (
                 <label
                   key={field}
                   data-row-id={field}
                   onFocus={() => setSelected(field)}
                   className={selected === field ? 'field-selected' : ''}
                 >
-                  {amountLabels[field]}
+                  {label}
                   <MoneyInput
-                    label={field.replace('_cents', '')}
+                    label={field === 'payment_cents' ? label : field.replace('_cents', '')}
                     value={draft[field] === undefined ? 0 : draft[field]}
                     onChange={(v) => update({ [field]: v })}
                   />
                 </label>
               ))}
             </div>
+            {draft.payment_cents !== undefined && (
+              <div className="review-hint">
+                <AlertCircle size={16} />
+                <span>
+                  Split bill detected. Check the full menu against the subtotal. Enter your own
+                  payment under Amount paid. Insights uses that payment and estimates your share of
+                  each item.
+                </span>
+              </div>
+            )}
             <label className="checkbox-label discount-setting">
               <input
                 type="checkbox"
@@ -260,12 +411,15 @@ export default function ReviewPage({
               not category spending.
             </p>
           </section>
-          <section className="panel items-panel">
+          <section className="panel items-panel" ref={itemPanel}>
             <div className="panel-heading">
               <h2>
                 Items <span className="count-pill">{draft.items.length}</span>
               </h2>
-              <label className="sort-label">
+              <label
+                className="sort-label"
+                title="Prioritize items needing review within each price group"
+              >
                 <input
                   type="checkbox"
                   checked={priority}
@@ -289,105 +443,144 @@ export default function ReviewPage({
             </div>
             <div className="item-list">
               {items.map((item, index) => (
-                <div
-                  key={item.item_id}
-                  data-row-id={item.item_id}
-                  className={
-                    'item-row ' +
-                    (needsReview(item) ? 'needs-review ' : '') +
-                    (selected === item.item_id ? 'row-selected' : '')
-                  }
-                  onFocus={() => setSelected(item.item_id)}
-                  onClick={() => setSelected(item.item_id)}
-                >
-                  <span className="item-number">{String(index + 1).padStart(2, '0')}</span>
-                  <div className="item-main">
-                    <input
-                      aria-label={`Item name ${index + 1}`}
-                      className="item-name-input"
-                      value={item.name}
-                      placeholder="Item name"
-                      onChange={(e) => updateItem(item.item_id, { name: e.target.value })}
-                    />
-                    <div className="item-classification">
-                      <CategorySelect
-                        schema={draft.category_schema_version}
-                        value={item.final_category}
-                        label={`Category for ${item.name || 'new item'}`}
-                        onChange={(v) => updateItem(item.item_id, { final_category: v })}
+                <Fragment key={item.item_id}>
+                  {priced.length > 0 &&
+                    missing.length > 0 &&
+                    (index === 0 || index === priced.length) && (
+                      <h3 className={'price-group' + (index === 0 ? '' : ' missing')}>
+                        {index === 0 ? 'Priced items' : 'Missing prices'}{' '}
+                        <span>{index === 0 ? priced.length : missing.length}</span>
+                      </h3>
+                    )}
+                  <div
+                    data-row-id={item.item_id}
+                    className={
+                      'item-row ' +
+                      (needsReview(item) ? 'needs-review ' : '') +
+                      (selected === item.item_id || selected === item.item_id + ':amount'
+                        ? 'row-selected'
+                        : '')
+                    }
+                    onFocus={() => setSelected(item.item_id)}
+                    onClick={() => setSelected(item.item_id)}
+                  >
+                    <span className="item-number">{String(index + 1).padStart(2, '0')}</span>
+                    <div className="item-main">
+                      <input
+                        aria-label={`Item name ${index + 1}`}
+                        className="item-name-input"
+                        value={item.name}
+                        placeholder="Item name"
+                        onChange={(e) => updateItem(item.item_id, { name: e.target.value })}
                       />
-                      <span
-                        className={'confidence ' + (needsReview(item) ? 'low' : '')}
-                        title="Model score, not a calibrated probability of correctness"
-                      >
-                        {item.confidence === null
-                          ? 'Unscored'
-                          : `${Math.round(item.confidence * 100)}%`}
-                      </span>
-                    </div>
-                    {item.final_category !==
-                      (item.postprocessing?.category ?? item.predicted_category) &&
-                      (item.postprocessing?.category ?? item.predicted_category) && (
-                        <small className="changed-label">
-                          <Check size={11} /> Changed from{' '}
-                          {category(item.postprocessing?.category ?? item.predicted_category)?.name}
+                      <div className="item-classification">
+                        <CategorySelect
+                          schema={draft.category_schema_version}
+                          value={item.final_category}
+                          label={`Category for ${item.name || 'new item'}`}
+                          onChange={(v) => updateItem(item.item_id, { final_category: v })}
+                        />
+                        <span
+                          className={
+                            'confidence ' +
+                            (item.confidence === null || item.confidence < 0.7 ? 'low' : '')
+                          }
+                          title="Model score, not a calibrated probability of correctness"
+                        >
+                          {item.confidence === null
+                            ? 'Unscored'
+                            : `${Math.round(item.confidence * 100)}%`}
+                        </span>
+                      </div>
+                      {item.final_category !==
+                        (item.postprocessing?.category ?? item.predicted_category) &&
+                        (item.postprocessing?.category ?? item.predicted_category) && (
+                          <small className="changed-label">
+                            <Check size={11} /> Changed from{' '}
+                            {
+                              category(item.postprocessing?.category ?? item.predicted_category)
+                                ?.name
+                            }
+                          </small>
+                        )}
+                      {item.postprocessing && (
+                        <details className="item-evidence">
+                          <summary>
+                            {item.postprocessing.category !== item.predicted_category
+                              ? 'Category adjusted · '
+                              : ''}
+                            {reviewNotes(item).some((reason) =>
+                              /amount|quantity|price/i.test(reason),
+                            )
+                              ? 'Check price · '
+                              : ''}
+                            Recognition details
+                          </summary>
+                          <small className="item-review-note">
+                            Model predicted {category(item.predicted_category)?.name}. Context
+                            suggests {category(item.postprocessing.category)?.name}
+                            {' · '}adjusted score {Math.round(item.postprocessing.score * 100)}%
+                            (uncalibrated)
+                            {Object.entries(item.postprocessing.evidence)
+                              .map(([key, value]) => ' · ' + key.replaceAll('_', ' ') + ' ' + value)
+                              .join('')}
+                          </small>
+                          {reviewNotes(item).map((reason, i) => (
+                            <small className="item-review-note" key={i}>
+                              {reason}
+                            </small>
+                          ))}
+                        </details>
+                      )}
+                      {item.model_prediction && !item.predicted_category && (
+                        <small className="item-review-note">
+                          Original model suggestion: {item.model_prediction.category} · earlier
+                          category definitions
                         </small>
                       )}
-                    {item.postprocessing && (
-                      <small className="item-review-note">
-                        Model: {category(item.predicted_category)?.name}. Context suggestion:{' '}
-                        {category(item.postprocessing.category)?.name}
-                        {' · '}adjusted score {Math.round(item.postprocessing.score * 100)}% (not
-                        calibrated)
-                        {Object.entries(item.postprocessing.evidence)
-                          .map(([key, value]) => ` · ${key.replaceAll('_', ' ')}: ${value}`)
-                          .join('')}
-                      </small>
-                    )}
-                    {item.model_prediction && !item.predicted_category && (
-                      <small className="item-review-note">
-                        Original model suggestion: {item.model_prediction.category} · earlier
-                        category definitions
-                      </small>
-                    )}
-                    {item.review_reasons?.map((reason, i) => (
-                      <small className="item-review-note" key={i}>
-                        {reason}
-                      </small>
-                    ))}
-                    {!!item.options?.length && (
-                      <small className="item-review-note">
-                        Options: {item.options.map((option) => option.text).join(' · ')}
-                      </small>
-                    )}
-                  </div>
-                  <div
-                    className="item-price"
-                    onFocus={(e) => {
-                      e.stopPropagation();
-                      setSelected(`${item.item_id}:amount`);
-                    }}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelected(`${item.item_id}:amount`);
-                    }}
-                  >
-                    <MoneyInput
-                      label={`Amount for ${item.name || 'new item'}`}
-                      value={item.price_cents}
-                      onChange={(v) => updateItem(item.item_id, { price_cents: v })}
-                    />
-                    <button
-                      className="icon-button delete-item"
-                      aria-label={`Delete ${item.name || 'item'}`}
-                      onClick={() =>
-                        update({ items: draft.items.filter((i) => i.item_id !== item.item_id) })
-                      }
+                      {!item.postprocessing &&
+                        reviewNotes(item).map((reason, i) => (
+                          <small className="item-review-note" key={i}>
+                            {reason}
+                          </small>
+                        ))}
+                      {!!item.options?.length && (
+                        <small className="item-review-note">
+                          Options: {item.options.map((option) => option.text).join(' · ')}
+                        </small>
+                      )}
+                    </div>
+                    <div
+                      className="item-price"
+                      onFocus={(e) => {
+                        e.stopPropagation();
+                        if (e.target instanceof HTMLInputElement)
+                          setEditingPrice({ id: item.item_id, missing: item.price_cents === null });
+                        setSelected(`${item.item_id}:amount`);
+                      }}
+                      onBlur={() => setEditingPrice(null)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelected(`${item.item_id}:amount`);
+                      }}
                     >
-                      <Trash2 size={14} />
-                    </button>
+                      <MoneyInput
+                        label={`Amount for ${item.name || 'new item'}`}
+                        value={item.price_cents}
+                        onChange={(v) => updateItem(item.item_id, { price_cents: v })}
+                      />
+                      <button
+                        className="icon-button delete-item"
+                        aria-label={`Delete ${item.name || 'item'}`}
+                        onClick={() =>
+                          update({ items: draft.items.filter((i) => i.item_id !== item.item_id) })
+                        }
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                   </div>
-                </div>
+                </Fragment>
               ))}
             </div>
             <button
@@ -401,9 +594,17 @@ export default function ReviewPage({
               <Plus size={16} /> Add an item
             </button>
             <div className="items-summary">
-              <span>Sum of item amounts</span>
-              <strong>{money(itemSum(draft))}</strong>
+              <span>{missingItems.length ? 'Sum of known amounts' : 'Sum of item amounts'}</span>
+              <strong>
+                {draft.items.every((i) => i.price_cents === null) ? '—' : money(itemSum(draft))}
+              </strong>
             </div>
+            {missingItems.length > 0 && (
+              <p className="error-text padded" role="status">
+                {missingItems.length} {missingItems.length === 1 ? 'price is' : 'prices are'}{' '}
+                missing. Select an amount box or enter the printed price before confirming.
+              </p>
+            )}
             <p className="score-note">
               Scores below 70% and unscored items are highlighted. Always check the original.
             </p>
@@ -411,7 +612,10 @@ export default function ReviewPage({
           {!!draft.omitted_candidates?.length && (
             <details className="panel omitted-text">
               <summary>Other detected text ({draft.omitted_candidates.length})</summary>
-              <p>Service information and preparation options stay here for review.</p>
+              <p>
+                Headings, product codes, service information and preparation options stay here for
+                review.
+              </p>
               {draft.omitted_candidates.map((candidate, index) => {
                 const restored = draft.items.some(
                   (i) =>
@@ -475,7 +679,7 @@ export default function ReviewPage({
             )
           )}
           {errors.length > 0 && (
-            <div className="error-message" role="alert">
+            <div className="error-message" role="alert" ref={errorSummary}>
               {errors.map((error) => (
                 <p key={error}>{error}</p>
               ))}

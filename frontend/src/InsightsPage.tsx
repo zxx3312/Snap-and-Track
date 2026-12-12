@@ -9,20 +9,33 @@ import {
 } from 'lucide-react';
 import { reportingCategories } from './categories';
 import { Counter, Empty } from './components';
-import { dateRange, displayDate, money, summarize, trendData } from './domain';
+import { dateRange, displayDate, money, summarize, trendData, validDate } from './domain';
 import type { CategoryId, Receipt } from './types';
 
 export default function InsightsPage({
   receipts,
+  confirmedDate,
   onOpen,
   onUpload,
 }: {
   receipts: Receipt[];
+  confirmedDate?: string;
   onOpen: (r: Receipt) => void;
   onUpload: () => void;
 }) {
-  const [preset, setPreset] = useState<'week' | 'month' | 'custom'>('month'),
-    [range, setRange] = useState(dateRange('month')),
+  const month = dateRange('month');
+  const dates = receipts
+    .filter((r) => r.confirmed && validDate(r.date))
+    .map((r) => r.date)
+    .sort();
+  const allRange = { start: dates[0] ?? month.start, end: dates.at(-1) ?? month.end };
+  const initialPreset =
+    (confirmedDate && (confirmedDate < month.start || confirmedDate > month.end)) ||
+    (dates.length && !dates.some((date) => date >= month.start && date <= month.end))
+      ? 'all'
+      : 'month';
+  const [preset, setPreset] = useState<'week' | 'month' | 'all' | 'custom'>(initialPreset),
+    [range, setRange] = useState(initialPreset === 'all' ? allRange : month),
     [selected, setSelected] = useState<CategoryId | ''>(''),
     [interval, setInterval] = useState<'week' | 'month'>('week');
   const summary = useMemo(() => summarize(receipts, range.start, range.end), [receipts, range]);
@@ -31,11 +44,7 @@ export default function InsightsPage({
     top = amounts[0];
   const trend = trendData(receipts, range.start, range.end, interval, selected),
     max = Math.max(1, ...trend.map((d) => d.value));
-  const detail = summary.included.flatMap((r) =>
-    r.items
-      .filter((i) => !selected || i.final_category === selected)
-      .map((i) => ({ receipt: r, item: i })),
-  );
+  const detail = summary.detail.filter(({ item }) => !selected || item.final_category === selected);
   const activeCategory = categories.find((c) => c.id === selected);
   return (
     <div className="page insights-page">
@@ -46,20 +55,32 @@ export default function InsightsPage({
           <p>A clearer view of the little things that add up.</p>
         </div>
         <div className="segmented">
-          {(['week', 'month', 'custom'] as const).map((p) => (
+          {(['week', 'month', 'all', 'custom'] as const).map((p) => (
             <button
               key={p}
               className={preset === p ? 'active' : ''}
               onClick={() => {
                 setPreset(p);
-                if (p !== 'custom') setRange(dateRange(p));
+                if (p === 'all') setRange(allRange);
+                else if (p !== 'custom') setRange(dateRange(p));
               }}
             >
-              {p === 'week' ? 'This week' : p === 'month' ? 'This month' : 'Custom'}
+              {p === 'week'
+                ? 'This week'
+                : p === 'month'
+                  ? 'This month'
+                  : p === 'all'
+                    ? 'All time'
+                    : 'Custom'}
             </button>
           ))}
         </div>
       </div>
+      {preset === 'all' && (
+        <p className="score-note">
+          Showing all confirmed receipts · {displayDate(range.start)} – {displayDate(range.end)}
+        </p>
+      )}
       {preset === 'custom' && (
         <div className="date-filters">
           <label>
@@ -107,6 +128,12 @@ export default function InsightsPage({
           icon={<BarChart3 size={21} />}
         />
       </div>
+      {summary.included.some((r) => r.payment_cents !== undefined) && (
+        <p className="score-note">
+          Split bills count only your payment. Item and category amounts on those bills are
+          estimates based on your share of the bill total.
+        </p>
+      )}
       {!summary.included.length ? (
         <section className="panel">
           <Empty
@@ -274,7 +301,7 @@ export default function InsightsPage({
                     </tr>
                   </thead>
                   <tbody>
-                    {detail.map(({ receipt: r, item: i }) => (
+                    {detail.map(({ receipt: r, item: i, amount }) => (
                       <tr key={r.receipt_id + i.item_id}>
                         <td>{i.name}</td>
                         <td>
@@ -290,12 +317,15 @@ export default function InsightsPage({
                         </td>
                         <td>
                           <button className="text-button" onClick={() => onOpen(r)}>
-                            {r.store}
+                            {r.store || 'Unknown store'}
                             <ArrowUpRight size={14} />
                           </button>
                         </td>
                         <td className="muted">{displayDate(r.date)}</td>
-                        <td className="align-right strong">{money(i.price_cents)}</td>
+                        <td className="align-right strong">
+                          {r.payment_cents !== undefined && <small className="muted">Est. </small>}
+                          {money(amount)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

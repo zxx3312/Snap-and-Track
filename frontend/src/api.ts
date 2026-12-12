@@ -73,7 +73,7 @@ export function validateModelReceipt(value: unknown): Receipt {
   if (!Object.values(r.field_boxes).every(box))
     throw new Error('The server returned invalid image coordinates.');
   if (
-    [r.tip_cents, r.service_charge_cents, r.discount_cents].some(
+    [r.tip_cents, r.service_charge_cents, r.discount_cents, r.payment_cents].some(
       (x) => x !== undefined && !amount(x),
     ) ||
     (r.discount_in_subtotal !== undefined && typeof r.discount_in_subtotal !== 'boolean')
@@ -182,6 +182,18 @@ export function validateModelReceipt(value: unknown): Receipt {
     updated_at: at,
   };
 }
+// The saved browser draft may already contain edits. Read the immutable job
+// result on demand instead of presenting those edits as model predictions.
+export async function originalJob(id: string, signal: AbortSignal) {
+  const response = await fetch(apiBase + '/receipt-jobs/' + encodeURIComponent(id), { signal });
+  if (!response.ok) throw new Error('Could not load the original job.');
+  const job = await response.json();
+  if (job.job_id !== id || job.status !== 'complete' || job.receipt?.receipt_id !== id)
+    throw new Error('No matching completed job.');
+  validateModelReceipt(job.receipt);
+  return job as { job_id: string; status: 'complete'; receipt: Receipt };
+}
+
 export async function recognize(
   file: File,
   onStage: (stage: Stage) => void,

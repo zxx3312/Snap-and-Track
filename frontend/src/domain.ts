@@ -25,15 +25,36 @@ export function parseMoney(value: string): number | null {
   const cents = Math.round(Number(value) * 100);
   return Number.isSafeInteger(cents) ? cents : null;
 }
+export const reviewNotes = (item: ReceiptItem) =>
+  (item.review_reasons ?? []).filter(
+    (reason) => item.price_cents === null || !reason.startsWith('No unambiguous line amount'),
+  );
 export const needsReview = (item: ReceiptItem) =>
   item.confidence === null ||
   item.confidence < 0.7 ||
   item.final_category === null ||
   item.price_cents === null ||
-  Boolean(item.review_reasons?.length);
+  reviewNotes(item).length > 0;
 export const itemSum = (r: Receipt) => r.items.reduce((sum, i) => sum + (i.price_cents ?? 0), 0);
+export const amountPaid = (r: Receipt) =>
+  r.payment_cents === undefined ? r.total_cents : r.payment_cents;
+
+// Estimate the pre-tax share on a split check. Round running totals so that
+// adding the displayed rows gives the same cents as prorating the subtotal.
+export function spendingItems(r: Receipt) {
+  const ratio =
+    r.payment_cents === undefined ? 1 : r.total_cents ? (r.payment_cents ?? 0) / r.total_cents : 0;
+  let running = 0;
+  return r.items.map((item) => {
+    const before = Math.round(running * ratio);
+    running += item.price_cents ?? 0;
+    return { item, amount: Math.round(running * ratio) - before };
+  });
+}
 export function discrepancies(r: Receipt) {
   const messages: string[] = [];
+  if (r.payment_cents != null && r.total_cents !== null && r.payment_cents > r.total_cents)
+    messages.push('Your payment exceeds the bill total. Check the split amount and any extra tip.');
   const discount = r.discount_cents ?? 0;
   const expectedSubtotal = itemSum(r) - (r.discount_in_subtotal ? discount : 0);
   if (
@@ -65,8 +86,12 @@ export function discrepancies(r: Receipt) {
 }
 export function validationErrors(r: Receipt) {
   const messages: string[] = [];
-  if (!r.store.trim()) messages.push('Add a store name.');
   if (!validDate(r.date)) messages.push('Add a valid receipt date.');
+  if (
+    r.payment_cents !== undefined &&
+    (r.payment_cents === null || !Number.isSafeInteger(r.payment_cents) || r.payment_cents < 0)
+  )
+    messages.push('Enter the amount you paid on this split bill.');
   if (
     [r.subtotal_cents, r.tax_cents, r.total_cents].some(
       (x) => x === null || !Number.isSafeInteger(x) || x < 0,
@@ -104,6 +129,7 @@ export function saveCorrections(before: Receipt, after: Receipt): Receipt {
     'subtotal_cents',
     'tax_cents',
     'total_cents',
+    'payment_cents',
     'tip_cents',
     'service_charge_cents',
     'discount_cents',
@@ -143,21 +169,21 @@ export function summarize(receipts: Receipt[], start: string, end: string) {
   const included = receipts.filter(
     (r) => r.confirmed && validDate(r.date) && r.date >= start && r.date <= end,
   );
+  const detail = included.flatMap((receipt) =>
+    spendingItems(receipt).map((entry) => ({ receipt, ...entry })),
+  );
   const amounts = reportingCategories(included).map((c) => ({
     ...c,
-    amount: included.reduce(
-      (sum, r) =>
-        sum +
-        r.items
-          .filter((i) => i.final_category === c.id)
-          .reduce((s, i) => s + (i.price_cents ?? 0), 0),
+    amount: detail.reduce(
+      (sum, { item, amount }) => sum + (item.final_category === c.id ? amount : 0),
       0,
     ),
   }));
   return {
     included,
+    detail,
     amounts,
-    total: included.reduce((s, r) => s + (r.total_cents ?? 0), 0),
+    total: included.reduce((s, r) => s + (amountPaid(r) ?? 0), 0),
     itemTotal: amounts.reduce((s, c) => s + c.amount, 0),
   };
 }
@@ -186,10 +212,10 @@ export function trendData(
         key,
         (map.get(key) ?? 0) +
           (selected
-            ? r.items
-                .filter((i) => i.final_category === selected)
-                .reduce((s, i) => s + (i.price_cents ?? 0), 0)
-            : (r.total_cents ?? 0)),
+            ? spendingItems(r)
+                .filter(({ item }) => item.final_category === selected)
+                .reduce((s, { amount }) => s + amount, 0)
+            : (amountPaid(r) ?? 0)),
       );
     }
   return [...map].map(([label, value]) => ({ label, value }));
@@ -226,6 +252,8 @@ export function exportCsv(receipts: Receipt[]) {
       'adjusted_category',
       'adjusted_score',
       'adjustment_evidence',
+      'amount_paid',
+      'split_bill',
     ],
   ];
   for (const r of receipts)
@@ -255,6 +283,8 @@ export function exportCsv(receipts: Receipt[]) {
         i?.postprocessing?.category,
         i?.postprocessing?.score,
         i?.postprocessing ? JSON.stringify(i.postprocessing.evidence) : '',
+        amountPaid(r) === null ? '' : (amountPaid(r)! / 100).toFixed(2),
+        r.payment_cents !== undefined,
       ]);
   return '\uFEFF' + rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
 }

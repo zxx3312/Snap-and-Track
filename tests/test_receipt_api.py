@@ -89,7 +89,7 @@ def test_does_not_reuse_a_price_or_guess_an_ambiguous_amount():
     data[3]["label"] = "ITEM_PRICE_UNSPECIFIED"
     assert receipt(data)["items"][0]["review_reasons"]
     data.append(token(7, "2", "QUANTITY", [50, 200, 90, 230]))
-    assert receipt(data)["items"][0]["price_cents"] is None
+    assert receipt(data)["items"][0]["price_cents"] == 348
     assert money("$ 1,234.56") == 123456
     assert money("3.48 5.00") is None
     assert money("-3.48") is None

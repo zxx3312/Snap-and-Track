@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowUpRight, Download, Plus, Search, Trash2 } from 'lucide-react';
 import { reportingCategories } from './categories';
 import { Dialog, Empty, ReceiptThumb, Status } from './components';
-import { displayDate, exportCsv, money } from './domain';
+import { amountPaid, displayDate, exportCsv, money } from './domain';
 import type { Receipt } from './types';
 
 export default function HistoryPage({
@@ -149,7 +149,7 @@ export default function HistoryPage({
                   <th>Date</th>
                   <th>Items</th>
                   <th>Status</th>
-                  <th className="align-right">Total</th>
+                  <th className="align-right">Amount paid</th>
                   <th>
                     <span className="sr-only">Actions</span>
                   </th>
@@ -168,11 +168,19 @@ export default function HistoryPage({
                       </button>
                     </td>
                     <td className="muted">{displayDate(r.date)}</td>
-                    <td>{r.items.length}</td>
+                    <td>
+                      {r.items.length}
+                      <span className="item-count-unit">
+                        {r.items.length === 1 ? ' item' : ' items'}
+                      </span>
+                    </td>
                     <td>
                       <Status confirmed={r.confirmed} />
                     </td>
-                    <td className="align-right strong">{money(r.total_cents)}</td>
+                    <td className="align-right strong">
+                      {r.payment_cents !== undefined && <small className="muted">Split · </small>}
+                      {money(amountPaid(r))}
+                    </td>
                     <td>
                       <div className="row-actions">
                         <button

@@ -138,18 +138,29 @@ def evidence(tokens, image_size, ocr=None):
 
 CONTACT = re.compile(r"@|https?://|www\.|\b[\w-]+\.(?:com|edu|org|net|gov|io)\b|\d{3}[-.)\s]+\d{3}[-\s]+\d{4}", re.I)
 PLATFORM = re.compile(r"\bpowered\s*by\b|^\s*(?:chowbus|square|toast|clover|doordash|ubereats|grubhub|paypal|stripe)\s*$", re.I)
+STAFF = re.compile(r"\b(?:store\s+(?:director|manager)|cashier|served\s+by)\b|\bserver\s*[:#]|^(?:dine[ -]?in|walk[ -]?in|take[ -]?out|store\s*#)\b", re.I)
 
 
 def merchant(spans, lines, fields, sources, warnings):
     line_map = {line["line_id"]: line for line in lines}
     candidates = [s for s in spans if s["label"] == "MERCHANT" and not CONTACT.search(s["text"])
-                  and not PLATFORM.search(line_map[s["line_id"]]["text"])]
+                  and not PLATFORM.search(line_map[s["line_id"]]["text"])
+                  and not STAFF.search(line_map[s["line_id"]]["text"])]
     if not candidates:
+        warnings.append("Store name was not identified. Enter it if known; the receipt can also be saved without a store name.")
         return ""
     candidates.sort(key=lambda s: (s["box"][1], s["box"][0]))
-    top = candidates[0]
-    # Lower branding is retained as evidence, but cannot replace the header.
     first_content = min((s["box"][1] for s in spans if s["label"] in {"DATE", "ITEM_NAME"}), default=float("inf"))
+    # Decorative logos often produce short, noisy fragments above a legible
+    # printed header. Only prefer a stronger reading within the header itself.
+    def line_score(span):
+        words = line_map[span["line_id"]]["words"]
+        return min((w.get("ocr_score") if w.get("ocr_score") is not None else 1 for w in words), default=1)
+    clear = [s for s in candidates if s["box"][1] < first_content and line_score(s) >= .85
+             and re.search(r"[^\W\d_]", s["text"])]
+    if clear and line_score(candidates[0]) < .7:
+        candidates = candidates[candidates.index(clear[0]):]
+    top = candidates[0]
     chosen = [top]
     for candidate in candidates[1:]:
         last = chosen[-1]
@@ -185,17 +196,19 @@ def date_field(spans, lines, fields, sources, warnings):
 
 def amount_kind(text):
     text = re.sub(r"\s+", " ", text.strip().lower())
-    if re.match(r"^(?:suggested|recommended|save |you saved|change|cash|card|visa|auth)", text):
+    if re.match(r"^total\s+(?:number|items?|qty|quantity|savings?|saved|points)\b", text):
+        return None
+    if re.match(r"^(?:suggested|recommended|tips?\s+suggest|save |you saved|change|cash|card|visa|auth)", text):
         return None
     if re.match(r"^(?:\d+(?:\.\d+)?\s*%\s*)?(?:auto(?:matic)?\s*)?grat\w*", text):
-        return "service_charge_cents" if re.search(r"%|party|auto", text) else "tip_cents"
+        return "service_charge_cents" if re.search(r"%|party|auto|\bfee\b", text) else "tip_cents"
     for field, pattern in (
         ("subtotal_cents", r"^sub\s*total\b"),
         ("service_charge_cents", r"^(?:service\s*(?:charge|fee)|delivery\s*fee|surcharge)\b"),
         ("discount_cents", r"^(?:(?:receipt|order)\s+)?(?:discount|coupon)\b"),
         ("tip_cents", r"^tips?\b"),
         ("tax_cents", r"^(?:(?:sales|state|local)\s+)?tax\b"),
-        ("total_cents", r"^(?:(?:payment|grand|order)\s+)?tota[l1]\b|^(?:amount|balance)\s+due\b"),
+        ("total_cents", r"^(?:(?:payment|grand|order|bill)\s+)?tota[l1]\b|^(?:amount|balance)\s+due\b"),
     ):
         if re.search(pattern, text):
             return field
@@ -208,6 +221,15 @@ def amount_fields(spans, lines, fields, sources, warnings):
               "RECEIPT_DISCOUNT_UNSPECIFIED": "discount_cents"}
     anchors = [(amount_kind(line["text"]), line) for line in lines]
     anchors = [(kind, line) for kind, line in anchors if kind]
+    # On shared checks the menu and tax describe the full bill. The separately
+    # printed payment (including any personal tip) is the amount to track.
+    bill = next((l for k, l in anchors if re.match(r"^bill\s+total\b", l["text"].strip(), re.I)), None)
+    split = next((l for l in lines if re.match(r"^split\b", l["text"].strip(), re.I)
+                  and bill and l["box"][1] > bill["box"][1]), None)
+    if split:
+        anchors = [(k, l) for k, l in anchors if l["box"][1] < split["box"][1]] + [
+            ("payment_cents", l) for l in lines if l["box"][1] >= split["box"][1]
+            and re.match(r"^payment\s+total\b", l["text"].strip(), re.I)]
     # Single amount tokens are usable even when labelled O or ITEM_PRICE.
     amounts = []
     for line in lines:
@@ -250,12 +272,18 @@ def amount_fields(spans, lines, fields, sources, warnings):
     anchored_kinds = set(proposals)
     for span in spans:
         kind = labels.get(span["label"])
+        if split and (aligned(span, split) or row_box(span)[1] > row_box(split)[1]):
+            reserved.add(tuple(span["word_ids"]))
+            continue
+        if kind == "tip_cents" and any(re.search(r"(?:tip.*suggest|suggest.*tip)", l["text"], re.I)
+                                        and l["box"][1] <= span["box"][1] for l in lines):
+            continue
         if kind and tuple(span["word_ids"]) not in reserved and kind not in anchored_kinds:
             # Do not fall back to a model-labelled price on a different summary row.
             if not any(aligned(span, line) and amount_kind(line["text"]) for line in lines):
                 proposals[kind].append(span)
     values, malformed = {}, {}
-    for kind in labels.values():
+    for kind in [*labels.values(), *(["payment_cents"] if split else [])]:
         choices = proposals[kind]
         parsed = [(money(s["text"].lstrip("-$ ")) if kind == "discount_cents" else money(s["text"]), s) for s in choices]
         valid = [(value, s) for value, s in parsed if value is not None]
@@ -264,7 +292,7 @@ def amount_fields(spans, lines, fields, sources, warnings):
             fields[kind], sources[kind] = chosen["box"], chosen["source_ids"]
         else:
             present = bool(choices) or any(k == kind for k, _ in anchors)
-            values[kind] = None if present or kind in {"subtotal_cents", "tax_cents", "total_cents"} else 0
+            values[kind] = None if present or kind in {"subtotal_cents", "tax_cents", "total_cents", "payment_cents"} else 0
             if present:
                 warnings.append(f"Check {kind.replace('_cents', '').replace('_', ' ')}: its amount is missing, malformed or conflicting.")
             if len(choices) == 1 and re.fullmatch(r"\$\d{2,5}", choices[0]["text"]):
@@ -284,7 +312,7 @@ def amount_fields(spans, lines, fields, sources, warnings):
             warnings.remove(f"Check {kind.replace('_cents', '').replace('_', ' ')}: its amount is missing, malformed or conflicting.")
             warnings.append(f"A decimal point was proposed for {kind.replace('_cents', '').replace('_', ' ')} ({chosen['text']}) because it balances the printed total. Verify the image.")
     discount_in_subtotal = False
-    if all(values[k] is not None for k in values) and values["discount_cents"]:
+    if all(values[k] is not None for k in [*components, "total_cents"]) and values["discount_cents"]:
         before_discount = sum(values[k] for k in components if k != "discount_cents")
         discount_in_subtotal = before_discount == values["total_cents"]
     return values, reserved, discount_in_subtotal

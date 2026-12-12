@@ -5,6 +5,7 @@ export type Workspace = 'personal' | 'demo';
 export type Box = [number, number, number, number];
 export type Preprocessing = 'original' | 'contrast' | 'padded' | 'upscale';
 export type AmountField =
+  | 'payment_cents'
   | 'subtotal_cents'
   | 'tax_cents'
   | 'tip_cents'
@@ -85,6 +86,8 @@ export interface Receipt {
   subtotal_cents: number | null;
   tax_cents: number | null;
   total_cents: number | null;
+  /** Present only on a split bill. Null means the personal payment needs review. */
+  payment_cents?: number | null;
   tip_cents?: number | null;
   service_charge_cents?: number | null;
   discount_cents?: number | null;

@@ -35,6 +35,7 @@ const readPreference = () => {
 };
 export default function App() {
   const [page, setPage] = useState(getPage),
+    [confirmedDate, setConfirmedDate] = useState(''),
     [workspace, setWorkspace] = useState<Workspace>(readPreference),
     [receipts, setReceipts] = useState<Receipt[]>([]),
     [loading, setLoading] = useState(true),
@@ -88,6 +89,7 @@ export default function App() {
     }
   }
   function navigate(next: string) {
+    if (next !== '/insights') setConfirmedDate('');
     // Internal navigation has already passed its guard. pushState does not emit
     // hashchange, so an older render cannot mistake completion for a user exit.
     if (location.hash !== `#${next}`) history.pushState(null, '', `#${next}`);
@@ -157,7 +159,10 @@ export default function App() {
         ? 'Receipt confirmed. Your insights are up to date.'
         : 'Draft saved in this browser.',
     );
-    if (confirmed) navigate('/insights');
+    if (confirmed) {
+      setConfirmedDate(r.date);
+      navigate('/insights');
+    }
   }
   async function remove(id: string) {
     await repository.remove(id);
@@ -428,6 +433,20 @@ export default function App() {
                 onSave={save}
                 onBack={() => go('/history')}
                 onDirty={setIsDirty}
+                onReprocess={
+                  apiBase && activeReceipt.file_blob && activeReceipt.source !== 'demo'
+                    ? (preparation) =>
+                        guard(() => {
+                          const file = new File(
+                            [activeReceipt.file_blob!],
+                            activeReceipt.file_name,
+                            { type: activeReceipt.file_type },
+                          );
+                          navigate('/');
+                          void upload(file, preparation);
+                        })
+                    : undefined
+                }
               />
             ) : (
               <Empty
@@ -440,7 +459,12 @@ export default function App() {
               </Empty>
             )
           ) : page === '/insights' ? (
-            <InsightsPage receipts={visible} onOpen={open} onUpload={() => go('/')} />
+            <InsightsPage
+              receipts={visible}
+              confirmedDate={confirmedDate}
+              onOpen={open}
+              onUpload={() => go('/')}
+            />
           ) : page === '/history' ? (
             <HistoryPage
               receipts={visible}
