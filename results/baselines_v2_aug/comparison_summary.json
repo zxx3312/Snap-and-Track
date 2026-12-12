@@ -1,0 +1,125 @@
+{
+  "lookup": {
+    "validation": {
+      "overall": {
+        "samples": 675,
+        "accuracy": 0.17037037037037037,
+        "macro_f1": 0.024261603375527425
+      },
+      "by_source": {
+        "openfoodfacts": {
+          "samples": 587,
+          "accuracy": 0.13798977853492334,
+          "macro_f1": 0.020209580838323353,
+          "present_classes": 10,
+          "macro_f1_present": 0.024251497005988023
+        },
+        "wildreceipt": {
+          "samples": 88,
+          "accuracy": 0.38636363636363635,
+          "macro_f1": 0.046448087431693985,
+          "present_classes": 11,
+          "macro_f1_present": 0.05067064083457526
+        }
+      }
+    },
+    "receipt154": {
+      "overall": {
+        "samples": 452,
+        "accuracy": 0.11504424778761062,
+        "macro_f1": 0.08867414190556605
+      },
+      "by_source": {
+        "receipt154": {
+          "samples": 452,
+          "accuracy": 0.11504424778761062,
+          "macro_f1": 0.08867414190556605,
+          "present_classes": 12,
+          "macro_f1_present": 0.08867414190556605
+        }
+      }
+    }
+  },
+  "tfidf_logreg": {
+    "validation": {
+      "overall": {
+        "samples": 675,
+        "accuracy": 0.9111111111111111,
+        "macro_f1": 0.8183609254437325
+      },
+      "by_source": {
+        "openfoodfacts": {
+          "samples": 587,
+          "accuracy": 0.9642248722316865,
+          "macro_f1": 0.8008685179190619,
+          "present_classes": 10,
+          "macro_f1_present": 0.9610422215028743
+        },
+        "wildreceipt": {
+          "samples": 88,
+          "accuracy": 0.5568181818181818,
+          "macro_f1": 0.3026868532888821,
+          "present_classes": 11,
+          "macro_f1_present": 0.33020383995150776
+        }
+      }
+    },
+    "receipt154": {
+      "overall": {
+        "samples": 452,
+        "accuracy": 0.5132743362831859,
+        "macro_f1": 0.5116757324859981
+      },
+      "by_source": {
+        "receipt154": {
+          "samples": 452,
+          "accuracy": 0.5132743362831859,
+          "macro_f1": 0.5116757324859981,
+          "present_classes": 12,
+          "macro_f1_present": 0.5116757324859981
+        }
+      }
+    }
+  },
+  "sbert_logreg": {
+    "validation": {
+      "overall": {
+        "samples": 675,
+        "accuracy": 0.8651851851851852,
+        "macro_f1": 0.8279510366649996
+      },
+      "by_source": {
+        "openfoodfacts": {
+          "samples": 587,
+          "accuracy": 0.9063032367972743,
+          "macro_f1": 0.7515820126715281,
+          "present_classes": 10,
+          "macro_f1_present": 0.9018984152058337
+        },
+        "wildreceipt": {
+          "samples": 88,
+          "accuracy": 0.5909090909090909,
+          "macro_f1": 0.409783798576902,
+          "present_classes": 11,
+          "macro_f1_present": 0.44703687117480223
+        }
+      }
+    },
+    "receipt154": {
+      "overall": {
+        "samples": 452,
+        "accuracy": 0.413716814159292,
+        "macro_f1": 0.3830955606639086
+      },
+      "by_source": {
+        "receipt154": {
+          "samples": 452,
+          "accuracy": 0.413716814159292,
+          "macro_f1": 0.3830955606639086,
+          "present_classes": 12,
+          "macro_f1_present": 0.3830955606639086
+        }
+      }
+    }
+  }
+}
