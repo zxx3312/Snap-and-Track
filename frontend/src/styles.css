@@ -13,6 +13,17 @@
   color: #806326;
   line-height: 1.5;
 }
+.item-row {
+  scroll-margin-block: 100px;
+}
+.recognition-status > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  width: 100%;
+}
 
 :root {
   font-family:
@@ -1528,6 +1539,14 @@ small {
   justify-content: flex-end;
   gap: 10px;
   margin-top: 23px;
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  padding: 12px;
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 4px 18px #273b3212;
 }
 .save-note {
   font-size: 10px;

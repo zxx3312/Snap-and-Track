@@ -111,6 +111,15 @@ export default function ReviewPage({
           </span>
         </div>
       )}
+      {receipt.category_schema_version === 'receipt-12-v2' && (
+        <div className="notice">
+          <AlertCircle size={18} />
+          <span>
+            This saved receipt uses the earlier categories. Its labels and totals are preserved;
+            Insights lists these categories separately.
+          </span>
+        </div>
+      )}
       {receipt.warnings && receipt.warnings.length > 0 && (
         <div className="notice inference-notice">
           <AlertCircle size={18} />
@@ -233,6 +242,7 @@ export default function ReviewPage({
                     />
                     <div className="item-classification">
                       <CategorySelect
+                        schema={draft.category_schema_version}
                         value={item.final_category}
                         label={`Category for ${item.name || 'new item'}`}
                         onChange={(v) => updateItem(item.item_id, { final_category: v })}
@@ -246,9 +256,23 @@ export default function ReviewPage({
                           : `${Math.round(item.confidence * 100)}%`}
                       </span>
                     </div>
-                    {item.final_category !== item.predicted_category && item.predicted_category && (
-                      <small className="changed-label">
-                        <Check size={11} /> Changed from {category(item.predicted_category)?.name}
+                    {item.final_category !==
+                      (item.postprocessing?.category ?? item.predicted_category) &&
+                      (item.postprocessing?.category ?? item.predicted_category) && (
+                        <small className="changed-label">
+                          <Check size={11} /> Changed from{' '}
+                          {category(item.postprocessing?.category ?? item.predicted_category)?.name}
+                        </small>
+                      )}
+                    {item.postprocessing && (
+                      <small className="item-review-note">
+                        Model: {category(item.predicted_category)?.name}. Context suggestion:{' '}
+                        {category(item.postprocessing.category)?.name}
+                        {' · '}adjusted score {Math.round(item.postprocessing.score * 100)}% (not
+                        calibrated)
+                        {Object.entries(item.postprocessing.evidence)
+                          .map(([key, value]) => ` · ${key.replaceAll('_', ' ')}: ${value}`)
+                          .join('')}
                       </small>
                     )}
                     {item.model_prediction && !item.predicted_category && (

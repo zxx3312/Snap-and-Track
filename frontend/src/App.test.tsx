@@ -38,7 +38,9 @@ describe('receipt workspace flow', () => {
     const user = userEvent.setup();
     const app = render(<App />);
     await screen.findByRole('button', { name: /Greenway Market.*Needs review/ });
-    await user.click(screen.getByRole('button', { name: /Juniper Kitchen\s*A lunch worth keeping/ }));
+    await user.click(
+      screen.getByRole('button', { name: /Juniper Kitchen\s*A lunch worth keeping/ }),
+    );
     expect(await screen.findByText('Simulated steps · no model is running')).toBeTruthy();
     await screen.findByRole('heading', { name: 'Make it yours.' }, { timeout: 4000 });
     const saved = (await repository.list()).find((r) => !r.receipt_id.startsWith('demo-'))!;
@@ -61,15 +63,15 @@ describe('receipt workspace flow', () => {
     expect(await screen.findByRole('heading', { name: 'Make it yours.' })).toBeTruthy();
     await user.selectOptions(
       screen.getByRole('combobox', { name: 'Category for OAT MILK ORIGINAL' }),
-      'C08',
+      'N09',
     );
     await user.click(screen.getByRole('button', { name: 'Confirm & save' }));
     expect(await screen.findByRole('heading', { name: 'Everyday, in perspective.' })).toBeTruthy();
     const saved = (await repository.list()).find((r) => r.receipt_id === 'demo-review')!;
     const oat = saved.items.find((i) => i.original_name === 'OAT MILK ORIGINAL')!;
     expect(saved.confirmed).toBe(true);
-    expect(oat.final_category).toBe('C08');
-    expect(oat.predicted_category).toBe('C05');
+    expect(oat.final_category).toBe('N09');
+    expect(oat.predicted_category).toBe('N05');
     expect(saved.corrections.some((c) => c.field === 'final_category')).toBe(true);
     await user.click(screen.getByRole('button', { name: /Receipt history/ }));
     await user.type(screen.getByRole('textbox', { name: 'Search by store' }), 'Juniper');
@@ -81,7 +83,7 @@ describe('receipt workspace flow', () => {
     const category = await screen.findByRole('combobox', {
       name: 'Category for OAT MILK ORIGINAL',
     });
-    expect((category as HTMLSelectElement).value).toBe('C08');
+    expect((category as HTMLSelectElement).value).toBe('N09');
   });
   it('protects unsaved changes and keeps sample receipts out of the personal workspace', async () => {
     const user = userEvent.setup();

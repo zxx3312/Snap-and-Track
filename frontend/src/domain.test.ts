@@ -24,11 +24,11 @@ describe('receipt review and money', () => {
   it('retains model output and records edits, additions and deletions', () => {
     const before = makeDemo();
     const after = structuredClone(before);
-    after.items[0].final_category = 'C02';
+    after.items[0].final_category = 'N02';
     after.items[0].name = 'Corrected apples';
     after.items.pop();
     const saved = saveCorrections(before, after);
-    expect(saved.items[0].predicted_category).toBe('C01');
+    expect(saved.items[0].predicted_category).toBe('N01');
     expect(saved.items[0].original_name).toBe('HONEYCRISP APPLES');
     expect(saved.corrections.map((c) => c.field)).toEqual(['name', 'final_category', 'deleted']);
     expect(before.corrections).toHaveLength(0);
@@ -60,7 +60,7 @@ describe('statistics and export', () => {
   it('uses confirmed receipt totals and final item categories separately', () => {
     const confirmed = makeDemo(0, 0, true);
     confirmed.date = '2026-12-11';
-    confirmed.items[0].final_category = 'C02';
+    confirmed.items[0].final_category = 'N02';
     const draft = makeDemo();
     draft.date = '2026-12-11';
     const old = makeDemo(2, 0, true);
@@ -69,8 +69,8 @@ describe('statistics and export', () => {
     expect(result.included).toHaveLength(1);
     expect(result.total).toBe(confirmed.total_cents);
     expect(result.itemTotal).toBe(confirmed.subtotal_cents);
-    expect(result.amounts.find((c) => c.id === 'C01')?.amount).toBe(0);
-    expect(result.amounts.find((c) => c.id === 'C02')?.amount).toBe(978);
+    expect(result.amounts.find((c) => c.id === 'N01')?.amount).toBe(0);
+    expect(result.amounts.find((c) => c.id === 'N02')?.amount).toBe(978);
   });
   it('includes zero periods and switches the trend from receipt total to category amounts', () => {
     const r = makeDemo(0, 0, true);
@@ -78,7 +78,7 @@ describe('statistics and export', () => {
     const trend = trendData([r], '2026-12-01', '2026-12-31', 'week', '');
     expect(trend).toHaveLength(5);
     expect(trend.reduce((s, d) => s + d.value, 0)).toBe(r.total_cents);
-    expect(trendData([r], '2026-12-01', '2026-12-31', 'month', 'C01')[0].value).toBe(649);
+    expect(trendData([r], '2026-12-01', '2026-12-31', 'month', 'N01')[0].value).toBe(649);
     expect(trendData([r], '2026-12-31', '2026-12-01', 'week', '')).toEqual([]);
   });
   it('escapes CSV quotes and formulas, keeps correction columns and exports empty drafts', () => {

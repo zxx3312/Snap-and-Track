@@ -10,12 +10,12 @@ it('round-trips receipt blobs and edits, and removes only the selected record', 
   const second = makeDemo(1);
   await repository.save(first);
   await repository.save(second);
-  first.items[0].final_category = 'C02';
+  first.items[0].final_category = 'N02';
   await repository.save(first);
   const records = await repository.list();
   const saved = records.find((r) => r.receipt_id === first.receipt_id)!;
-  expect(saved.items[0].final_category).toBe('C02');
-  expect(saved.items[0].predicted_category).toBe('C01');
+  expect(saved.items[0].final_category).toBe('N02');
+  expect(saved.items[0].predicted_category).toBe('N01');
   expect(await saved.file_blob?.text()).toBe('synthetic receipt');
   expect(await saved.preview_blob?.text()).toBe('converted preview');
   await repository.remove(first.receipt_id);

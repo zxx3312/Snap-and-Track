@@ -1,4 +1,4 @@
-import { categories, isCategory } from './categories';
+import { reportingCategories, isCategoryFor } from './categories';
 import type { CategoryId, Receipt, ReceiptItem } from './types';
 
 export const money = (cents: number | null) =>
@@ -71,7 +71,7 @@ export function validationErrors(r: Receipt) {
         i.price_cents === null ||
         !Number.isSafeInteger(i.price_cents) ||
         i.price_cents < 0 ||
-        !isCategory(i.final_category),
+        !isCategoryFor(i.final_category, r.category_schema_version),
     )
   )
     messages.push('Every item needs a name, valid amount and category.');
@@ -117,7 +117,7 @@ export function summarize(receipts: Receipt[], start: string, end: string) {
   const included = receipts.filter(
     (r) => r.confirmed && validDate(r.date) && r.date >= start && r.date <= end,
   );
-  const amounts = categories.map((c) => ({
+  const amounts = reportingCategories(included).map((c) => ({
     ...c,
     amount: included.reduce(
       (sum, r) =>
@@ -192,6 +192,10 @@ export function exportCsv(receipts: Receipt[]) {
       'confidence',
       'model_category',
       'model_category_schema',
+      'category_schema',
+      'adjusted_category',
+      'adjusted_score',
+      'adjustment_evidence',
     ],
   ];
   for (const r of receipts)
@@ -213,6 +217,10 @@ export function exportCsv(receipts: Receipt[]) {
         i?.confidence,
         i?.model_prediction?.category ?? i?.predicted_category,
         i?.model_prediction?.category_schema_version ?? r.category_schema_version,
+        r.category_schema_version,
+        i?.postprocessing?.category,
+        i?.postprocessing?.score,
+        i?.postprocessing ? JSON.stringify(i.postprocessing.evidence) : '',
       ]);
   return '\uFEFF' + rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
 }
@@ -232,7 +240,7 @@ export function blankReceipt(file: File): Receipt {
   const at = new Date().toISOString();
   return {
     schema_version: 1,
-    category_schema_version: 'receipt-12-v2',
+    category_schema_version: 'receipt-12-v4',
     receipt_id: crypto.randomUUID(),
     source: 'manual',
     image_url: '',

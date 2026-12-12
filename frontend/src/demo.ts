@@ -8,13 +8,13 @@ export const samples = [
     tag: 'The weekly grocery run',
     color: '#e7ecdb',
     items: [
-      ['HONEYCRISP APPLES', 649, 'C01', 0.96],
-      ['ORGANIC BABY SPINACH', 329, 'C02', 0.91],
-      ['SOURDOUGH LOAF', 549, 'C06', 0.88],
-      ['FREE RANGE EGGS', 479, 'C05', 0.93],
-      ['OAT MILK ORIGINAL', 399, 'C05', 0.56],
-      ['SEA SALT CRACKERS', 349, 'C06', 0.61],
-      ['SPARKLING WATER', 599, 'C08', 0.95],
+      ['HONEYCRISP APPLES', 649, 'N01', 0.96],
+      ['ORGANIC BABY SPINACH', 329, 'N02', 0.91],
+      ['SOURDOUGH LOAF', 549, 'N06', 0.88],
+      ['FREE RANGE EGGS', 479, 'N05', 0.93],
+      ['OAT MILK ORIGINAL', 399, 'N05', 0.56],
+      ['SEA SALT CRACKERS', 349, 'N08', 0.61],
+      ['SPARKLING WATER', 599, 'N09', 0.95],
     ],
   },
   {
@@ -23,9 +23,9 @@ export const samples = [
     tag: 'A lunch worth keeping',
     color: '#eee6d9',
     items: [
-      ['CHICKEN RICE BOWL', 1295, 'C11', 0.66],
-      ['ICED GREEN TEA', 425, 'C08', 0.89],
-      ['SIDE GARDEN SALAD', 450, 'C02', 0.53],
+      ['CHICKEN RICE BOWL', 1295, 'N11', 0.66],
+      ['ICED GREEN TEA', 425, 'N09', 0.89],
+      ['SIDE GARDEN SALAD', 450, 'N02', 0.53],
     ],
   },
   {
@@ -34,12 +34,12 @@ export const samples = [
     tag: 'A little bit of everything',
     color: '#e3e9ed',
     items: [
-      ['OLIVE OIL 500ML', 899, 'C09', 0.94],
-      ['FROZEN PEAS', 249, 'C03', 0.88],
-      ['CANNED TUNA', 319, 'C07', 0.62],
-      ['PAPER TOWELS', 699, 'C12', 0.97],
-      ['ATLANTIC SALMON', 1399, 'C04', 0.91],
-      ['ROAST CHICKEN', 1099, 'C10', 0.64],
+      ['OLIVE OIL 500ML', 899, 'N10', 0.94],
+      ['FROZEN PEAS', 249, 'N03', 0.88],
+      ['CANNED TUNA', 319, 'N08', 0.62],
+      ['PAPER TOWELS', 699, 'N12', 0.97],
+      ['ATLANTIC SALMON', 1399, 'N04', 0.91],
+      ['ROAST CHICKEN', 1099, 'N11', 0.64],
     ],
   },
 ] as const;
@@ -75,7 +75,7 @@ export function makeDemo(index = 0, daysAgo = 0, confirmed = false, id?: string)
   const y = 230 + items.length * 42;
   const r: Receipt = {
     schema_version: 1,
-    category_schema_version: 'receipt-12-v2',
+    category_schema_version: 'receipt-12-v4',
     receipt_id: id ?? crypto.randomUUID(),
     source: 'demo',
     image_url: '',

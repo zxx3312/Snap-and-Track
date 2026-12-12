@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowUpRight, Download, Plus, Search, Trash2 } from 'lucide-react';
-import { categories } from './categories';
+import { reportingCategories } from './categories';
 import { Dialog, Empty, ReceiptThumb, Status } from './components';
 import { displayDate, exportCsv, money } from './domain';
 import type { Receipt } from './types';
@@ -34,6 +34,7 @@ export default function HistoryPage({
         (!status || r.confirmed === (status === 'confirmed')),
     )
     .sort((a, b) => b.date.localeCompare(a.date) || b.updated_at.localeCompare(a.updated_at));
+  const categories = reportingCategories(receipts);
   function download() {
     const u = URL.createObjectURL(
       new Blob([exportCsv(filtered)], { type: 'text/csv;charset=utf-8' }),

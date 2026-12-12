@@ -7,7 +7,7 @@ import {
   ReceiptText,
   Wallet,
 } from 'lucide-react';
-import { categories } from './categories';
+import { reportingCategories } from './categories';
 import { Counter, Empty } from './components';
 import { dateRange, displayDate, money, summarize, trendData } from './domain';
 import type { CategoryId, Receipt } from './types';
@@ -26,6 +26,7 @@ export default function InsightsPage({
     [selected, setSelected] = useState<CategoryId | ''>(''),
     [interval, setInterval] = useState<'week' | 'month'>('week');
   const summary = useMemo(() => summarize(receipts, range.start, range.end), [receipts, range]);
+  const categories = reportingCategories(receipts);
   const amounts = [...summary.amounts].sort((a, b) => b.amount - a.amount),
     top = amounts[0];
   const trend = trendData(receipts, range.start, range.end, interval, selected),
@@ -126,7 +127,9 @@ export default function InsightsPage({
                   <h2>Where it went</h2>
                   <p>Item spending · before tax</p>
                 </div>
-                <span className="tag">12 categories</span>
+                <span className="tag">
+                  12 categories{categories.length > 12 ? ' + earlier labels' : ''}
+                </span>
               </div>
               <div className="category-bars">
                 {amounts.map((c) => (

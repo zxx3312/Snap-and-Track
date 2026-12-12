@@ -1,4 +1,4 @@
-import { isCategory } from './categories';
+import { isCategory, isCategoryFor } from './categories';
 import type { Receipt, Stage } from './types';
 
 export const apiBase = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
@@ -25,7 +25,7 @@ export function validateModelReceipt(value: unknown): Receipt {
   if (
     !r ||
     r.schema_version !== 1 ||
-    r.category_schema_version !== 'receipt-12-v2' ||
+    !['receipt-12-v2', 'receipt-12-v4'].includes(r.category_schema_version) ||
     r.currency !== 'USD'
   )
     throw new Error('The server returned an unsupported receipt or category version.');
@@ -57,8 +57,11 @@ export function validateModelReceipt(value: unknown): Receipt {
       typeof i.original_name !== 'string' ||
       !amount(i.price_cents) ||
       !box(i.box) ||
-      !(i.predicted_category === null || isCategory(i.predicted_category)) ||
-      !(i.final_category === null || isCategory(i.final_category)) ||
+      !(
+        i.predicted_category === null ||
+        isCategoryFor(i.predicted_category, r.category_schema_version)
+      ) ||
+      !(i.final_category === null || isCategoryFor(i.final_category, r.category_schema_version)) ||
       !(
         i.confidence === null ||
         (Number.isFinite(i.confidence) && i.confidence >= 0 && i.confidence <= 1)
@@ -74,6 +77,22 @@ export function validateModelReceipt(value: unknown): Receipt {
   if (!messages(r.warnings) || r.items.some((i) => !messages(i.review_reasons)))
     throw new Error('The server returned invalid review notes.');
   for (const item of r.items) {
+    const adjusted = item.postprocessing;
+    if (
+      adjusted !== undefined &&
+      (!adjusted ||
+        r.category_schema_version !== 'receipt-12-v4' ||
+        !isCategoryFor(adjusted.category, r.category_schema_version) ||
+        !Number.isFinite(adjusted.score) ||
+        adjusted.score < 0 ||
+        adjusted.score > 1 ||
+        typeof adjusted.method !== 'string' ||
+        !adjusted.evidence ||
+        typeof adjusted.evidence !== 'object' ||
+        Array.isArray(adjusted.evidence) ||
+        !Object.values(adjusted.evidence).every((v) => typeof v === 'string'))
+    )
+      throw new Error('The server returned invalid context adjustments.');
     const p = item.model_prediction;
     if (
       p !== undefined &&

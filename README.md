@@ -19,6 +19,10 @@ CS 441 小票识别项目。LayoutLMv3 用于识别小票字段，DistilBERT 用
 
 前端 `frontend/.env.local` 设置 `VITE_API_BASE_URL=http://127.0.0.1:8000` 后重启 Vite。后端负责真实预测；已编辑的历史记录仍保存在浏览器 IndexedDB，不需要独立数据库服务。本地 v1.1 分类器的类别边界差异会显示复核提示，原始预测保留。
 
+网页现已对接分类分支的 N01–N12 新类别及品牌/店铺上下文后处理。旧历史记录保留原类别，统计分开展示。当前机器只有 v1.1 分类权重；v5/v7 分支中的实验报告不包含可运行权重，因此目前实际运行旧模型兼容模式。放入新的 safetensors 模型导出后可自动启用新版推理，具体路径和验收说明见 [`docs/backend.md`](docs/backend.md)。
+
+本次接入的启动方式、手动验收和真实小票测试结果见 [`docs/web_handoff.md`](docs/web_handoff.md)。
+
 ## 文件位置
 
 ```text

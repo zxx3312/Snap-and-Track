@@ -39,8 +39,8 @@ The defaults use the trained files already kept outside Git:
 | Environment variable | Default / purpose |
 | --- | --- |
 | `SNAP_LAYOUT_MODEL` | `models/layoutlmv3_receipts_v3_model.zip` |
-| `SNAP_CLASSIFIER_MODEL` | `models/distilbert_items_v1_1.zip` |
-| `SNAP_CLASSIFIER_SCHEMA` | `receipt-12-v1.1`, the local classifier's actual training definitions |
+| `SNAP_CLASSIFIER_MODEL` | First available `models/distilbert_items_v5_aug` (directory or `.zip`), then v7, then `models/distilbert_items_v1_1.zip`; explicit override wins |
+| `SNAP_CLASSIFIER_SCHEMA` | `auto`: inspect export labels; N01–N12 → `receipt-12-v4`, C01–C12 → conservative `receipt-12-v1.1` compatibility |
 | `SNAP_MODEL_CACHE` | `models/web_cache`, verified safetensors/tokenizer extraction |
 | `SNAP_DATA_DIR` | `runs/web`, uploaded files, previews, predictions and task state |
 | `SNAP_DEVICE` | `auto`, or `cpu` / `cuda` for the two Transformer models |
@@ -51,13 +51,19 @@ Relative paths are resolved from the repository root. Model directories are also
 Example for a different classifier:
 
 ```powershell
-$env:SNAP_CLASSIFIER_MODEL = "models/my_trained_classifier"
-$env:SNAP_CLASSIFIER_SCHEMA = "receipt-12-v2"
+$env:SNAP_CLASSIFIER_MODEL = "models/distilbert_items_v5_aug"
+$env:SNAP_CLASSIFIER_SCHEMA = "auto"
 ```
 
-Only select `receipt-12-v2` if that model was actually trained using the category definitions requested for this frontend. The marker is a taxonomy version, not a model release or an accuracy claim.
+Restart the backend after changing models. A current export must contain trained `model.safetensors`, `config.json` with explicit N01–N12 `id2label`, and its tokenizer files. ZIP exports with those files in one directory are supported. Setting a schema that contradicts the export's C/N labels produces a setup error. `receipt-12-v2` is only an explicit override for a C-labelled model actually trained with the previous frontend definitions. Schema versions are not accuracy claims.
 
-The bundled v1.1 classifier has different category boundaries. Its raw output is retained in `items[].model_prediction` with the training schema and score. Compatible category IDs are proposed for editing. Old C04 includes canned fish, which belongs in the app's C07, so old C04 predictions have **no automatic final category**; the user chooses. C07/C08 suggestions also need review because the new definitions cover more products. A receipt-level note identifies use of the earlier definitions. CSV includes the original model category and schema in addition to the app prediction and final category.
+New receipts use the [N01–N12 v4 definitions](label_scheme_v4.md). The actual local classifier currently remains v1.1: the fetched classification branch includes v5/v7 code and reports, but no trained v5/v7 export; the repository has no GitHub Release assets at the time of integration. The app does not claim to run those absent weights.
+
+With an N-labelled export, the adapter preserves all 12 raw probabilities and runs the branch's `postprocess_items.adjust`: brand boost 30, restaurant meal boost 5, shop meal damp 0.3, with `store_keywords_learned.json` and the committed word-count/brand assets. Inputs are the raw extracted item strings, matching the evaluation scripts. `predicted_category` and `confidence` remain raw model outputs; `postprocessing` holds the adjusted suggestion, score and evidence; `final_category` initially uses that suggestion and is editable. Adjusted scores are explicitly not calibrated. Model hashes and processing times are retained in the receipt's inference metadata.
+
+With the installed C-labelled v1.1 export, raw category, probabilities, score and schema remain in `model_prediction`. Safe mappings use the new N IDs (e.g. C08 → N09 drinks, C10/C11 → N11 prepared meals). C06 and C07 were split; v1.1 C04 also includes canned fish. These ambiguous predictions remain unselected, with a review explanation. Brand/context adjustment is skipped for C models, because its probabilities describe different categories. CSV includes raw, adjusted and user-selected categories with their schema.
+
+Previously saved `receipt-12-v2` browser records are not rewritten or migrated. They keep their original 12-category editor and confirmation state. History and Insights show their earlier category labels separately from N categories, preserving totals without guessing how to split C06/C07. New synthetic samples use N categories.
 
 ## API and persistence
 
@@ -79,8 +85,10 @@ The frontend saves both the original file and the converted PNG as Blobs in Inde
 
 - JPG / PNG / HEIC images are EXIF-corrected and converted to RGB. Only one-page PDFs are accepted; PDF pages render at 200 dpi. Uploads are limited to 20 MiB and decoded images to 40 megapixels. Empty, corrupt, unsupported, multi-frame and multi-page inputs produce errors.
 - The OCR and LayoutLMv3 components are the existing project models. The web adapter converts normalized field boxes into coordinates of the exact preview image.
-- Names and explicit line amounts are paired only when they are on the same visual row and have a unique association in both directions. Amounts are never reused across items. Unit-price multiplication and discount arithmetic are not guessed.
-- An unspecified price is proposed only for a unique row without detected quantity/unit-price/discount modifiers, and it receives an explicit review note. Otherwise the amount stays `null`.
+- Names and amounts are paired on the same row or the immediately following row within a bounded text-height gap. Same-row names take precedence. Both directions must be unique; amounts are never reused. Following-row proposals receive a review note. Unit-price multiplication and discount arithmetic are not guessed.
+- An unspecified price is proposed for a unique row without quantity/unit-price/discount modifiers, or when a separate left-column price exactly agrees with the printed right-column amount and there is no discount. Every such proposal is flagged for review; other ambiguous amounts stay `null`.
+- Short taxability flags such as NF are excluded only when another item name and price flank them on the same row. These candidates and their reasons remain in `omitted_candidates`; the result warns the user to check for missing items. Other spurious item predictions are retained for manual correction.
+- Date parsing accepts numeric US/ISO dates and English month names. Competing dates remain blank. Merchant candidates that are email/web contacts are ignored only when another non-contact merchant candidate exists.
 - Missing or conflicting metadata stays blank / `null`. Tax is not silently set to zero and the receipt date is not replaced with today's date. Empty OCR results open a manual-correction result with a warning.
 - Scores are model outputs, not calibrated correctness probabilities. All results start unconfirmed. Confirmation uses the existing required-field and amount-discrepancy checks.
 
@@ -90,7 +98,7 @@ This is an integration and pairing baseline, not an end-to-end accuracy evaluati
 
 ```powershell
 .\.venv-backend\Scripts\python.exe -m pip install pytest httpx
-.\.venv-backend\Scripts\python.exe -m pytest tests/test_receipt_api.py -q -p no:cacheprovider
+.\.venv-backend\Scripts\python.exe -m pytest tests/test_receipt_api.py tests/test_receipt_categories.py -q -p no:cacheprovider
 cd frontend
 npm test
 npm run build

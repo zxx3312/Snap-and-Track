@@ -47,6 +47,39 @@ def resolve_classifier(source, cache):
     return directory
 
 
+def classifier_labels(source):
+    """Inspect the export without loading weights or importing Torch."""
+    source = Path(source)
+    if source.is_dir():
+        config = json.loads((source / "config.json").read_text(encoding="utf-8"))
+    else:
+        with ZipFile(source) as archive:
+            roots = [n for n in archive.namelist() if PurePosixPath(n).name == "config.json"
+                     and n[:-len("config.json")] + "model.safetensors" in archive.namelist()]
+            if len(roots) != 1:
+                raise ValueError("Expected exactly one classifier export in the ZIP.")
+            config = json.loads(archive.read(roots[0]))
+    labels = config.get("id2label", {})
+    if config.get("model_type") != "distilbert" or set(labels) != {str(i) for i in range(12)}:
+        raise ValueError("Expected a trained 12-class DistilBERT export with explicit labels.")
+    ordered = [labels[str(i)] for i in range(12)]
+    if set(ordered) not in ({f"C{i:02d}" for i in range(1, 13)}, {f"N{i:02d}" for i in range(1, 13)}):
+        raise ValueError("Classifier labels must be C01–C12 or N01–N12.")
+    return ordered
+
+
+def model_schema(source, configured="auto"):
+    labels = classifier_labels(source)
+    detected = "receipt-12-v4" if labels[0].startswith("N") else "receipt-12-v1.1"
+    if configured == "auto":
+        return detected
+    if configured not in {"receipt-12-v4", "receipt-12-v2", "receipt-12-v1.1"}:
+        raise ValueError("Unsupported SNAP_CLASSIFIER_SCHEMA.")
+    if (configured == "receipt-12-v4") != (detected == "receipt-12-v4"):
+        raise ValueError("SNAP_CLASSIFIER_SCHEMA does not match the classifier's label IDs.")
+    return configured
+
+
 def load_classifier(source, cache, device="auto"):
     import torch
     from transformers import AutoTokenizer, AutoModelForSequenceClassification
@@ -55,8 +88,8 @@ def load_classifier(source, cache, device="auto"):
     tokenizer = AutoTokenizer.from_pretrained(directory, local_files_only=True)
     model = AutoModelForSequenceClassification.from_pretrained(directory, local_files_only=True,
                                                               use_safetensors=True)
-    if model.config.model_type != "distilbert" or set(model.config.id2label.values()) != {f"C{i:02d}" for i in range(1, 13)}:
-        raise ValueError("Expected this project's trained 12-class DistilBERT model.")
+    labels = classifier_labels(directory)
+    canonical = sorted(labels)
     if device == "auto":
         device = "cuda" if torch.cuda.is_available() else "cpu"
     model.to(device).eval()
@@ -66,12 +99,13 @@ def load_classifier(source, cache, device="auto"):
         results = []
         for offset in range(0, len(names), 32):
             batch = tokenizer(names[offset:offset + 32], padding=True, truncation=True,
-                              max_length=96, return_tensors="pt").to(device)
+                              max_length=96, return_token_type_ids=False, return_tensors="pt").to(device)
             probabilities = model(**batch).logits.softmax(-1)
             scores, labels = probabilities.max(-1)
-            results.extend({"category": model.config.id2label[label], "confidence": score}
-                           for label, score in zip(labels.tolist(), scores.tolist()))
+            for row, score, label in zip(probabilities.tolist(), scores.tolist(), labels.tolist()):
+                results.append({"category": model.config.id2label[label], "confidence": score,
+                                "probabilities": {model.config.id2label[i]: p for i, p in enumerate(row)}})
         return results
 
     return predict, {"model": directory.name, "weights_sha256": sha256_file(directory / "model.safetensors"),
-                     "device": device, "max_length": 96}
+                     "device": device, "max_length": 96, "labels": canonical}

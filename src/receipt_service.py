@@ -3,12 +3,13 @@ from dataclasses import dataclass
 from pathlib import Path
 import os
 import time
+from zipfile import BadZipFile
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 import numpy as np
 
-from receipt_assembly import APP_SCHEMA, LEGACY_SCHEMA, assemble, apply_classifications
-from receipt_classifier import load_classifier
+from receipt_assembly import APP_SCHEMA, assemble, apply_classifications
+from receipt_classifier import load_classifier, model_schema
 from receipt_ocr import OCRConfig, adapt_paddle_result, create_paddle_engine, dump_json, load_field_predictor
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,7 +21,7 @@ class Settings:
     layout_model: Path = ROOT / "models" / "layoutlmv3_receipts_v3_model.zip"
     classifier_model: Path = ROOT / "models" / "distilbert_items_v1_1.zip"
     model_cache: Path = ROOT / "models" / "web_cache"
-    classifier_schema: str = LEGACY_SCHEMA
+    classifier_schema: str = "auto"
     device: str = "auto"
     max_upload_bytes: int = 20 * 1024 * 1024
     max_pending: int = 8
@@ -33,11 +34,14 @@ class Settings:
             value = Path(os.environ.get(name, str(default)))
             return value if value.is_absolute() else ROOT / value
         defaults = cls()
+        preferred = next((candidate for name in ("distilbert_items_v5_aug", "distilbert_items_v7_aug")
+                          for candidate in (ROOT / "models" / name, ROOT / "models" / (name + ".zip"))
+                          if candidate.exists()), defaults.classifier_model)
         return cls(data_dir=path("SNAP_DATA_DIR", defaults.data_dir),
                    layout_model=path("SNAP_LAYOUT_MODEL", defaults.layout_model),
-                   classifier_model=path("SNAP_CLASSIFIER_MODEL", defaults.classifier_model),
+                   classifier_model=path("SNAP_CLASSIFIER_MODEL", preferred),
                    model_cache=path("SNAP_MODEL_CACHE", defaults.model_cache),
-                   classifier_schema=os.environ.get("SNAP_CLASSIFIER_SCHEMA", LEGACY_SCHEMA),
+                   classifier_schema=os.environ.get("SNAP_CLASSIFIER_SCHEMA", "auto"),
                    device=os.environ.get("SNAP_DEVICE", "auto"),
                    origins=tuple(s.strip() for s in os.environ.get("SNAP_CORS_ORIGINS", ",".join(defaults.origins)).split(",") if s.strip()))
 
@@ -81,14 +85,24 @@ class ReceiptPipeline:
         self.settings = settings
         self.ocr = self.fields = self.classifier = None
         self.field_meta = self.classifier_meta = None
+        self.postprocessor = None
+        self.schema = None
 
     def check(self):
         missing = []
         for name, path in (("LayoutLMv3", self.settings.layout_model), ("DistilBERT", self.settings.classifier_model)):
             if not path.exists():
                 missing.append(f"{name} model is missing; configure its SNAP_*_MODEL path.")
-        if self.settings.classifier_schema not in {APP_SCHEMA, LEGACY_SCHEMA}:
-            missing.append("Unsupported SNAP_CLASSIFIER_SCHEMA.")
+        if self.settings.classifier_model.exists():
+            try:
+                self.schema = model_schema(self.settings.classifier_model, self.settings.classifier_schema)
+            except (ValueError, OSError, KeyError, BadZipFile) as error:
+                missing.append(str(error))
+        if self.schema == APP_SCHEMA:
+            for asset in ("data/brand_table/brands.json", "data/store_types/store_keywords_learned.json",
+                          "data/classification_v3_space/word_counts.json"):
+                if not (ROOT / asset).is_file():
+                    missing.append(f"Post-processing asset is missing: {asset}")
         return missing
 
     def __call__(self, job_dir, metadata, report):
@@ -140,9 +154,17 @@ class ReceiptPipeline:
         if self.classifier is None:
             self.classifier, self.classifier_meta = load_classifier(self.settings.classifier_model,
                                                                   self.settings.model_cache, self.settings.device)
-        apply_classifications(receipt, self.classifier([i["original_name"] for i in receipt["items"]]),
-                              self.settings.classifier_schema)
+        names = [i["original_name"] for i in receipt["items"]]
+        predictions = self.classifier(names)
+        adjusted = None
+        if self.schema == APP_SCHEMA:
+            if self.postprocessor is None:
+                from receipt_postprocess import ReceiptPostprocessor
+                self.postprocessor = ReceiptPostprocessor()
+            adjusted = self.postprocessor(receipt["store"], names, predictions)
+        apply_classifications(receipt, predictions, self.schema, adjusted)
         elapsed["classification"] = time.perf_counter() - started
         receipt["inference"] = {"elapsed_seconds": elapsed, "layoutlmv3": self.field_meta,
-                                "classifier": self.classifier_meta, "pairing": "unique_same_row_v1"}
+                                "classifier": self.classifier_meta, "pairing": "unique_same_or_following_row_v2",
+                                "postprocessing": "brand_and_context_v1_learned_keywords" if adjusted is not None else "unavailable_legacy_model"}
         return receipt

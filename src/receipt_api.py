@@ -115,7 +115,10 @@ def create_app(settings=None, pipeline=None):
     def health():
         problems = pipeline.check() if hasattr(pipeline, "check") else []
         return {"status": "needs_setup" if problems else "ok", "problems": problems,
-                "classifier_schema": settings.classifier_schema,
+                "classifier_schema": getattr(pipeline, "schema", None) or settings.classifier_schema,
+                "classifier_model": settings.classifier_model.name,
+                "category_schema": "receipt-12-v4",
+                "classifier_mode": "current" if getattr(pipeline, "schema", None) == "receipt-12-v4" else "legacy_compatibility",
                 "models_loaded": bool(getattr(pipeline, "classifier", None)),
                 "history_storage": "browser-indexeddb"}
 

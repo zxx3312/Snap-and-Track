@@ -16,7 +16,7 @@ import pymupdf
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from receipt_api import create_app
-from receipt_assembly import assemble, apply_classifications, APP_SCHEMA, LEGACY_SCHEMA, money
+from receipt_assembly import assemble, apply_classifications, APP_SCHEMA, LEGACY_SCHEMA, money, receipt_date
 from receipt_ocr import dump_json
 from receipt_service import Settings, ReceiptPipeline, prepare_preview
 
@@ -68,7 +68,7 @@ def injected_pipeline(directory, metadata, report):
         report(stage)
     result = assemble(fields(), metadata["image_size"], metadata["job_id"], metadata["image_url"],
                       metadata["file_name"], metadata["file_type"])
-    apply_classifications(result, [{"category": "C05", "confidence": .82}], APP_SCHEMA)
+    apply_classifications(result, [{"category": "N05", "confidence": .82}], APP_SCHEMA)
     return result
 
 
@@ -102,6 +102,44 @@ def test_missing_fields_and_conflicting_totals_are_not_invented():
     assert receipt(fields() + [token(7, "99.99", "TOTAL", [700, 800, 850, 830])])["total_cents"] is None
 
 
+def test_english_dates_and_merchant_contact_lines():
+    assert receipt_date("Nov 20 2026 4:39P") == "2026-11-20"
+    assert receipt_date("SEPT. 2nd, 2026") == "2026-09-02"
+    assert receipt_date("February 30 2026") == ""
+    assert receipt_date("Nov 20 2026 and 11/21/2026") == ""
+    r = receipt(fields() + [token(7, "help@example.edu", "MERCHANT", [100, 100, 400, 130]),
+                            token(8, "www.example.edu", "MERCHANT", [100, 900, 400, 930])])
+    assert r["store"] == "TEST MARKET"
+
+
+def test_following_row_price_requires_unique_match_and_review():
+    data = fields()
+    data[3]["box"] = [700, 235, 850, 260]
+    data[3]["label"] = "ITEM_PRICE_UNSPECIFIED"
+    r = receipt(data)
+    assert r["items"][0]["price_cents"] == 348
+    assert any("following row" in s for s in r["items"][0]["review_reasons"])
+    data.append(token(7, "2@", "QUANTITY", [50, 235, 90, 260]))
+    assert receipt(data)["items"][0]["price_cents"] is None
+    data.append(token(8, "$3.48", "ITEM_PRICE_UNSPECIFIED", [150, 235, 290, 260]))
+    assert receipt(data)["items"][0]["price_cents"] == 348
+    data[-1]["text"] = "$1.74"
+    assert receipt(data)["items"][0]["price_cents"] is None
+
+
+def test_same_row_item_wins_over_previous_row_and_tax_flags_are_auditable():
+    data = fields()
+    data[3]["box"] = [700, 235, 850, 260]
+    data.extend([token(7, "APPLES", "ITEM_NAME", [100, 235, 400, 260]),
+                 token(8, "NF", "ITEM_NAME", [550, 235, 600, 260])])
+    r = receipt(data)
+    assert [(i["name"], i["price_cents"]) for i in r["items"]] == [("MILK", None), ("APPLES", 348)]
+    assert r["omitted_candidates"][0]["text"] == "NF"
+    data = fields()
+    data[2]["text"] = "NF"
+    assert receipt(data)["items"][0]["name"] == "NF"  # Never discard standalone abbreviations.
+
+
 def test_legacy_category_does_not_silently_relabel_canned_fish():
     r = receipt()
     apply_classifications(r, [{"category": "C04", "confidence": .91}], LEGACY_SCHEMA)
@@ -111,7 +149,7 @@ def test_legacy_category_does_not_silently_relabel_canned_fish():
     assert r["warnings"] and item["review_reasons"]
     r = receipt()
     apply_classifications(r, [{"category": "C05", "confidence": .82}], LEGACY_SCHEMA)
-    assert r["items"][0]["final_category"] == "C05"
+    assert r["items"][0]["final_category"] == "N05"
 
 
 def test_upload_poll_preview_and_result_survive_restart(settings):
@@ -124,7 +162,7 @@ def test_upload_poll_preview_and_result_survive_restart(settings):
         result = wait_job(client, job_id)
         assert result["status"] == "complete"
         assert result["receipt"]["items"][0]["price_cents"] == 348
-        assert result["receipt"]["items"][0]["predicted_category"] == "C05"
+        assert result["receipt"]["items"][0]["predicted_category"] == "N05"
         preview = client.get(result["receipt"]["image_url"])
         assert preview.status_code == 200 and preview.headers["content-type"] == "image/png"
     with TestClient(create_app(settings, injected_pipeline)) as client:
@@ -197,7 +235,8 @@ def test_interrupted_job_becomes_failed_after_restart(settings):
         assert client.get(f"/receipt-jobs/{job_id}").json()["status"] == "failed"
 
 
-def test_pipeline_connects_ocr_fields_pairing_classifier(monkeypatch, settings):
+@pytest.mark.parametrize("schema", [LEGACY_SCHEMA, APP_SCHEMA])
+def test_pipeline_connects_ocr_fields_pairing_classifier(monkeypatch, settings, schema):
     import receipt_service as service
     settings.data_dir.mkdir(parents=True)
     image_path = settings.data_dir / "preview.png"
@@ -212,14 +251,20 @@ def test_pipeline_connects_ocr_fields_pairing_classifier(monkeypatch, settings):
             assert kwargs["input"].shape == (1000, 1000, 3)
             return [raw]
     pipeline = ReceiptPipeline(settings)
+    pipeline.schema = schema
     monkeypatch.setattr(pipeline, "check", lambda: [])
     monkeypatch.setattr(service, "create_paddle_engine", lambda config: Engine())
     monkeypatch.setattr(service, "load_field_predictor", lambda *args: (lambda path, units: tokens, {}))
-    monkeypatch.setattr(service, "load_classifier", lambda *args: (
-        lambda names: [{"category": "C05", "confidence": .82} for _ in names], {}))
+    def classify(names):
+        if schema == LEGACY_SCHEMA:
+            return [{"category": "C05", "confidence": .82} for _ in names]
+        probabilities = {f"N{i:02d}": .89 if i == 5 else .01 for i in range(1, 13)}
+        return [{"category": "N05", "confidence": .89, "probabilities": probabilities} for _ in names]
+    monkeypatch.setattr(service, "load_classifier", lambda *args: (classify, {}))
     stages = []
     result = pipeline(settings.data_dir, {"job_id": "test", "image_size": [1000, 1000],
                       "image_url": "http://testserver/preview", "file_name": "test.png", "file_type": "image/png"}, stages.append)
     assert stages == ["ocr", "fields", "pairing", "classification"]
     assert result["items"][0]["price_cents"] == 348
-    assert result["items"][0]["final_category"] == "C05"
+    assert result["items"][0]["final_category"] == "N05"
+    assert ("postprocessing" in result["items"][0]) == (schema == APP_SCHEMA)

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -21,6 +21,48 @@ import { makeDemo, samples } from './demo';
 import type { Receipt, Stage, Workspace } from './types';
 
 const samplePreviews = samples.map((_, i) => makeDemo(i));
+function RecognitionStatus() {
+  const [message, setMessage] = useState('Checking recognition service…');
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!apiBase) return;
+    const controller = new AbortController();
+    fetch(apiBase + '/health', {
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]),
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('offline');
+        const health = await response.json();
+        if (health.status !== 'ok')
+          setMessage('Recognition needs setup. ' + (health.problems ?? []).join(' '));
+        else
+          setMessage(
+            health.classifier_mode === 'current'
+              ? 'Recognition ready · current categories with brand and receipt context.'
+              : 'Recognition ready · earlier classifier. Split categories will need your selection.',
+          );
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setMessage(
+            'Recognition is offline. Start the backend, then check again. Saved receipts and samples are still available.',
+          );
+      });
+    return () => controller.abort();
+  }, [attempt]);
+  if (!apiBase) return null;
+  return (
+    <div className="notice recognition-status" role="status">
+      <ShieldCheck size={18} />
+      <div>
+        <span>{message}</span>
+        <button className="text-button" onClick={() => setAttempt((n) => n + 1)}>
+          Check again
+        </button>
+      </div>
+    </div>
+  );
+}
 export default function UploadPage({
   receipts,
   workspace,
@@ -98,6 +140,7 @@ export default function UploadPage({
           <span className="art-spark">✳</span>
         </div>
       </div>
+      <RecognitionStatus />
       <div className="upload-grid">
         <section
           className={'upload-zone ' + (dragging ? 'dragging' : '')}
@@ -123,7 +166,7 @@ export default function UploadPage({
               <p>
                 {processing.demo
                   ? 'Simulated steps · no model is running'
-                  : 'You can keep this tab open while we work.'}
+                  : 'The first receipt loads the models and may take a minute. Keep this tab open.'}
               </p>
               <ol className="processing-stages">
                 {stages.map((s, i) => {

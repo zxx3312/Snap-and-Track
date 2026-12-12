@@ -11,18 +11,20 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { categories, category } from './categories';
+import { categoriesFor, category } from './categories';
 import { displayDate, money, parseMoney } from './domain';
-import type { CategoryId, Receipt } from './types';
+import type { CategoryId, CategorySchema, Receipt } from './types';
 
 export function CategorySelect({
   value,
   onChange,
   label = 'Category',
+  schema = 'receipt-12-v4',
 }: {
   value: CategoryId | null;
   onChange: (v: CategoryId | null) => void;
   label?: string;
+  schema?: CategorySchema;
 }) {
   return (
     <select
@@ -32,7 +34,7 @@ export function CategorySelect({
       onChange={(e) => onChange((e.target.value || null) as CategoryId | null)}
     >
       <option value="">Choose category</option>
-      {categories.map((c) => (
+      {categoriesFor(schema).map((c) => (
         <option key={c.id} value={c.id}>
           {c.id} · {c.name}
         </option>

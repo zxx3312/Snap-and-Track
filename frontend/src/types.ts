@@ -1,5 +1,6 @@
 export type CategoryId =
-  `C${'01' | '02' | '03' | '04' | '05' | '06' | '07' | '08' | '09' | '10' | '11' | '12'}`;
+  `${'C' | 'N'}${'01' | '02' | '03' | '04' | '05' | '06' | '07' | '08' | '09' | '10' | '11' | '12'}`;
+export type CategorySchema = 'receipt-12-v2' | 'receipt-12-v4';
 export type Workspace = 'personal' | 'demo';
 export type Box = [number, number, number, number];
 export interface ReceiptItem {
@@ -12,6 +13,12 @@ export interface ReceiptItem {
   final_category: CategoryId | null;
   confidence: number | null;
   review_reasons?: string[];
+  postprocessing?: {
+    category: CategoryId;
+    score: number;
+    evidence: Record<string, string>;
+    method: string;
+  };
   model_prediction?: {
     category: CategoryId;
     confidence: number;
@@ -27,7 +34,7 @@ export interface Correction {
 }
 export interface Receipt {
   schema_version: 1;
-  category_schema_version: 'receipt-12-v2';
+  category_schema_version: CategorySchema;
   receipt_id: string;
   source: 'demo' | 'manual' | 'model';
   image_url: string;
