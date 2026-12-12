@@ -1,0 +1,181 @@
+{
+  "meta": {
+    "model": "distilbert_items_v9_lxe_s442",
+    "reference": "runs\\paddle_layout_20261209_202137_053ddb\\receipt154_item_reference_v4.jsonl",
+    "brands": "data\\brand_table\\brands.json",
+    "stores": "data\\store_types\\store_keywords_learned.json",
+    "items": 452,
+    "pages": 143,
+    "page_store_types": {
+      "None": 119,
+      "shop": 16,
+      "restaurant": 8
+    },
+    "items_with_brand": 29,
+    "items_with_store_type": 151,
+    "items_with_neighbour_type": 216
+  },
+  "variants": {
+    "model": {
+      "correct": 277,
+      "accuracy": 0.6128318584070797,
+      "macro_f1": 0.552585039906926,
+      "class_f1": {
+        "N01": 0.8,
+        "N02": 0.845,
+        "N03": 0.381,
+        "N04": 0.632,
+        "N05": 0.676,
+        "N06": 0.316,
+        "N07": 0.588,
+        "N08": 0.128,
+        "N09": 0.667,
+        "N10": 0.364,
+        "N11": 0.703,
+        "N12": 0.532
+      },
+      "fixed": 0,
+      "broken": 0,
+      "fixed_items": [],
+      "broken_items": []
+    },
+    "brand": {
+      "correct": 281,
+      "accuracy": 0.6216814159292036,
+      "macro_f1": 0.562927020587655,
+      "class_f1": {
+        "N01": 0.8,
+        "N02": 0.845,
+        "N03": 0.381,
+        "N04": 0.632,
+        "N05": 0.696,
+        "N06": 0.324,
+        "N07": 0.615,
+        "N08": 0.167,
+        "N09": 0.688,
+        "N10": 0.364,
+        "N11": 0.703,
+        "N12": 0.541
+      },
+      "fixed": 4,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "288070477 HAAGEN DAZS (N07)",
+          1
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "SPRITE NR PLASTI (N09)",
+          1
+        ]
+      ],
+      "broken_items": []
+    },
+    "context": {
+      "correct": 278,
+      "accuracy": 0.6150442477876106,
+      "macro_f1": 0.5528270327160552,
+      "class_f1": {
+        "N01": 0.8,
+        "N02": 0.845,
+        "N03": 0.381,
+        "N04": 0.658,
+        "N05": 0.667,
+        "N06": 0.308,
+        "N07": 0.577,
+        "N08": 0.128,
+        "N09": 0.66,
+        "N10": 0.364,
+        "N11": 0.716,
+        "N12": 0.532
+      },
+      "fixed": 3,
+      "broken": 2,
+      "fixed_items": [
+        [
+          "Nugget 10pc (N11)",
+          1
+        ],
+        [
+          "SURF CLAM (N04)",
+          1
+        ],
+        [
+          "Value Ham&Salami Suh (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "CHEF SPECIAL (N11->N07)",
+          2
+        ]
+      ]
+    },
+    "brand+context": {
+      "correct": 282,
+      "accuracy": 0.6238938053097345,
+      "macro_f1": 0.5630774096332731,
+      "class_f1": {
+        "N01": 0.8,
+        "N02": 0.845,
+        "N03": 0.381,
+        "N04": 0.658,
+        "N05": 0.686,
+        "N06": 0.316,
+        "N07": 0.604,
+        "N08": 0.167,
+        "N09": 0.681,
+        "N10": 0.364,
+        "N11": 0.716,
+        "N12": 0.541
+      },
+      "fixed": 7,
+      "broken": 2,
+      "fixed_items": [
+        [
+          "288070477 HAAGEN DAZS (N07)",
+          1
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "Nugget 10pc (N11)",
+          1
+        ],
+        [
+          "SPRITE NR PLASTI (N09)",
+          1
+        ],
+        [
+          "SURF CLAM (N04)",
+          1
+        ],
+        [
+          "Value Ham&Salami Suh (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "CHEF SPECIAL (N11->N07)",
+          2
+        ]
+      ]
+    }
+  }
+}

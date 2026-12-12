@@ -1,0 +1,337 @@
+{
+  "meta": {
+    "model": "distilbert_items_v9_mix_s443",
+    "reference": "runs\\paddle_layout_20261209_202137_053ddb\\receipt154_item_reference_v4.jsonl",
+    "brands": "data\\brand_table\\brands.json",
+    "stores": "data\\store_types\\store_keywords_learned.json",
+    "items": 452,
+    "pages": 143,
+    "page_store_types": {
+      "None": 119,
+      "shop": 16,
+      "restaurant": 8
+    },
+    "items_with_brand": 29,
+    "items_with_store_type": 151,
+    "items_with_neighbour_type": 223,
+    "prices": "data\\price_table\\prices.json",
+    "items_with_price": 391
+  },
+  "variants": {
+    "model": {
+      "correct": 312,
+      "accuracy": 0.6902654867256637,
+      "macro_f1": 0.6561429935161903,
+      "class_f1": {
+        "N01": 0.8,
+        "N02": 0.933,
+        "N03": 0.667,
+        "N04": 0.703,
+        "N05": 0.783,
+        "N06": 0.462,
+        "N07": 0.5,
+        "N08": 0.341,
+        "N09": 0.773,
+        "N10": 0.538,
+        "N11": 0.708,
+        "N12": 0.667
+      },
+      "fixed": 0,
+      "broken": 0,
+      "fixed_items": [],
+      "broken_items": []
+    },
+    "brand": {
+      "correct": 317,
+      "accuracy": 0.7013274336283186,
+      "macro_f1": 0.6730308180149797,
+      "class_f1": {
+        "N01": 0.814,
+        "N02": 0.933,
+        "N03": 0.667,
+        "N04": 0.703,
+        "N05": 0.817,
+        "N06": 0.462,
+        "N07": 0.5,
+        "N08": 0.455,
+        "N09": 0.782,
+        "N10": 0.56,
+        "N11": 0.708,
+        "N12": 0.678
+      },
+      "fixed": 5,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "LIFEWAY (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ]
+      ],
+      "broken_items": []
+    },
+    "context": {
+      "correct": 309,
+      "accuracy": 0.6836283185840708,
+      "macro_f1": 0.6523500550438691,
+      "class_f1": {
+        "N01": 0.8,
+        "N02": 0.933,
+        "N03": 0.667,
+        "N04": 0.684,
+        "N05": 0.783,
+        "N06": 0.462,
+        "N07": 0.5,
+        "N08": 0.333,
+        "N09": 0.773,
+        "N10": 0.538,
+        "N11": 0.689,
+        "N12": 0.667
+      },
+      "fixed": 3,
+      "broken": 6,
+      "fixed_items": [
+        [
+          "8IN SCISSOR (N12)",
+          1
+        ],
+        [
+          "BUTTERFLY CHOPS (N04)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "Classica Herbal Beef Bone Broth (N11->N04)",
+          5
+        ],
+        [
+          "Shuttlecock-Nylon (CRCE) (N12->N11)",
+          1
+        ]
+      ]
+    },
+    "brand+context": {
+      "correct": 314,
+      "accuracy": 0.6946902654867256,
+      "macro_f1": 0.6690736354759755,
+      "class_f1": {
+        "N01": 0.814,
+        "N02": 0.933,
+        "N03": 0.667,
+        "N04": 0.684,
+        "N05": 0.817,
+        "N06": 0.462,
+        "N07": 0.5,
+        "N08": 0.444,
+        "N09": 0.782,
+        "N10": 0.56,
+        "N11": 0.689,
+        "N12": 0.678
+      },
+      "fixed": 8,
+      "broken": 6,
+      "fixed_items": [
+        [
+          "8IN SCISSOR (N12)",
+          1
+        ],
+        [
+          "BUTTERFLY CHOPS (N04)",
+          1
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "LIFEWAY (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "Classica Herbal Beef Bone Broth (N11->N04)",
+          5
+        ],
+        [
+          "Shuttlecock-Nylon (CRCE) (N12->N11)",
+          1
+        ]
+      ]
+    },
+    "price": {
+      "correct": 321,
+      "accuracy": 0.7101769911504425,
+      "macro_f1": 0.6675611192754697,
+      "class_f1": {
+        "N01": 0.814,
+        "N02": 0.921,
+        "N03": 0.667,
+        "N04": 0.794,
+        "N05": 0.778,
+        "N06": 0.486,
+        "N07": 0.5,
+        "N08": 0.308,
+        "N09": 0.773,
+        "N10": 0.538,
+        "N11": 0.749,
+        "N12": 0.683
+      },
+      "fixed": 10,
+      "broken": 1,
+      "fixed_items": [
+        [
+          "8IN SCISSOR (N12)",
+          1
+        ],
+        [
+          "EYE OF ROUND /SHAB (N04)",
+          1
+        ],
+        [
+          "Ib Classica Herbal Beef Bone Broth (N11)",
+          5
+        ],
+        [
+          "Northeast Malatang (N11)",
+          1
+        ],
+        [
+          "Sargeno (N05)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "Haio udon Guksu (N08->N11)",
+          1
+        ]
+      ]
+    },
+    "price+brand+context": {
+      "correct": 325,
+      "accuracy": 0.7190265486725663,
+      "macro_f1": 0.6972990439887644,
+      "class_f1": {
+        "N01": 0.828,
+        "N02": 0.933,
+        "N03": 0.75,
+        "N04": 0.709,
+        "N05": 0.811,
+        "N06": 0.486,
+        "N07": 0.533,
+        "N08": 0.571,
+        "N09": 0.782,
+        "N10": 0.56,
+        "N11": 0.72,
+        "N12": 0.684
+      },
+      "fixed": 19,
+      "broken": 6,
+      "fixed_items": [
+        [
+          "8IN SCISSOR (N12)",
+          1
+        ],
+        [
+          "BUTTERFLY CHOPS (N04)",
+          1
+        ],
+        [
+          "EYE OF ROUND /SHAB (N04)",
+          1
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "LIFEWAY (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "Sargeno (N05)",
+          1
+        ],
+        [
+          "Spicy And Sour Sliced Potatoes (N11)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ],
+        [
+          "V07. Spicy And Sour Sliced Potatoes (N11)",
+          4
+        ]
+      ],
+      "broken_items": [
+        [
+          "Classica Herbal Beef Bone Broth (N11->N04)",
+          5
+        ],
+        [
+          "Shuttlecock-Nylon (CRCE) (N12->N11)",
+          1
+        ]
+      ]
+    }
+  }
+}

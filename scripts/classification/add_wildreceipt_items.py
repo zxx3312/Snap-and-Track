@@ -1,7 +1,8 @@
 """Add reviewed WildReceipt item rows to an existing dataset. Run from the repository root.
 
 The supplement is a JSONL in the training format. Each row follows its receipt image:
-an image already in one split keeps its new rows there, a new image is assigned by hash.
+an image already in one split keeps its new rows there. A new image is assigned by hash,
+or always to validation with --new-receipts validation.
 """
 import argparse
 from collections import Counter
@@ -21,7 +22,9 @@ def main():
     p.add_argument("--base", type=Path, default=Path("data/classification_v4"))
     p.add_argument("--added", type=Path, default=Path("data/classification_v5/wildreceipt_added.jsonl"))
     p.add_argument("--out", type=Path, default=Path("data/classification_v5"))
+    p.add_argument("--new-receipts", choices=["hash", "validation"], default="hash")
     args = p.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
     splits = {s: read(args.base / f"{s}.jsonl") for s in ("train", "validation")}
     home = {r["group"]: s for s, rows in splits.items() for r in rows}
     taken = {key(r["item_text"]) for rows in splits.values() for r in rows}
@@ -31,7 +34,8 @@ def main():
     for r in read(args.added):
         assert r["label"] == ids.index(r["category_id"]) and key(r["item_text"]) not in taken
         taken.add(key(r["item_text"]))
-        split = home.get(r["group"]) or ("validation" if int(digest(r["group"]), 16) % 100 < 15 else "train")
+        held_out = args.new_receipts == "validation" or int(digest(r["group"]), 16) % 100 < 15
+        split = home.get(r["group"]) or ("validation" if held_out else "train")
         splits[split].append(r)
         added[split] += 1
     manifest.update(parent=str(args.base), added_wildreceipt_rows=dict(added), splits={})

@@ -1,0 +1,307 @@
+{
+  "meta": {
+    "model": "distilbert_items_v11_mix_s442",
+    "reference": "runs\\paddle_layout_20261209_202137_053ddb\\receipt154_item_reference_v4.jsonl",
+    "brands": "data\\brand_table\\brands.json",
+    "stores": "data\\store_types\\store_keywords_learned.json",
+    "items": 452,
+    "pages": 143,
+    "page_store_types": {
+      "None": 119,
+      "shop": 16,
+      "restaurant": 8
+    },
+    "items_with_brand": 29,
+    "items_with_store_type": 151,
+    "items_with_neighbour_type": 219,
+    "prices": "data\\price_table\\prices.json",
+    "items_with_price": 391
+  },
+  "variants": {
+    "model": {
+      "correct": 317,
+      "accuracy": 0.7013274336283186,
+      "macro_f1": 0.6790935508051552,
+      "class_f1": {
+        "N01": 0.873,
+        "N02": 0.901,
+        "N03": 0.765,
+        "N04": 0.682,
+        "N05": 0.735,
+        "N06": 0.432,
+        "N07": 0.54,
+        "N08": 0.279,
+        "N09": 0.762,
+        "N10": 0.72,
+        "N11": 0.697,
+        "N12": 0.763
+      },
+      "fixed": 0,
+      "broken": 0,
+      "fixed_items": [],
+      "broken_items": []
+    },
+    "brand": {
+      "correct": 323,
+      "accuracy": 0.7146017699115044,
+      "macro_f1": 0.7003746233772383,
+      "class_f1": {
+        "N01": 0.873,
+        "N02": 0.901,
+        "N03": 0.765,
+        "N04": 0.682,
+        "N05": 0.754,
+        "N06": 0.444,
+        "N07": 0.576,
+        "N08": 0.458,
+        "N09": 0.771,
+        "N10": 0.72,
+        "N11": 0.697,
+        "N12": 0.763
+      },
+      "fixed": 6,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ]
+      ],
+      "broken_items": []
+    },
+    "context": {
+      "correct": 321,
+      "accuracy": 0.7101769911504425,
+      "macro_f1": 0.6842110868263419,
+      "class_f1": {
+        "N01": 0.873,
+        "N02": 0.901,
+        "N03": 0.765,
+        "N04": 0.69,
+        "N05": 0.771,
+        "N06": 0.432,
+        "N07": 0.54,
+        "N08": 0.273,
+        "N09": 0.753,
+        "N10": 0.72,
+        "N11": 0.719,
+        "N12": 0.773
+      },
+      "fixed": 5,
+      "broken": 1,
+      "fixed_items": [
+        [
+          "BOWL (N12)",
+          1
+        ],
+        [
+          "CHEESE (N05)",
+          1
+        ],
+        [
+          "SNW TOFU FIRM (N05)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ],
+        [
+          "Value Ham&Salami Suh (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "Ib Rich Curry (N11->N08)",
+          1
+        ]
+      ]
+    },
+    "brand+context": {
+      "correct": 327,
+      "accuracy": 0.7234513274336283,
+      "macro_f1": 0.7051377856806263,
+      "class_f1": {
+        "N01": 0.873,
+        "N02": 0.901,
+        "N03": 0.765,
+        "N04": 0.69,
+        "N05": 0.789,
+        "N06": 0.444,
+        "N07": 0.576,
+        "N08": 0.449,
+        "N09": 0.762,
+        "N10": 0.72,
+        "N11": 0.719,
+        "N12": 0.773
+      },
+      "fixed": 11,
+      "broken": 1,
+      "fixed_items": [
+        [
+          "BOWL (N12)",
+          1
+        ],
+        [
+          "CHEESE (N05)",
+          1
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "SNW TOFU FIRM (N05)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ],
+        [
+          "Value Ham&Salami Suh (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "Ib Rich Curry (N11->N08)",
+          1
+        ]
+      ]
+    },
+    "price": {
+      "correct": 323,
+      "accuracy": 0.7146017699115044,
+      "macro_f1": 0.6892768366297778,
+      "class_f1": {
+        "N01": 0.889,
+        "N02": 0.914,
+        "N03": 0.765,
+        "N04": 0.682,
+        "N05": 0.778,
+        "N06": 0.432,
+        "N07": 0.54,
+        "N08": 0.308,
+        "N09": 0.762,
+        "N10": 0.72,
+        "N11": 0.715,
+        "N12": 0.767
+      },
+      "fixed": 6,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "BOWL (N12)",
+          1
+        ],
+        [
+          "LG Pasta ( 1 topping (N11)",
+          1
+        ],
+        [
+          "Northeast Malatang (N11)",
+          1
+        ],
+        [
+          "ORG VALLY UHT WHOLE (N05)",
+          2
+        ],
+        [
+          "SNW TOFU FIRM (N05)",
+          1
+        ]
+      ],
+      "broken_items": []
+    },
+    "price+brand+context": {
+      "correct": 333,
+      "accuracy": 0.7367256637168141,
+      "macro_f1": 0.7202870933605013,
+      "class_f1": {
+        "N01": 0.889,
+        "N02": 0.914,
+        "N03": 0.765,
+        "N04": 0.69,
+        "N05": 0.811,
+        "N06": 0.444,
+        "N07": 0.576,
+        "N08": 0.565,
+        "N09": 0.771,
+        "N10": 0.72,
+        "N11": 0.731,
+        "N12": 0.767
+      },
+      "fixed": 16,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "BOWL (N12)",
+          1
+        ],
+        [
+          "CHEESE (N05)",
+          1
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "LG Pasta ( 1 topping (N11)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "ORG VALLY UHT WHOLE (N05)",
+          2
+        ],
+        [
+          "SNW TOFU FIRM (N05)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ],
+        [
+          "Value Ham&Salami Suh (N11)",
+          1
+        ]
+      ],
+      "broken_items": []
+    }
+  }
+}

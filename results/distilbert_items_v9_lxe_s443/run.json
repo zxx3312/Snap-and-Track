@@ -1,0 +1,50 @@
+{
+  "seed": 443,
+  "epochs": 4,
+  "batch_size": 16,
+  "accumulation": 2,
+  "learning_rate": 2e-05,
+  "weight_decay": 0.01,
+  "warmup_fraction": 0.1,
+  "gradient_clip": 1.0,
+  "max_length": 96,
+  "selection": "validation macro-F1 over all 12 classes, earliest tie",
+  "loss": "inverse-square-root training class frequency, normalized to mean sample weight one",
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "torch": "2.3.1+cu121",
+  "base_revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+  "optimizer_steps": 3328,
+  "data": "data\\classification_v9_lxe",
+  "split_sha256": {
+    "train": "71bd19914d456741ade6c226ca609a1ef87a3c0f9e6f749216d7dd8b0d25bf76",
+    "validation": "f40cf8d407ff32b45e948cf3ebf05c0a72bee8101c0df7c1534bda2d58927a76"
+  },
+  "train_class_counts": [
+    1755,
+    2500,
+    258,
+    2500,
+    2500,
+    2102,
+    2500,
+    2500,
+    2500,
+    2500,
+    2500,
+    2500
+  ],
+  "class_weights": [
+    1.1471834243139387,
+    0.9611726826811607,
+    2.9919998722894414,
+    0.9611726826811607,
+    0.9611726826811607,
+    1.0482263382265675,
+    0.9611726826811607,
+    0.9611726826811607,
+    0.9611726826811607,
+    0.9611726826811607,
+    0.9611726826811607,
+    0.9611726826811607
+  ]
+}

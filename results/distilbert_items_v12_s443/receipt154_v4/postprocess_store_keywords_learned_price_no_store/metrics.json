@@ -1,0 +1,518 @@
+{
+  "meta": {
+    "model": "distilbert_items_v12_s443",
+    "reference": "runs\\paddle_layout_20261209_202137_053ddb\\receipt154_item_reference_v4.jsonl",
+    "brands": "data\\brand_table\\brands.json",
+    "stores": "data\\store_types\\store_keywords_learned.json",
+    "items": 452,
+    "pages": 143,
+    "page_store_types": {
+      "None": 143
+    },
+    "items_with_brand": 29,
+    "items_with_store_type": 0,
+    "items_with_neighbour_type": 345,
+    "prices": "data\\price_table\\prices.json",
+    "items_with_price": 391
+  },
+  "variants": {
+    "model": {
+      "correct": 303,
+      "accuracy": 0.6703539823008849,
+      "macro_f1": 0.6421692152739474,
+      "class_f1": {
+        "N01": 0.877,
+        "N02": 0.836,
+        "N03": 0.65,
+        "N04": 0.607,
+        "N05": 0.743,
+        "N06": 0.444,
+        "N07": 0.54,
+        "N08": 0.333,
+        "N09": 0.815,
+        "N10": 0.5,
+        "N11": 0.657,
+        "N12": 0.704
+      },
+      "fixed": 0,
+      "broken": 0,
+      "fixed_items": [],
+      "broken_items": []
+    },
+    "brand": {
+      "correct": 312,
+      "accuracy": 0.6902654867256637,
+      "macro_f1": 0.6714858277585711,
+      "class_f1": {
+        "N01": 0.877,
+        "N02": 0.836,
+        "N03": 0.65,
+        "N04": 0.607,
+        "N05": 0.778,
+        "N06": 0.444,
+        "N07": 0.576,
+        "N08": 0.571,
+        "N09": 0.815,
+        "N10": 0.522,
+        "N11": 0.66,
+        "N12": 0.721
+      },
+      "fixed": 9,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "LIFEWAY (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ]
+      ],
+      "broken_items": []
+    },
+    "context": {
+      "correct": 312,
+      "accuracy": 0.6902654867256637,
+      "macro_f1": 0.6522170050225434,
+      "class_f1": {
+        "N01": 0.877,
+        "N02": 0.836,
+        "N03": 0.667,
+        "N04": 0.667,
+        "N05": 0.743,
+        "N06": 0.444,
+        "N07": 0.54,
+        "N08": 0.333,
+        "N09": 0.815,
+        "N10": 0.48,
+        "N11": 0.71,
+        "N12": 0.715
+      },
+      "fixed": 9,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "B1 Crispy Pork In Sweet & Sour Glaze (N11)",
+          1
+        ],
+        [
+          "BUTTERFLY CHOPS (N04)",
+          1
+        ],
+        [
+          "Crispy Pork In Sweet & Sour Glaze (N11)",
+          4
+        ],
+        [
+          "Nugget (N11)",
+          1
+        ],
+        [
+          "SCALN PNCK (BUTR) (N11)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ]
+      ],
+      "broken_items": []
+    },
+    "brand+context": {
+      "correct": 321,
+      "accuracy": 0.7101769911504425,
+      "macro_f1": 0.681771283880407,
+      "class_f1": {
+        "N01": 0.877,
+        "N02": 0.836,
+        "N03": 0.667,
+        "N04": 0.667,
+        "N05": 0.778,
+        "N06": 0.444,
+        "N07": 0.586,
+        "N08": 0.571,
+        "N09": 0.815,
+        "N10": 0.5,
+        "N11": 0.713,
+        "N12": 0.727
+      },
+      "fixed": 18,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "B1 Crispy Pork In Sweet & Sour Glaze (N11)",
+          1
+        ],
+        [
+          "BUTTERFLY CHOPS (N04)",
+          1
+        ],
+        [
+          "Crispy Pork In Sweet & Sour Glaze (N11)",
+          4
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "LIFEWAY (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "Nugget (N11)",
+          1
+        ],
+        [
+          "SCALN PNCK (BUTR) (N11)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ]
+      ],
+      "broken_items": []
+    },
+    "price": {
+      "correct": 320,
+      "accuracy": 0.7079646017699115,
+      "macro_f1": 0.6785675726010263,
+      "class_f1": {
+        "N01": 0.877,
+        "N02": 0.896,
+        "N03": 0.703,
+        "N04": 0.614,
+        "N05": 0.784,
+        "N06": 0.486,
+        "N07": 0.582,
+        "N08": 0.41,
+        "N09": 0.815,
+        "N10": 0.538,
+        "N11": 0.712,
+        "N12": 0.726
+      },
+      "fixed": 19,
+      "broken": 2,
+      "fixed_items": [
+        [
+          "4item (N11)",
+          1
+        ],
+        [
+          "B1 Crispy Pork In Sweet & Sour Glaze (N11)",
+          1
+        ],
+        [
+          "CHEF SPECIAL (N11)",
+          5
+        ],
+        [
+          "EE CORN OIL (N10)",
+          1
+        ],
+        [
+          "He day (N12)",
+          1
+        ],
+        [
+          "LEWIS MIXED SEED (N06)",
+          1
+        ],
+        [
+          "LG Pasta ( 1 topping (N11)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "Northeast Malatang (N11)",
+          1
+        ],
+        [
+          "ORG VALLY UHT WHOLE (N05)",
+          2
+        ],
+        [
+          "SNW TOFU FIRM (N05)",
+          1
+        ],
+        [
+          "WHL CARROTS (N02)",
+          2
+        ]
+      ],
+      "broken_items": [
+        [
+          "MARUCHAN CUP 041789001250 (N08->N11)",
+          1
+        ],
+        [
+          "TWSTD CHURRO (N07->N08)",
+          1
+        ]
+      ]
+    },
+    "price+brand": {
+      "correct": 327,
+      "accuracy": 0.7234513274336283,
+      "macro_f1": 0.7028782473581453,
+      "class_f1": {
+        "N01": 0.877,
+        "N02": 0.896,
+        "N03": 0.703,
+        "N04": 0.614,
+        "N05": 0.816,
+        "N06": 0.486,
+        "N07": 0.627,
+        "N08": 0.591,
+        "N09": 0.815,
+        "N10": 0.56,
+        "N11": 0.712,
+        "N12": 0.738
+      },
+      "fixed": 26,
+      "broken": 2,
+      "fixed_items": [
+        [
+          "4item (N11)",
+          1
+        ],
+        [
+          "B1 Crispy Pork In Sweet & Sour Glaze (N11)",
+          1
+        ],
+        [
+          "CHEF SPECIAL (N11)",
+          5
+        ],
+        [
+          "EE CORN OIL (N10)",
+          1
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "He day (N12)",
+          1
+        ],
+        [
+          "LEWIS MIXED SEED (N06)",
+          1
+        ],
+        [
+          "LG Pasta ( 1 topping (N11)",
+          1
+        ],
+        [
+          "LIFEWAY (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "Northeast Malatang (N11)",
+          1
+        ],
+        [
+          "ORG VALLY UHT WHOLE (N05)",
+          2
+        ],
+        [
+          "SNW TOFU FIRM (N05)",
+          1
+        ],
+        [
+          "WHL CARROTS (N02)",
+          2
+        ]
+      ],
+      "broken_items": [
+        [
+          "MARUCHAN CUP 041789001250 (N08->N11)",
+          1
+        ],
+        [
+          "TWSTD CHURRO (N07->N08)",
+          1
+        ]
+      ]
+    },
+    "price+brand+context": {
+      "correct": 333,
+      "accuracy": 0.7367256637168141,
+      "macro_f1": 0.7084209123075419,
+      "class_f1": {
+        "N01": 0.877,
+        "N02": 0.882,
+        "N03": 0.722,
+        "N04": 0.651,
+        "N05": 0.816,
+        "N06": 0.486,
+        "N07": 0.593,
+        "N08": 0.578,
+        "N09": 0.815,
+        "N10": 0.583,
+        "N11": 0.76,
+        "N12": 0.738
+      },
+      "fixed": 32,
+      "broken": 2,
+      "fixed_items": [
+        [
+          "4item (N11)",
+          1
+        ],
+        [
+          "B1 Crispy Pork In Sweet & Sour Glaze (N11)",
+          1
+        ],
+        [
+          "Beef w.Chili Oil Sauce (N11)",
+          1
+        ],
+        [
+          "CHEF SPECIAL (N11)",
+          3
+        ],
+        [
+          "Crispy Pork In Sweet & Sour Glaze (N11)",
+          4
+        ],
+        [
+          "EE CORN OIL (N10)",
+          1
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "He day (N12)",
+          1
+        ],
+        [
+          "LEWIS MIXED SEED (N06)",
+          1
+        ],
+        [
+          "LG Pasta ( 1 topping (N11)",
+          1
+        ],
+        [
+          "LIFEWAY (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "Northeast Malatang (N11)",
+          1
+        ],
+        [
+          "Nugget (N11)",
+          1
+        ],
+        [
+          "ORG VALLY UHT WHOLE (N05)",
+          2
+        ],
+        [
+          "SNW TOFU FIRM (N05)",
+          1
+        ],
+        [
+          "Spicy And Sour Sliced Potatoes (N11)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ],
+        [
+          "WHL CARROTS (N02)",
+          2
+        ]
+      ],
+      "broken_items": [
+        [
+          "MARUCHAN CUP 041789001250 (N08->N07)",
+          1
+        ],
+        [
+          "TWSTD CHURRO (N07->N08)",
+          1
+        ]
+      ]
+    }
+  }
+}

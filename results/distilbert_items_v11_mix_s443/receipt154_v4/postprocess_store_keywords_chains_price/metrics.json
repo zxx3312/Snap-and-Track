@@ -1,0 +1,385 @@
+{
+  "meta": {
+    "model": "distilbert_items_v11_mix_s443",
+    "reference": "runs\\paddle_layout_20261209_202137_053ddb\\receipt154_item_reference_v4.jsonl",
+    "brands": "data\\brand_table\\brands.json",
+    "stores": "data\\store_types\\store_keywords_chains.json",
+    "items": 452,
+    "pages": 143,
+    "page_store_types": {
+      "restaurant": 26,
+      "None": 80,
+      "shop": 37
+    },
+    "items_with_brand": 29,
+    "items_with_store_type": 259,
+    "items_with_neighbour_type": 128,
+    "prices": "data\\price_table\\prices.json",
+    "items_with_price": 391
+  },
+  "variants": {
+    "model": {
+      "correct": 316,
+      "accuracy": 0.6991150442477876,
+      "macro_f1": 0.660145176002625,
+      "class_f1": {
+        "N01": 0.842,
+        "N02": 0.873,
+        "N03": 0.684,
+        "N04": 0.722,
+        "N05": 0.725,
+        "N06": 0.421,
+        "N07": 0.571,
+        "N08": 0.364,
+        "N09": 0.805,
+        "N10": 0.48,
+        "N11": 0.722,
+        "N12": 0.712
+      },
+      "fixed": 0,
+      "broken": 0,
+      "fixed_items": [],
+      "broken_items": []
+    },
+    "brand": {
+      "correct": 322,
+      "accuracy": 0.7123893805309734,
+      "macro_f1": 0.6809802238547271,
+      "class_f1": {
+        "N01": 0.842,
+        "N02": 0.873,
+        "N03": 0.684,
+        "N04": 0.722,
+        "N05": 0.743,
+        "N06": 0.421,
+        "N07": 0.61,
+        "N08": 0.531,
+        "N09": 0.805,
+        "N10": 0.5,
+        "N11": 0.722,
+        "N12": 0.718
+      },
+      "fixed": 6,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ]
+      ],
+      "broken_items": []
+    },
+    "context": {
+      "correct": 323,
+      "accuracy": 0.7146017699115044,
+      "macro_f1": 0.6689895712211248,
+      "class_f1": {
+        "N01": 0.842,
+        "N02": 0.886,
+        "N03": 0.684,
+        "N04": 0.778,
+        "N05": 0.761,
+        "N06": 0.41,
+        "N07": 0.571,
+        "N08": 0.364,
+        "N09": 0.805,
+        "N10": 0.462,
+        "N11": 0.766,
+        "N12": 0.7
+      },
+      "fixed": 8,
+      "broken": 1,
+      "fixed_items": [
+        [
+          "8IN SCISSOR (N12)",
+          1
+        ],
+        [
+          "BUTTERFLY CHOPS (N04)",
+          1
+        ],
+        [
+          "CHEESE (N05)",
+          1
+        ],
+        [
+          "Northeast Malatang (N11)",
+          1
+        ],
+        [
+          "ON/LITTL. SMOKIES (N04)",
+          1
+        ],
+        [
+          "SNW TOFU FIRM (N05)",
+          1
+        ],
+        [
+          "Stewed Pork Belly 8 Vermicelli (N11)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "Shuttlecock-Nylon (CRCE) (N12->N11)",
+          1
+        ]
+      ]
+    },
+    "brand+context": {
+      "correct": 329,
+      "accuracy": 0.7278761061946902,
+      "macro_f1": 0.6895958287425623,
+      "class_f1": {
+        "N01": 0.842,
+        "N02": 0.886,
+        "N03": 0.684,
+        "N04": 0.778,
+        "N05": 0.778,
+        "N06": 0.41,
+        "N07": 0.61,
+        "N08": 0.531,
+        "N09": 0.805,
+        "N10": 0.48,
+        "N11": 0.766,
+        "N12": 0.706
+      },
+      "fixed": 14,
+      "broken": 1,
+      "fixed_items": [
+        [
+          "8IN SCISSOR (N12)",
+          1
+        ],
+        [
+          "BUTTERFLY CHOPS (N04)",
+          1
+        ],
+        [
+          "CHEESE (N05)",
+          1
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "Northeast Malatang (N11)",
+          1
+        ],
+        [
+          "ON/LITTL. SMOKIES (N04)",
+          1
+        ],
+        [
+          "SNW TOFU FIRM (N05)",
+          1
+        ],
+        [
+          "Stewed Pork Belly 8 Vermicelli (N11)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "Shuttlecock-Nylon (CRCE) (N12->N11)",
+          1
+        ]
+      ]
+    },
+    "price": {
+      "correct": 328,
+      "accuracy": 0.7256637168141593,
+      "macro_f1": 0.6711628247336726,
+      "class_f1": {
+        "N01": 0.842,
+        "N02": 0.886,
+        "N03": 0.684,
+        "N04": 0.732,
+        "N05": 0.778,
+        "N06": 0.421,
+        "N07": 0.586,
+        "N08": 0.333,
+        "N09": 0.805,
+        "N10": 0.462,
+        "N11": 0.79,
+        "N12": 0.735
+      },
+      "fixed": 14,
+      "broken": 2,
+      "fixed_items": [
+        [
+          "8IN SCISSOR (N12)",
+          1
+        ],
+        [
+          "CHEF SPECIAL (N11)",
+          5
+        ],
+        [
+          "F# soon cloo boo (N11)",
+          1
+        ],
+        [
+          "LG Pasta ( 1 topping (N11)",
+          1
+        ],
+        [
+          "McDouble M) Deal (N11)",
+          1
+        ],
+        [
+          "Northeast Malatang (N11)",
+          1
+        ],
+        [
+          "ORG VALLY UHT WHOLE (N05)",
+          2
+        ],
+        [
+          "SNW TOFU FIRM (N05)",
+          1
+        ],
+        [
+          "Stewed Pork Belly 8 Vermicelli (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "MARUCHAN CUP 041789001250 (N08->N07)",
+          1
+        ],
+        [
+          "TWSTD CHURRO (N07->N08)",
+          1
+        ]
+      ]
+    },
+    "price+brand+context": {
+      "correct": 333,
+      "accuracy": 0.7367256637168141,
+      "macro_f1": 0.6944072973417418,
+      "class_f1": {
+        "N01": 0.842,
+        "N02": 0.899,
+        "N03": 0.684,
+        "N04": 0.778,
+        "N05": 0.811,
+        "N06": 0.41,
+        "N07": 0.576,
+        "N08": 0.542,
+        "N09": 0.805,
+        "N10": 0.48,
+        "N11": 0.782,
+        "N12": 0.724
+      },
+      "fixed": 20,
+      "broken": 3,
+      "fixed_items": [
+        [
+          "8IN SCISSOR (N12)",
+          1
+        ],
+        [
+          "BUTTERFLY CHOPS (N04)",
+          1
+        ],
+        [
+          "CHEESE (N05)",
+          1
+        ],
+        [
+          "F# soon cloo boo (N11)",
+          1
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "LG Pasta ( 1 topping (N11)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "Northeast Malatang (N11)",
+          1
+        ],
+        [
+          "ON/LITTL. SMOKIES (N04)",
+          1
+        ],
+        [
+          "ORG VALLY UHT WHOLE (N05)",
+          2
+        ],
+        [
+          "SNW TOFU FIRM (N05)",
+          1
+        ],
+        [
+          "Spicy And Sour Sliced Potatoes (N11)",
+          1
+        ],
+        [
+          "Stewed Pork Belly 8 Vermicelli (N11)",
+          1
+        ],
+        [
+          "Twice Cooked Pork Szechuan Style (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "MARUCHAN CUP 041789001250 (N08->N07)",
+          1
+        ],
+        [
+          "Shuttlecock-Nylon (CRCE) (N12->N11)",
+          1
+        ],
+        [
+          "TWSTD CHURRO (N07->N08)",
+          1
+        ]
+      ]
+    }
+  }
+}
