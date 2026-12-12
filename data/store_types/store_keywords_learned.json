@@ -1,0 +1,114 @@
+{
+ "meta": {
+  "learned": 19,
+  "seed": false,
+  "receipts_with_store": 1222,
+  "typed": {
+   "restaurant": 329,
+   "shop": 291
+  },
+  "min_receipts": 4,
+  "min_purity": 0.85,
+  "keywords": {
+   "shop": 10,
+   "restaurant": 9
+  }
+ },
+ "keywords": {
+  "bistro": {
+   "type": "restaurant",
+   "receipts": 6,
+   "purity": 1.0
+  },
+  "chipotle": {
+   "type": "restaurant",
+   "receipts": 5,
+   "purity": 1.0
+  },
+  "costco": {
+   "type": "shop",
+   "receipts": 5,
+   "purity": 1.0
+  },
+  "garden": {
+   "type": "restaurant",
+   "receipts": 4,
+   "purity": 1.0
+  },
+  "grill": {
+   "type": "restaurant",
+   "receipts": 12,
+   "purity": 1.0
+  },
+  "inc": {
+   "type": "shop",
+   "receipts": 4,
+   "purity": 1.0
+  },
+  "kiwiana": {
+   "type": "shop",
+   "receipts": 4,
+   "purity": 1.0
+  },
+  "mart": {
+   "type": "shop",
+   "receipts": 4,
+   "purity": 1.0
+  },
+  "mexican": {
+   "type": "restaurant",
+   "receipts": 4,
+   "purity": 1.0
+  },
+  "safeway": {
+   "type": "shop",
+   "receipts": 7,
+   "purity": 1.0
+  },
+  "shell": {
+   "type": "shop",
+   "receipts": 7,
+   "purity": 1.0
+  },
+  "subway": {
+   "type": "restaurant",
+   "receipts": 4,
+   "purity": 1.0
+  },
+  "super": {
+   "type": "shop",
+   "receipts": 4,
+   "purity": 1.0
+  },
+  "sushi": {
+   "type": "restaurant",
+   "receipts": 9,
+   "purity": 1.0
+  },
+  "thai": {
+   "type": "restaurant",
+   "receipts": 4,
+   "purity": 1.0
+  },
+  "wal": {
+   "type": "shop",
+   "receipts": 4,
+   "purity": 1.0
+  },
+  "walmart": {
+   "type": "shop",
+   "receipts": 15,
+   "purity": 0.933
+  },
+  "welcometobestbuy": {
+   "type": "shop",
+   "receipts": 4,
+   "purity": 1.0
+  },
+  "wine": {
+   "type": "restaurant",
+   "receipts": 5,
+   "purity": 1.0
+  }
+ }
+}

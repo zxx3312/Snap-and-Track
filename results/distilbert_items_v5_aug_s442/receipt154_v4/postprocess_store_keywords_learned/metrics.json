@@ -1,0 +1,261 @@
+{
+  "meta": {
+    "model": "distilbert_items_v5_aug_s442",
+    "reference": "runs\\paddle_layout_20261209_202137_053ddb\\receipt154_item_reference_v4.jsonl",
+    "brands": "data\\brand_table\\brands.json",
+    "stores": "data\\store_types\\store_keywords_learned.json",
+    "items": 452,
+    "pages": 143,
+    "page_store_types": {
+      "None": 119,
+      "shop": 16,
+      "restaurant": 8
+    },
+    "items_with_brand": 29,
+    "items_with_store_type": 151,
+    "items_with_neighbour_type": 190
+  },
+  "variants": {
+    "model": {
+      "correct": 283,
+      "accuracy": 0.6261061946902655,
+      "macro_f1": 0.5839801972405781,
+      "class_f1": {
+        "N01": 0.787,
+        "N02": 0.853,
+        "N03": 0.703,
+        "N04": 0.531,
+        "N05": 0.597,
+        "N06": 0.4,
+        "N07": 0.5,
+        "N08": 0.293,
+        "N09": 0.719,
+        "N10": 0.32,
+        "N11": 0.652,
+        "N12": 0.654
+      },
+      "fixed": 0,
+      "broken": 0,
+      "fixed_items": [],
+      "broken_items": []
+    },
+    "brand": {
+      "correct": 293,
+      "accuracy": 0.6482300884955752,
+      "macro_f1": 0.6236967472732516,
+      "class_f1": {
+        "N01": 0.787,
+        "N02": 0.853,
+        "N03": 0.743,
+        "N04": 0.531,
+        "N05": 0.627,
+        "N06": 0.5,
+        "N07": 0.571,
+        "N08": 0.478,
+        "N09": 0.719,
+        "N10": 0.364,
+        "N11": 0.658,
+        "N12": 0.654
+      },
+      "fixed": 10,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "288070477 HAAGEN DAZS (N07)",
+          1
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "HAAGEN DAZS (N07)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "POST SOLD CRISE (N06)",
+          1
+        ],
+        [
+          "QUAKER (N06)",
+          1
+        ]
+      ],
+      "broken_items": []
+    },
+    "context": {
+      "correct": 291,
+      "accuracy": 0.6438053097345132,
+      "macro_f1": 0.5930370846335251,
+      "class_f1": {
+        "N01": 0.787,
+        "N02": 0.853,
+        "N03": 0.684,
+        "N04": 0.549,
+        "N05": 0.597,
+        "N06": 0.4,
+        "N07": 0.571,
+        "N08": 0.286,
+        "N09": 0.711,
+        "N10": 0.32,
+        "N11": 0.71,
+        "N12": 0.648
+      },
+      "fixed": 13,
+      "broken": 5,
+      "fixed_items": [
+        [
+          "288070477 HAAGEN DAZS (N07)",
+          1
+        ],
+        [
+          "Braised Pork Belly (N11)",
+          3
+        ],
+        [
+          "FD C00KIES (N07)",
+          2
+        ],
+        [
+          "HAAGEN DAZS (N07)",
+          1
+        ],
+        [
+          "Napa Cabbage W. Dry Prawn (N11)",
+          3
+        ],
+        [
+          "P03. Braised Pork Belly (N11)",
+          1
+        ],
+        [
+          "PRK SPARE RIB (N04)",
+          1
+        ],
+        [
+          "Y05. Spicy Dry Pot W.chicken Wings (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "BNLS CHUCK ROAST (N04->N11)",
+          1
+        ],
+        [
+          "CHEF SPECIAL (N11->N07)",
+          2
+        ],
+        [
+          "CHOICE PETITE SIRLIO (N04->N11)",
+          1
+        ],
+        [
+          "SCALN PNCK (BUTR) (N11->N04)",
+          1
+        ]
+      ]
+    },
+    "brand+context": {
+      "correct": 299,
+      "accuracy": 0.661504424778761,
+      "macro_f1": 0.6274208337566755,
+      "class_f1": {
+        "N01": 0.787,
+        "N02": 0.853,
+        "N03": 0.722,
+        "N04": 0.549,
+        "N05": 0.627,
+        "N06": 0.5,
+        "N07": 0.59,
+        "N08": 0.468,
+        "N09": 0.711,
+        "N10": 0.364,
+        "N11": 0.71,
+        "N12": 0.648
+      },
+      "fixed": 21,
+      "broken": 5,
+      "fixed_items": [
+        [
+          "288070477 HAAGEN DAZS (N07)",
+          1
+        ],
+        [
+          "Braised Pork Belly (N11)",
+          3
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "FD C00KIES (N07)",
+          2
+        ],
+        [
+          "HAAGEN DAZS (N07)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "Napa Cabbage W. Dry Prawn (N11)",
+          3
+        ],
+        [
+          "P03. Braised Pork Belly (N11)",
+          1
+        ],
+        [
+          "POST SOLD CRISE (N06)",
+          1
+        ],
+        [
+          "PRK SPARE RIB (N04)",
+          1
+        ],
+        [
+          "QUAKER (N06)",
+          1
+        ],
+        [
+          "Y05. Spicy Dry Pot W.chicken Wings (N11)",
+          1
+        ]
+      ],
+      "broken_items": [
+        [
+          "BNLS CHUCK ROAST (N04->N11)",
+          1
+        ],
+        [
+          "CHEF SPECIAL (N11->N07)",
+          2
+        ],
+        [
+          "CHOICE PETITE SIRLIO (N04->N11)",
+          1
+        ],
+        [
+          "SCALN PNCK (BUTR) (N11->N04)",
+          1
+        ]
+      ]
+    }
+  }
+}

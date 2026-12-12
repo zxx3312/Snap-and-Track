@@ -1,0 +1,167 @@
+{
+  "labels": {
+    "0": {
+      "category_id": "N01",
+      "name": "新鲜水果"
+    },
+    "1": {
+      "category_id": "N02",
+      "name": "新鲜蔬菜"
+    },
+    "2": {
+      "category_id": "N03",
+      "name": "冷冻蔬菜"
+    },
+    "3": {
+      "category_id": "N04",
+      "name": "肉禽水产"
+    },
+    "4": {
+      "category_id": "N05",
+      "name": "乳制品、鸡蛋与豆腐"
+    },
+    "5": {
+      "category_id": "N06",
+      "name": "面包、谷物与粮食"
+    },
+    "6": {
+      "category_id": "N07",
+      "name": "甜点、糖果与冰淇淋"
+    },
+    "7": {
+      "category_id": "N08",
+      "name": "方便面、面食、罐头与零食"
+    },
+    "8": {
+      "category_id": "N09",
+      "name": "饮料"
+    },
+    "9": {
+      "category_id": "N10",
+      "name": "调味品、酱料与食用油"
+    },
+    "10": {
+      "category_id": "N11",
+      "name": "熟食与餐食"
+    },
+    "11": {
+      "category_id": "N12",
+      "name": "非食品"
+    }
+  },
+  "off_revision": "ad4fac0b6fe881a333e5984388f4bbfb08fa4efa",
+  "guidelines": "label scheme v4",
+  "parent": "data\\classification_v4",
+  "splits": {
+    "train": {
+      "size": 5030,
+      "classes": {
+        "N01": 242,
+        "N02": 318,
+        "N03": 319,
+        "N04": 371,
+        "N05": 375,
+        "N06": 118,
+        "N07": 370,
+        "N08": 603,
+        "N09": 669,
+        "N10": 366,
+        "N11": 814,
+        "N12": 465
+      },
+      "sources": {
+        "openfoodfacts": {
+          "N01": 208,
+          "N02": 259,
+          "N03": 317,
+          "N04": 346,
+          "N05": 343,
+          "N06": 89,
+          "N07": 323,
+          "N08": 567,
+          "N09": 505,
+          "N10": 334,
+          "N11": 452,
+          "N12": 340
+        },
+        "wildreceipt": {
+          "N01": 34,
+          "N02": 59,
+          "N03": 2,
+          "N04": 25,
+          "N05": 32,
+          "N06": 29,
+          "N07": 47,
+          "N08": 36,
+          "N09": 164,
+          "N10": 32,
+          "N11": 362,
+          "N12": 125
+        }
+      },
+      "sha256": "48133cc97da2d7771cbf114ce86f48db40997339c4e879f29682b59cfa53743c"
+    },
+    "validation": {
+      "size": 881,
+      "classes": {
+        "N01": 38,
+        "N02": 34,
+        "N03": 59,
+        "N04": 54,
+        "N05": 62,
+        "N06": 37,
+        "N07": 80,
+        "N08": 117,
+        "N09": 117,
+        "N10": 73,
+        "N11": 134,
+        "N12": 76
+      },
+      "sources": {
+        "wildreceipt": {
+          "N01": 4,
+          "N02": 3,
+          "N03": 1,
+          "N04": 3,
+          "N05": 5,
+          "N06": 12,
+          "N07": 8,
+          "N08": 12,
+          "N09": 36,
+          "N10": 4,
+          "N11": 58,
+          "N12": 16
+        },
+        "openfoodfacts": {
+          "N01": 34,
+          "N02": 31,
+          "N03": 58,
+          "N04": 51,
+          "N05": 57,
+          "N06": 25,
+          "N07": 72,
+          "N08": 105,
+          "N09": 81,
+          "N10": 69,
+          "N11": 76,
+          "N12": 60
+        }
+      },
+      "sha256": "0fe9ba6fdd435bdc9ab71077f14b64ed5b8fa4fc8c725edf1bdb59d33bacad93"
+    }
+  },
+  "added_catalog_rows": {
+    "N11 meals": 220,
+    "N11 sandwiches": 100,
+    "N11 salads": 40,
+    "N11 pizzas": 40,
+    "N04 meats": 220,
+    "N04 seafood": 50,
+    "N07 ice cream": 120,
+    "N08 crisps": 100
+  },
+  "added_wildreceipt_rows": {
+    "train": 484,
+    "validation": 74
+  }
+}

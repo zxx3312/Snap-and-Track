@@ -1,0 +1,195 @@
+{
+  "meta": {
+    "model": "distilbert_items_v5_aug",
+    "reference": "runs\\paddle_layout_20261209_202137_053ddb\\receipt154_item_reference_v4_heldout.jsonl",
+    "brands": "data\\brand_table\\brands.json",
+    "stores": "data\\store_types\\store_keywords.json",
+    "items": 332,
+    "pages": 101,
+    "page_store_types": {
+      "None": 77,
+      "shop": 18,
+      "restaurant": 6
+    },
+    "items_with_brand": 27,
+    "items_with_store_type": 138,
+    "items_with_neighbour_type": 115
+  },
+  "variants": {
+    "model": {
+      "correct": 209,
+      "accuracy": 0.6295180722891566,
+      "macro_f1": 0.5857628841268298,
+      "class_f1": {
+        "N01": 0.776,
+        "N02": 0.885,
+        "N03": 0.765,
+        "N04": 0.7,
+        "N05": 0.625,
+        "N06": 0.48,
+        "N07": 0.596,
+        "N08": 0.205,
+        "N09": 0.635,
+        "N10": 0.118,
+        "N11": 0.571,
+        "N12": 0.673
+      },
+      "fixed": 0,
+      "broken": 0,
+      "fixed_items": [],
+      "broken_items": []
+    },
+    "brand": {
+      "correct": 220,
+      "accuracy": 0.6626506024096386,
+      "macro_f1": 0.6288294170827923,
+      "class_f1": {
+        "N01": 0.792,
+        "N02": 0.885,
+        "N03": 0.765,
+        "N04": 0.7,
+        "N05": 0.677,
+        "N06": 0.538,
+        "N07": 0.643,
+        "N08": 0.524,
+        "N09": 0.635,
+        "N10": 0.143,
+        "N11": 0.571,
+        "N12": 0.673
+      },
+      "fixed": 11,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "288070477 HAAGEN DAZS (N07)",
+          1
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "POST SOLD CRISE (N06)",
+          1
+        ],
+        [
+          "Sargento (N05)",
+          1
+        ]
+      ],
+      "broken_items": []
+    },
+    "context": {
+      "correct": 211,
+      "accuracy": 0.6355421686746988,
+      "macro_f1": 0.5900238567795827,
+      "class_f1": {
+        "N01": 0.776,
+        "N02": 0.885,
+        "N03": 0.765,
+        "N04": 0.742,
+        "N05": 0.625,
+        "N06": 0.48,
+        "N07": 0.586,
+        "N08": 0.205,
+        "N09": 0.635,
+        "N10": 0.118,
+        "N11": 0.591,
+        "N12": 0.673
+      },
+      "fixed": 2,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "CHOICE BNLS CHUCK DE (N04)",
+          1
+        ],
+        [
+          "GG BEEF (N04)",
+          1
+        ]
+      ],
+      "broken_items": []
+    },
+    "brand+context": {
+      "correct": 222,
+      "accuracy": 0.6686746987951807,
+      "macro_f1": 0.6330075677380228,
+      "class_f1": {
+        "N01": 0.792,
+        "N02": 0.885,
+        "N03": 0.765,
+        "N04": 0.742,
+        "N05": 0.677,
+        "N06": 0.538,
+        "N07": 0.632,
+        "N08": 0.524,
+        "N09": 0.635,
+        "N10": 0.143,
+        "N11": 0.591,
+        "N12": 0.673
+      },
+      "fixed": 13,
+      "broken": 0,
+      "fixed_items": [
+        [
+          "288070477 HAAGEN DAZS (N07)",
+          1
+        ],
+        [
+          "CHOICE BNLS CHUCK DE (N04)",
+          1
+        ],
+        [
+          "FAIRLIFE (N05)",
+          1
+        ],
+        [
+          "GG BEEF (N04)",
+          1
+        ],
+        [
+          "NISSIN (N08)",
+          1
+        ],
+        [
+          "NISSIN BL0CK 070662010020 (N08)",
+          1
+        ],
+        [
+          "NISSIN BLOCK 070662010030 (N08)",
+          1
+        ],
+        [
+          "NISSIN CUP (N08)",
+          4
+        ],
+        [
+          "POST SOLD CRISE (N06)",
+          1
+        ],
+        [
+          "Sargento (N05)",
+          1
+        ]
+      ],
+      "broken_items": []
+    }
+  }
+}
