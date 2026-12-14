@@ -1,21 +1,21 @@
-# DistilBERT 小票商品分类训练方案
+# Training plan for DistilBERT receipt item classification
 
-## 目标与数据
+## Goal and data
 
-输入有门店的小票时使用“门店 | 商品名”，目录商品使用商品名。输出截图中的 C01–C12 单一类别。训练使用 3,518 条样本，验证使用 612 条。WildReceipt 官方测试数据不参与训练或选模。
+For receipts with a store, the input is "store | item name"; catalog products use the item name. The output is a single category from C01–C12 in the screenshot. Training uses 3,518 samples and validation 612. The official WildReceipt test data is not used for training or model selection.
 
-## 执行前审查
+## Checks before running
 
-- 确认项目本地存在预训练权重、匹配的英文 uncased 分词器，以及支持 CUDA 的 PyTorch。
-- 逐条核对 JSONL 文本重新分词后的 input_ids 与 attention_mask、整数标签及 C01–C12 的顺序，确认与 Arrow 数据一致。
-- 核验训练和验证均覆盖 12 类。按小票图像或商品条码检查分组重叠，并检查规范化商品名称的跨集重叠。
-- 训练数据中 C10 有 62 条、C11 有 112 条。交叉熵按训练类频数的平方根倒数加权，降低多数类对优化的主导程度。
-- 验证集含 557 条商品目录样本和 55 条真实小票商品行。两者标注均采用构建数据时的规则，同义词、模板和近似名称仍可能跨集。整体指标与分来源指标一起解释。
+- Confirm that the project has local pretrained weights, the matching English uncased tokenizer, and a PyTorch with CUDA support.
+- Compare the input_ids and attention_mask from retokenizing each JSONL text, the integer labels and the order of C01–C12 with the Arrow data, and confirm that they match.
+- Verify that both training and validation cover all 12 categories. Check group overlap by receipt image or product barcode, and check overlap of normalized item names between the sets.
+- The training data has 62 rows in C10 and 112 in C11. Cross-entropy is weighted by the inverse square root of the training category counts, so that large categories dominate the optimization less.
+- The validation set has 557 catalog samples and 55 real receipt item lines. Both were labeled with the rules used when building the data, and synonyms, templates and similar names may still appear in both sets. Read the overall metrics together with the metrics per source.
 
-## 训练与验收
+## Training and acceptance
 
-从 distilbert-base-uncased 初始化主干，新建 12 类分类头，更新全部参数。固定种子 441，使用 AdamW、学习率 0.00002、权重衰减 0.01、10% 线性预热后线性衰减。最大输入长度 96，按批裁掉右侧填充，单批 16 条，累积两批再更新，梯度范数上限 1。
+Initialize the body from distilbert-base-uncased, create a new 12-class classification head and update all parameters. Fixed seed 441, AdamW, learning rate 0.00002, weight decay 0.01, 10% linear warm-up followed by linear decay. Maximum input length 96, right padding trimmed per batch, 16 rows per batch, one update every two batches, gradient norm limit 1.
 
-训练 4 轮，共 440 次参数更新。每轮计算 accuracy 和固定 12 类的 macro-F1。保存 macro-F1 最高的一轮，同分取较早者。重新加载最佳权重并复算验证指标，输出逐类结果、分来源结果和逐条预测。分来源报告另外提供仅在该来源有真实样本的类别上计算的 macro-F1。
+Train for 4 epochs, 440 parameter updates in total. After each epoch, compute accuracy and macro-F1 over the fixed 12 categories. Save the epoch with the highest macro-F1, taking the earlier one on a tie. Reload the best weights, recompute the validation metrics, and output results per category, results per source and per-item predictions. The per-source report also gives a macro-F1 computed only over categories that have real samples in that source.
 
-复现入口为仓库根目录下的 `python scripts/classification/train_item_classifier.py --run distilbert_items_repeat`。运行配置和数据摘要见同目录的 `run.json`。
+To reproduce, run `python scripts/classification/train_item_classifier.py --run distilbert_items_repeat` from the repository root. See `run.json` in the same directory for the run configuration and a data summary.

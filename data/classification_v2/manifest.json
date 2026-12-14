@@ -2,51 +2,51 @@
   "labels": {
     "0": {
       "category_id": "C01",
-      "name": "新鲜水果"
+      "name": "Fresh fruit"
     },
     "1": {
       "category_id": "C02",
-      "name": "新鲜蔬菜"
+      "name": "Fresh vegetables"
     },
     "2": {
       "category_id": "C03",
-      "name": "冷冻蔬菜"
+      "name": "Frozen vegetables"
     },
     "3": {
       "category_id": "C04",
-      "name": "零售肉禽水产及加工肉"
+      "name": "Retail meat, poultry, seafood and processed meat"
     },
     "4": {
       "category_id": "C05",
-      "name": "乳制品、鸡蛋与豆腐"
+      "name": "Dairy, eggs and tofu"
     },
     "5": {
       "category_id": "C06",
-      "name": "粮谷、烘焙与甜食"
+      "name": "Grains, baked goods and sweets"
     },
     "6": {
       "category_id": "C07",
-      "name": "面条、方便主食、食品罐头（含鱼罐头）、零售预制菜及包装咸味零食"
+      "name": "Noodles, convenience staples, canned food (including canned fish), retail prepared dishes and packaged savory snacks"
     },
     "7": {
       "category_id": "C08",
-      "name": "果汁、水、汽水、酒水、即饮茶及运动能量饮料"
+      "name": "Juice, water, soda, alcohol, ready-to-drink tea, and sports and energy drinks"
     },
     "8": {
       "category_id": "C09",
-      "name": "调味品、涂抹酱与食用油"
+      "name": "Condiments, spreads and cooking oil"
     },
     "9": {
       "category_id": "C10",
-      "name": "现制肉禽水产菜肴"
+      "name": "Freshly prepared meat, poultry and seafood dishes"
     },
     "10": {
       "category_id": "C11",
-      "name": "现制主食、汤菜与套餐"
+      "name": "Freshly prepared staples, soups and set meals"
     },
     "11": {
       "category_id": "C12",
-      "name": "非食品生活用品"
+      "name": "Non-food household goods"
     }
   },
   "off_revision": "ad4fac0b6fe881a333e5984388f4bbfb08fa4efa",

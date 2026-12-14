@@ -1,64 +1,64 @@
-# 小票商品 12 类标注规范
+# Labeling guidelines for the 12 receipt item categories
 
-## 当前训练集口径 v2
+## Current training set rules, v2
 
-新版训练集位于 `data/classification_v2`，具体裁定与变动见[训练数据复核记录](../data/classification_v2/label_audit.md)。以下更新优先于下方 v1.1 的历史规则。
+The new training set is in `data/classification_v2`; see the [training data review](../data/classification_v2/label_audit.md) for the decisions and changes. The updates below take priority over the v1.1 rules further down.
 
-- **C07** 包含食品罐头（含金枪鱼、沙丁鱼及其他肉类罐头）、独立出售的包装咸味零食、零售预制菜及方便主食。先确认销售形态，再按罐头规则归类。饮料罐、装食用油或调味粉的金属容器按内容物对应类别处理。
-- **C04** 包含非罐头的零售肉禽水产及加工肉。生鲜、普通冷冻、烟熏或袋装的鱼肉需根据商品和包装判定。目录的罐头标签与同条码商品包装冲突时优先核对实物资料。
-- **C08** 增加即饮茶、康普茶、运动和能量饮料。乳制开菲尔归 C05。套餐内未独立销售的饮料随套餐处理。
-- **C10 / C11** 按整道菜和销售单位判断。复核单中的猪肉粉丝菜以猪肉为主体，归 C10；食堂套餐、寿司柜台现制主食及现制意面归 C11。
+- **C07** includes canned food (canned tuna, sardines and other canned meat), packaged savory snacks sold on their own, retail prepared dishes and convenience staples. First confirm how the item is sold, then apply the canned food rule. Drink cans and metal containers of cooking oil or seasoning powder follow the category of their content.
+- **C04** includes retail meat, poultry, seafood and processed meat that is not canned. Fresh, plain frozen, smoked or pouched fish is judged by the product and its packaging. When a canned tag in the catalog conflicts with the packaging of the product with the same barcode, check the information about the physical product first.
+- **C08** adds ready-to-drink tea, kombucha, sports drinks and energy drinks. Dairy kefir is C05. Drinks inside a set meal that are not sold separately follow the set meal.
+- **C10 / C11** are judged by the whole dish and the sales unit. The pork and glass noodle dish in the review sheet is mainly pork, so it is C10; canteen set meals, freshly made staples from the sushi counter and freshly made pasta are C11.
 
-## v1.1 历史口径
+## v1.1 rules (historical)
 
-适用于 WildReceipt 小票商品行和 Open Food Facts 目录商品。每个可判定的销售商品使用一个 C01–C12 标签。模型整数标签等于类别编号减一，例如 C01 对应 0，C12 对应 11。
+These apply to WildReceipt receipt item lines and Open Food Facts catalog products. Every sold item that can be judged gets one C01–C12 label. The integer label in the model is the category number minus one, for example C01 is 0 and C12 is 11.
 
-## 一条记录怎么判
+## How to judge a record
 
-1. **确认卖的是什么。** 以购买者实际买到的一件商品或一份餐为单位。折扣、税费、小计、存款押金、烹饪要求及免费的套餐说明行排除。两件商品分别计价时分别标；无法拆开的 OCR 粘连行进入复核。
-2. **找商品主体。** 先读完整名称和商品形态，再看口味、原料及用途。例如，花生味蛋白粉的主体是蛋白粉，拉面调味包的主体是调味料。乳酪味饼干按饼干标。
-3. **判销售形态。** 用原始商品说明、包装保存或加热指引、小票版面、分区和计价关系区分生鲜、冷冻、包装速食和现制餐食。超市也卖现制餐，餐馆也可卖包装商品。门店名及单个关键词只作线索。
-4. **按下表赋标并记下依据。** 两个类别仍合理，或名称与原始资料冲突时，记为“待复核”。能够识别商品、但没有类别覆盖时，记为“范围外”。这两种状态不进入监督训练，也不占用模型类别编号。
+1. **Confirm what is being sold.** The unit is one product or one meal that the buyer actually bought. Discounts, taxes, subtotals, deposits, cooking requests and free set-meal description lines are excluded. Two items priced separately are labeled separately; OCR lines that are stuck together and cannot be split go to review.
+2. **Find what the item mainly is.** Read the full name and product form first, then the flavor, ingredients and use. For example, peanut-flavored protein powder is protein powder, and a ramen seasoning packet is seasoning. Cheese-flavored crackers are labeled as crackers.
+3. **Judge how it is sold.** Use the original product description, storage or heating instructions on the packaging, the receipt layout, sections and price relations to separate fresh, frozen, packaged convenience food and freshly prepared meals. Supermarkets also sell freshly prepared meals, and restaurants can sell packaged goods. The store name and single keywords are only clues.
+4. **Label with the table below and write down the evidence.** If two categories are still reasonable, or the name conflicts with the source, mark it "needs review". If the product can be identified but no category covers it, mark it "out of scope". Neither status enters supervised training or uses a model category number.
 
-## 类别字典
+## Category dictionary
 
-| ID | 类别 | 纳入与边界 | 例子 |
+| ID | Category | Included items and boundaries | Examples |
 |---|---|---|---|
-| C01 | 新鲜水果 | 鲜售的完整、切块或去皮水果；以新鲜水果组成的无调味果盘也纳入。果汁归 C08，果酱归 C09。冷冻或干制水果超出本类。 | 散装香蕉、鲜切芒果 |
-| C02 | 新鲜蔬菜 | 鲜售或冷藏保鲜的蔬菜、食用菌及未经烹制的净菜。餐馆单上的蔬菜词需确认是独立销售的鲜菜还是配菜说明。 | 袋装嫩菠菜、鲜蘑菇 |
-| C03 | 冷冻蔬菜 | 以蔬菜为主体，且有速冻、冷冻保存或可靠包装资料支持。单纯切块、焯水或轻调味仍可归入；含肉或主食的完整餐按整件商品重新判断。 | 冷冻青豆、速冻混合蔬菜 |
-| C04 | 零售肉禽水产及加工肉 | 作为零售食材或包装肉制品出售，包括鲜肉、冷冻鱼、培根、火腿及金枪鱼罐头。是否已经熏制或熟制不能单独决定 C10。 | 超市猪排、包装烟熏三文鱼 |
-| C05 | 乳制品、鸡蛋与豆腐 | 商品主体为奶、酸奶、奶酪、乳脂黄油、蛋或豆腐。含奶烘焙食品归 C06，坚果酱归 C09。植物奶替代品不自动纳入。 | 原味酸奶、鸡蛋、盒装豆腐 |
-| C06 | 粮谷、烘焙与甜食 | 米、燕麦、面粉等粮谷，以及面包、饼干、蛋糕、巧克力与糖果。即热米饭归 C07，巧克力涂抹酱归 C09。 | 生糙米、羊角面包、夹心饼干 |
-| C07 | 面条与速食主食 | 零售包装的面条、意面，以及明确作为方便主食销售的商品。干面即使需要水煮也纳入；即热饭、冷冻披萨按包装速食处理。 | 干意面、杯面、即热糙米饭 |
-| C08 | 果汁、饮用水、汽水与酒水 | 包括即饮果汁、以果汁为主体的混合汁、饮用水、气泡水、汽水（含无糖款）及供饮用的酒类。零售瓶装、罐装和餐馆按杯出售均适用。 | 橙汁、矿泉水、可乐、啤酒、葡萄酒、威士忌 |
-| C09 | 调味品、涂抹酱与食用油 | 用于调味、涂抹或烹饪的商品，包括复合调味料、果酱、坚果酱和油。商品名带有菜名时，检查包装里卖的是调味料还是完整主食。 | 拉面调味粉、榛子可可酱、橄榄油 |
-| C10 | 现制肉禽水产菜肴 | 以肉、禽或水产为主体，作为一道菜单菜品出售；有少量配料或常规配菜仍可归入。明确作为套餐或以饭面饼为载体的完整主食归 C11。 | 单点烤鱼、黑椒猪排、炸鸡块单点 |
-| C11 | 现制主食、汤菜与套餐 | 现制饭面、汉堡、三明治、披萨、汤菜，以及明确作为一份套餐出售的商品。含肉的炒饭、鸡肉汉堡仍按主食归入。 | 现制牛肉面、鸡肉饭、鸡块薯条套餐 |
-| C12 | 非食品生活用品 | 用于个人护理、清洁或日常家居的非食品实物。服务费、押金、无法辨认的商品及无归属的食品均不能归入。 | 洗发水、牙线、纸巾、电池 |
+| C01 | Fresh fruit | Whole, cut or peeled fruit sold fresh; unseasoned fruit platters of fresh fruit are also included. Juice is C08 and jam is C09. Frozen or dried fruit is outside this category. | Loose bananas, fresh-cut mango |
+| C02 | Fresh vegetables | Vegetables and edible mushrooms sold fresh or chilled, and cleaned vegetables that are not cooked. For vegetable words on restaurant receipts, confirm whether they are separately sold fresh vegetables or a side dish description. | Bagged baby spinach, fresh mushrooms |
+| C03 | Frozen vegetables | Mainly vegetables, with evidence of quick freezing, frozen storage or reliable packaging information. Simple cutting, blanching or light seasoning is still included; complete meals with meat or staples are judged again as a whole product. | Frozen peas, frozen mixed vegetables |
+| C04 | Retail meat, poultry, seafood and processed meat | Sold as retail ingredients or packaged meat products, including fresh meat, frozen fish, bacon, ham and canned tuna. Being smoked or cooked does not by itself make an item C10. | Supermarket pork chops, packaged smoked salmon |
+| C05 | Dairy, eggs and tofu | Mainly milk, yogurt, cheese, cream or butter, eggs or tofu. Baked goods with milk are C06 and nut butter is C09. Plant milk substitutes are not included automatically. | Plain yogurt, eggs, boxed tofu |
+| C06 | Grains, baked goods and sweets | Grains such as rice, oats and flour, and bread, cookies, cakes, chocolate and candy. Microwave rice is C07 and chocolate spread is C09. | Raw brown rice, croissants, sandwich cookies |
+| C07 | Noodles and convenience staples | Noodles and pasta in retail packaging, and items clearly sold as convenience staples. Dry noodles are included even if they must be boiled; microwave rice and frozen pizza are treated as packaged convenience food. | Dry pasta, cup noodles, microwave brown rice |
+| C08 | Juice, drinking water, soda and alcohol | Includes ready-to-drink juice, blends that are mainly juice, drinking water, sparkling water, soda (including sugar-free) and alcohol for drinking. Applies to retail bottles and cans and to drinks sold by the glass in restaurants. | Orange juice, mineral water, cola, beer, wine, whisky |
+| C09 | Condiments, spreads and cooking oil | Products for seasoning, spreading or cooking, including seasoning blends, jam, nut butter and oil. When the product name contains a dish name, check whether the package holds seasoning or a complete meal. | Ramen seasoning powder, hazelnut cocoa spread, olive oil |
+| C10 | Freshly prepared meat, poultry and seafood dishes | Mainly meat, poultry or seafood and sold as one dish on a menu; a little garnish or a usual side is still included. Complete staple meals clearly sold as a set, or served on rice, noodles or flatbread, are C11. | Grilled fish à la carte, black pepper pork chop, fried chicken pieces à la carte |
+| C11 | Freshly prepared staples, soups and set meals | Freshly made rice and noodle dishes, burgers, sandwiches, pizza, soups, and items clearly sold as a set meal. Fried rice with meat and chicken burgers still count as staples. | Fresh beef noodles, chicken rice, chicken nugget and fries meal |
+| C12 | Non-food household goods | Physical non-food products for personal care, cleaning or daily household use. Service fees, deposits, items that cannot be identified and food without a category must not be put here. | Shampoo, dental floss, paper towels, batteries |
 
-## 容易产生分歧的情形
+## Cases where annotators may disagree
 
-| 情形 | 统一处理 |
+| Case | Common rule |
 |---|---|
-| 饮品与调味品 | 柠檬汽水、零糖可乐、餐馆单点的一杯啤酒均归 C08。明确标为烹调用的料酒、红酒醋归 C09。需要兑水的汽水糖浆、蛋白饮料粉记为范围外。仅写“果汁饮料”且成分或类型不明时，查商品说明后定类。 |
-| 生鲜与冷冻 | 标准品名只写 `Broccoli Florets` 时，两种保存状态都合理。优先查包装或销售分区。名称写 fresh、目录写 frozen，且无其他证据时，保留 C02/C03 两个候选并送复核。 |
-| 肉菜带配菜与整份套餐 | 标有 combo、meal deal 或有菜单证据表明整体按套餐出售，整份标 C11。菜单确认鱼排为单点菜、薯条是常规配菜时标 C10。只有 `FishnChips` 或 `ChickenNuggets&Fries`，只看到“&”或单一价格时，一律待复核。 |
-| 套餐父行与组成行 | 整份套餐计价一次，父行标 C11，未单独销售的菜品说明行排除。若 `SetPorkChop` 所在行独立出售并计价，结合菜单判断整份猪排套餐 C11 或单道猪排 C10。只有 `Set` 前缀时待复核。 |
-| 包装主食与现制主食 | 包装、冲泡或加热说明支持 C07；点餐或热食柜台证据支持 C11。Whole Foods 的缩写拉面行仅凭店名不能区分。包装熟食的“加热即可食用”也不能把所有非主食肉制品归入 C07。 |
-| 即食粮谷与方便主食 | 按早餐谷物销售的即食燕麦仍归 C06；作为一餐主食销售的即热饭归 C07。`Ready Rice Whole Grain Brown` 归 C07。 |
-| 复合食品 | 能明确识别整体形态时按整件标，例如花生酱夹心饼干归 C06。金枪鱼加饼干零售组合包若缺乏统一归属，暂缓纳入；餐饮套餐规则仅适用于餐食。 |
-| 名称误导、缩写或同名异类 | 回查条码对应的通用名、原料、包装或原票。证实 `Hit Drinking Chocolate` 实为夹心饼干，可定 C06；英文输入会误导时标记“输入待修”，保留原文并记录修订依据。相同打印名称在不同交易中可能指不同商品，应在去重之前复核。 |
+| Drinks and condiments | Lemonade soda, zero-sugar cola and a glass of beer ordered in a restaurant are all C08. Cooking wine clearly marked for cooking and red wine vinegar are C09. Soda syrup that must be diluted and protein drink powder are marked out of scope. If it only says "fruit drink" and the content or type is unclear, check the product description first. |
+| Fresh and frozen | When the standard name only says `Broccoli Florets`, both storage states are reasonable. Check the packaging or the sales section first. If the name says fresh, the catalog says frozen and there is no other evidence, keep both candidates C02/C03 and send it to review. |
+| Meat dish with sides, or a whole set meal | Label the whole item C11 if it is marked combo or meal deal, or the menu shows that it is sold as a set. Label it C10 if the menu confirms that the fish fillet is à la carte and fries are the usual side. With only `FishnChips` or `ChickenNuggets&Fries`, just an "&" or a single price, always send it to review. |
+| Set meal line and its component lines | A set meal is priced once: label the parent line C11 and exclude dish description lines that are not sold separately. If the `SetPorkChop` line is sold and priced on its own, use the menu to decide between a pork chop set meal (C11) and a single pork chop (C10). With only the `Set` prefix, send it to review. |
+| Packaged staples and freshly made staples | Packaging, brewing or heating instructions support C07; evidence of ordering or a hot food counter supports C11. An abbreviated ramen line from Whole Foods cannot be decided from the store name alone. "Heat and eat" on packaged cooked food does not put every non-staple meat product into C07. |
+| Ready-to-eat grains and convenience staples | Instant oatmeal sold as breakfast cereal stays in C06; microwave rice sold as the staple of a meal is C07. `Ready Rice Whole Grain Brown` is C07. |
+| Combined foods | If the overall form is clear, label the whole product, for example peanut butter sandwich cookies are C06. A retail pack of tuna with crackers is put on hold if it has no common category; the restaurant set meal rule applies only to meals. |
+| Misleading names, abbreviations, or the same name for different products | Check the generic name, ingredients, packaging or original receipt for the barcode. If `Hit Drinking Chocolate` is confirmed to be sandwich cookies, it can be C06; if the English input would mislead, mark it "input needs fixing", keep the original text and record why it was changed. The same printed name can mean different products in different transactions, so review before removing duplicates. |
 
-## 复核记录与训练准入
+## Review records and entry into training
 
-每条复核记录保留原始商品名、门店或条码、来源定位、当前标签、候选标签、证据和处理状态。优先使用能指向同一销售商品的原始证据。目录标签和模型预测可用于筛查；与商品主体冲突时不能直接定案。
+Each review record keeps the original item name, store or barcode, source location, current label, candidate label, evidence and status. Prefer original evidence that points to the same sold product. Catalog tags and model predictions can be used for screening, but must not decide the label directly when they conflict with what the product is.
 
-| 状态 | 对训练数据的处理 |
+| Status | What happens to the training data |
 |---|---|
-| 已定类 | 证据支持唯一类别且输入可用，进入训练。 |
-| 待复核 | 记录冲突和候选类别，暂缓纳入。 |
-| 输入待修 | 标签已有依据，但 OCR 或目录名称描述了另一商品；修订并保留来源后再纳入。 |
-| 范围外／非商品行 | 记录排除原因，不强行映射到 12 类。 |
+| Decided | The evidence supports a single category and the input is usable; it enters training. |
+| Needs review | Record the conflict and the candidate categories, and put it on hold. |
+| Input needs fixing | The label has evidence, but the OCR or catalog name describes another product; add it after fixing it and keeping the source. |
+| Out of scope / not an item line | Record why it is excluded; do not force it into the 12 categories. |
 
-标注员出现分歧时，先判断是商品事实缺失，还是类别口径未覆盖。前者补查原票或包装；后者记录裁定及正反例，并用同一裁定回查训练集和验证集。按 v1.1 复核历史数据时，也应从待复核或曾排除的记录中查找汽水和酒水。
+When annotators disagree, first decide whether facts about the product are missing or the category rules do not cover it. In the first case, check the original receipt or packaging; in the second, record the decision with positive and negative examples and apply it to the training and validation sets again. When reviewing older data under v1.1, also look for soda and alcohol among records that need review or were excluded.

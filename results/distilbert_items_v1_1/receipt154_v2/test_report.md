@@ -1,10 +1,10 @@
-﻿# 真实小票商品分类测试（154 页，v2 标签）
+﻿# Item classification test on real receipts (154 pages, v2 labels)
 
-452 条可计分商品来自 143 页，预测正确 159 条，准确率 35.18%，12 类 Macro-F1 为 0.3083。
+The 452 scorable items come from 143 pages; 159 predictions are correct, the accuracy is 35.18% and the 12-category Macro-F1 is 0.3083.
 
-按复核文件中的 score_classifier 筛选，输入采用 layout_text，保留已合并的多段商品名。人工修订名未参与推理。结果衡量已抽出并配对商品的分类效果。C07、C08 的测试规则包含训练后扩展的类别范围。
+Items are filtered by score_classifier in the reviewed file, and the input is layout_text, which keeps item names merged from several segments. Manually corrected names were not used for inference. The result measures classification of items that were already extracted and paired. The test rules for C07 and C08 include the category scope that was extended after training.
 
-|类别|真实条数|预测条数|正确条数|精确率|召回率|F1|
+|Category|True items|Predicted items|Correct items|Precision|Recall|F1|
 |---|---:|---:|---:|---:|---:|---:|
 |C01|27.0|40|25|62.5%|92.6%|0.746|
 |C02|36.0|68|30|44.1%|83.3%|0.577|
@@ -19,17 +19,17 @@
 |C11|79.0|10|1|10.0%|1.3%|0.022|
 |C12|60.0|34|25|73.5%|41.7%|0.532|
 
-## 常见错分
+## Common confusions
 
-|真实类别|预测类别|条数|输入示例|
+|True category|Predicted category|Items|Input example|
 |---|---|---:|---|
-|C06|C08|21|第 15 页 · GV BRD WHT|
-|C11|C07|18|第 13 页 · Lunch|
-|C11|C02|16|第 4 页 · Burritos|
-|C07|C08|15|第 16 页 · TOP RMN CHLI 070662010170|
-|C12|C08|15|第 7 页 · LOCK|
-|C11|C09|14|第 46 页 · Value Ham&Salami Suh|
-|C10|C03|13|第 18 页 · Twice Cooked Pork Szechuan Style|
-|C10|C04|10|第 19 页 · E24 Spicy Prawn Dry Pot (Spicy)|
+|C06|C08|21|Page 15 · GV BRD WHT|
+|C11|C07|18|Page 13 · Lunch|
+|C11|C02|16|Page 4 · Burritos|
+|C07|C08|15|Page 16 · TOP RMN CHLI 070662010170|
+|C12|C08|15|Page 7 · LOCK|
+|C11|C09|14|Page 46 · Value Ham&Salami Suh|
+|C10|C03|13|Page 18 · Twice Cooked Pork Szechuan Style|
+|C10|C04|10|Page 19 · E24 Spicy Prawn Dry Pot (Spicy)|
 
-[逐条预测](predictions.jsonl) · [指标和混淆矩阵](metrics.json)
+[Per-item predictions](predictions.jsonl) · [Metrics and confusion matrix](metrics.json)

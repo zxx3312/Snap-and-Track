@@ -18,10 +18,10 @@ from build_item_classification import digest, jsonl, key, record
 
 RUN = Path("runs/paddle_layout_20261209_202137_053ddb")
 NAMES = {
-    "N01": "新鲜水果", "N02": "新鲜蔬菜", "N03": "冷冻蔬菜", "N04": "肉禽水产",
-    "N05": "乳制品、鸡蛋与豆腐", "N06": "面包、谷物与粮食", "N07": "甜点、糖果与冰淇淋",
-    "N08": "方便面、面食、罐头与零食", "N09": "饮料", "N10": "调味品、酱料与食用油",
-    "N11": "熟食与餐食", "N12": "非食品",
+    "N01": "Fresh fruit", "N02": "Fresh vegetables", "N03": "Frozen vegetables", "N04": "Meat, poultry and seafood",
+    "N05": "Dairy, eggs and tofu", "N06": "Bread, cereal and grains", "N07": "Desserts, candy and ice cream",
+    "N08": "Instant noodles, pasta, canned food and snacks", "N09": "Drinks", "N10": "Condiments, sauces and cooking oil",
+    "N11": "Prepared food and meals", "N12": "Non-food",
 }
 # Old classes that move as a whole. C06 and C07 are split below.
 WHOLE = {"C01": "N01", "C02": "N02", "C03": "N03", "C04": "N04", "C05": "N05", "C08": "N09",

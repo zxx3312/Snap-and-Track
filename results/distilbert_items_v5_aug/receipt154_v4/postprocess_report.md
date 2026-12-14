@@ -1,82 +1,82 @@
-# 品牌词典与小票上下文后处理：评估结果
+# Post-processing with the brand dictionary and receipt context: evaluation results
 
-分类模型输出之后加一层后处理，不重新训练模型。实现见 [postprocess_items.py](../../../scripts/classification/postprocess_items.py)，评估见 [evaluate_postprocess.py](../../../scripts/classification/evaluate_postprocess.py)。
+A post-processing layer is added after the output of the classification model, without retraining the model. See [postprocess_items.py](../../../scripts/classification/postprocess_items.py) for the implementation and [evaluate_postprocess.py](../../../scripts/classification/evaluate_postprocess.py) for the evaluation.
 
-## 方法
+## Method
 
-**品牌词典**（[build_brand_table.py](../../../scripts/classification/build_brand_table.py)，输出 `data/brand_table/brands.json`）
+**Brand dictionary** ([build_brand_table.py](../../../scripts/classification/build_brand_table.py), output `data/brand_table/brands.json`)
 
-- 扫描 Open Food Facts 食品库和美妆库，统计每个品牌的商品落在哪一类。
-- 保留至少 20 个商品、且 70% 以上属于同一类的品牌，剔除同时是常用商品词的单词品牌（如 classic、surf）。共 4818 个品牌。
-- 商品文字中出现词典品牌时，该品牌类别的概率乘以 30。
+- Scan the Open Food Facts food and beauty databases and count which category the products of each brand fall into.
+- Keep brands with at least 20 products and more than 70% in one category, and remove single-word brands that are also common product words (such as classic and surf). 4818 brands in total.
+- When a dictionary brand appears in the item text, the probability of that brand's category is multiplied by 30.
 
-**小票上下文**（[build_store_types.py](../../../scripts/classification/build_store_types.py)，输出 `data/store_types/`）
+**Receipt context** ([build_store_types.py](../../../scripts/classification/build_store_types.py), output `data/store_types/`)
 
-- 店名取自 LayoutLMv3 在每页识别出的 `MERCHANT` 字段，与实际推理时一致。
-- 店铺类型关键词从 WildReceipt 学习：不看店名，先给 1222 张带店名的小票定类型（有小费行或熟食占一半以上算餐厅；无小费、无熟食且有至少两件杂货算超市），再保留在至少 4 张小票中出现、且 85% 以上属于同一类型的店名词。学到 19 个。
-- 另有一份通用种子词（restaurant、cafe、grill 等通用词，以及美国最大的连锁餐厅和超市名），按常识写成，与学到的词合并后共 56 个。
-- 店铺为餐厅时“熟食与餐食”概率乘以 5，为超市时乘以 0.3。识别不出店铺类型时，改看同一张小票上其他商品的熟食平均概率（≥ 0.5 视为餐厅，< 0.2 视为超市）。
+- The store name comes from the `MERCHANT` field that LayoutLMv3 recognizes on each page, as in actual inference.
+- Store type keywords are learned from WildReceipt: first, without looking at the store name, the 1222 receipts with a store name are given a type (a tip line or prepared food for more than half of the items means restaurant; no tip, no prepared food and at least two grocery items means supermarket); then store name words that appear on at least 4 receipts and belong to one type more than 85% of the time are kept. 19 keywords were learned.
+- There is also a list of general seed words (general words such as restaurant, cafe and grill, and the names of the largest US restaurant and supermarket chains), written from common knowledge; merged with the learned words there are 56 in total.
+- If the store is a restaurant, the probability of "Prepared food and meals" is multiplied by 5; if it is a supermarket, by 0.3. When the store type cannot be recognized, the mean prepared food probability of the other items on the same receipt is used instead (≥ 0.5 counts as a restaurant, < 0.2 as a supermarket).
 
-系数的来源：
+Origin of the factors:
 
-- 品牌系数 30 **参考过测试集**：实现前的模拟在 452 条测试商品上比较过 ×3（改对 2 条）和 ×30（改对 11 条），采用了后者。本报告早先写的“未在测试集上调整”有误。
-- 事后用验证集的 506 条真实小票商品复核（v10_mix 的种子 441 / 442）：不加词典 386 / 393 条正确，×10 为 393 / 395，×30 为 392 / 395，×100 为 392 / 395。×10 以上几乎没有差别。
-- 店铺类型的系数（×5、×0.3）和同票阈值（0.5、0.2）只试过这一组，没有比较其他取值。
+- The brand factor of 30 **was chosen with reference to the test set**: the simulation before the implementation compared ×3 (2 corrections) and ×30 (11 corrections) on the 452 test items, and the latter was adopted. An earlier statement in this report, "not tuned on the test set", was wrong.
+- It was checked afterwards on the 506 real receipt items of the validation set (v10_mix with seeds 441 / 442): without the dictionary 386 / 393 correct, ×10 gives 393 / 395, ×30 gives 392 / 395 and ×100 gives 392 / 395. Above ×10 there is almost no difference.
+- For the store type factors (×5, ×0.3) and the same-receipt thresholds (0.5, 0.2), only this one set was tried; no other values were compared.
 
-## 结果：v5 模型，452 条真实小票
+## Results: v5 model, 452 real receipt items
 
-v5 的训练数据不含任何真实小票。
+The training data of v5 contains no real receipts.
 
-| 设置 | 只用学到的关键词 | 学到的关键词 + 种子词 |
+| Setting | Learned keywords only | Learned keywords + seed words |
 | --- | --- | --- |
-| 原模型 | 63.3%（286） | 63.3%（286） |
-| 只加品牌词典 | 65.7%（297） | 65.7%（297） |
-| 只加小票上下文 | 65.3%（295） | 65.5%（296） |
-| **两者合用** | **67.7%（306）** | **67.9%（307）** |
-| 两者合用的 Macro-F1 | 0.627 | 0.628 |
+| Original model | 63.3% (286) | 63.3% (286) |
+| Brand dictionary only | 65.7% (297) | 65.7% (297) |
+| Receipt context only | 65.3% (295) | 65.5% (296) |
+| **Both** | **67.7% (306)** | **67.9% (307)** |
+| Macro-F1 with both | 0.627 | 0.628 |
 
-两种设置下都没有把原本正确的商品改错。
+In neither setting was an originally correct item changed to a wrong one.
 
-**各类别 F1（种子词版本）**
+**F1 per category (seed word version)**
 
-| 类别 | 原模型 | 两者合用 |
+| Category | Original model | Both |
 | --- | ---: | ---: |
-| N04 肉禽水产 | 0.539 | 0.612 |
-| N05 乳蛋豆腐 | 0.638 | 0.696 |
-| N06 面包谷物 | 0.483 | 0.533 |
-| N07 甜点冰淇淋 | 0.567 | 0.610 |
-| N08 方便面罐头零食 | 0.233 | 0.511 |
-| N11 熟食与餐食 | 0.654 | 0.715 |
-| 其余 6 类 | | 不变或几乎不变 |
+| N04 Meat, poultry and seafood | 0.539 | 0.612 |
+| N05 Dairy, eggs and tofu | 0.638 | 0.696 |
+| N06 Bread and grains | 0.483 | 0.533 |
+| N07 Desserts and ice cream | 0.567 | 0.610 |
+| N08 Instant noodles, canned food and snacks | 0.233 | 0.511 |
+| N11 Prepared food and meals | 0.654 | 0.715 |
+| The other 6 categories | | Unchanged or almost unchanged |
 
-**改对的商品**
+**Corrected items**
 
-- 品牌词典（11 条）：`NISSIN CUP`（4 条）、`NISSIN BLOCK`（2 条）、`NISSIN`、`Sargento`、`FAIRLIFE`、`HAAGEN DAZS`、`POST SOLD CRISE`。
-- 小票上下文（10 条）：`Napa Cabbage W. Dry Prawn`（3 条）、`E24 Spicy Prawn Dry Pot`（2 条）、`Spicy Crispy Dried Anchovies`、`McDouble M) Deal`、`Nugget`，以及超市小票上的 `GG BEEF`、`CHOICE BNLS CHUCK DE`。
+- Brand dictionary (11 items): `NISSIN CUP` (4 items), `NISSIN BLOCK` (2 items), `NISSIN`, `Sargento`, `FAIRLIFE`, `HAAGEN DAZS`, `POST SOLD CRISE`.
+- Receipt context (10 items): `Napa Cabbage W. Dry Prawn` (3 items), `E24 Spicy Prawn Dry Pot` (2 items), `Spicy Crispy Dried Anchovies`, `McDouble M) Deal`, `Nugget`, and on supermarket receipts `GG BEEF` and `CHOICE BNLS CHUCK DE`.
 
-**店铺类型的覆盖与准确度**
+**Coverage and accuracy of the store type**
 
-| | 只用学到的关键词 | 加种子词 |
+| | Learned keywords only | With seed words |
 | --- | ---: | ---: |
-| 识别出类型的页 | 24 / 143 | 39 / 143 |
-| 其中类型判错的页 | 0 | 0 |
-| 改用同票商品判断的商品 | 195 | 178 |
+| Pages with a recognized type | 24 / 143 | 39 / 143 |
+| of which with a wrong type | 0 | 0 |
+| Items judged from other items on the same receipt instead | 195 | 178 |
 
-## 结果：332 条留出小票
+## Results: 332 held-out receipt items
 
-这 332 条来自 v6 实验的留出部分，v6 训练时见过其余 120 条。中餐菜名几乎都在训练侧，所以这里的上下文收益很小。
+These 332 items are the held-out part of the v6 experiment; v6 saw the other 120 items in training. Almost all Chinese dish names are on the training side, so the gain from context is small here.
 
-| 设置 | v5 | v6 |
+| Setting | v5 | v6 |
 | --- | ---: | ---: |
-| 原模型 | 62.9% | 62.7% |
-| 只加品牌词典 | 66.3% | 65.7% |
-| 只加小票上下文 | 63.6% | 63.3% |
-| 两者合用 | 66.9% | 66.3% |
+| Original model | 62.9% | 62.7% |
+| Brand dictionary only | 66.3% | 65.7% |
+| Receipt context only | 63.6% | 63.3% |
+| Both | 66.9% | 66.3% |
 
-## 局限
+## Limitations
 
-- **品牌词典帮不了超市自有品牌。** Great Value、Good & Gather、Kroger 的商品遍布各类，被正确地排除在词典外，而它们在测试集里很多。
-- **店铺类型覆盖率低。** WildReceipt 店名几乎各不相同，能学到的稳定关键词只有 19 个。例如 target 在 WildReceipt 中的纯度是 83%，未达到 85% 的门槛；chowbus 等本地外卖平台不在任何词表里。
-- **上下文只调整“熟食”与其他类的边界**，对缩写和 OCR 错误没有帮助。
-- **置信度很高的错误调整不过来**，例如 `BWI ROLL`（纸巾）被判为熟食的置信度为 0.98。
-- 种子词由常识写成，其中 mcdonald、burger king、walmart、target 在测试集中也出现；它只多改对 1 条，报告时建议使用“只用学到的关键词”一列。
+- **The brand dictionary does not help with supermarket store brands.** Great Value, Good & Gather and Kroger products spread over all categories and are correctly kept out of the dictionary, yet they are common in the test set.
+- **Store type coverage is low.** The store names in WildReceipt are almost all different, so only 19 stable keywords can be learned. For example, target has a purity of 83% in WildReceipt, below the 85% threshold; local delivery platforms such as chowbus are in no word list.
+- **Context only adjusts the boundary between "prepared food" and the other categories**; it does not help with abbreviations and OCR errors.
+- **Errors with very high confidence cannot be corrected**; for example, `BWI ROLL` (paper towels) is classified as prepared food with a confidence of 0.98.
+- The seed words were written from common knowledge, and mcdonald, burger king, walmart and target among them also appear in the test set; they add only 1 more correction, so the "Learned keywords only" column is recommended for reporting.

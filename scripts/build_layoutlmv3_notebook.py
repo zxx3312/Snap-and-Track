@@ -16,37 +16,37 @@ def code(text):
 
 
 md("""
-# Snap-and-Track：LayoutLMv3 小票字段提取训练 v3（Colab T4）
+# Snap-and-Track: LayoutLMv3 receipt field extraction training v3 (Colab T4)
 
-**只需上传本 notebook，不需要上传仓库里的 Python 文件。** 数据、预训练权重均在 Colab 下载。
+**Upload only this notebook; the Python files in the repository are not needed.** The data and pretrained weights are downloaded in Colab.
 
-**v3 已集成修复：WildReceipt 尺寸元数据、CORD 图片字典解码、CORD `sub_total.*` 标签映射。**
-图像转换前会预检全部训练/验证标注的类别，保存实际标签与映射表；已知的 30 类均有明确处理。
-运行过程中不会要求上传 `.py`、数据、权重或补丁文件。所有辅助代码都内嵌在 notebook 中。
+**v3 includes these fixes: WildReceipt size metadata, decoding of CORD image dictionaries, and mapping of the CORD `sub_total.*` labels.**
+Before converting images, the categories of all training/validation annotations are checked, and the actual labels and mapping table are saved; all 30 known classes are handled explicitly.
+You will not be asked to upload `.py`, data, weight or patch files while it runs. All helper code is embedded in the notebook.
 
-1. Colab 菜单选择 **运行时 → 更改运行时类型 → T4 GPU**，使用新的运行时。
-2. 从上到下运行。默认 `SMOKE_TEST=False`：完整公开数据训练，最多 5 个 epoch，验证不再改善时提前停止。
-3. 最后的单元会生成并提供 ZIP 下载，里面有模型、processor/tokenizer、标签说明、验证结果和推理函数。
-4. 推荐打开可选的 Google Drive 保存，以免断线丢失 checkpoint。ZIP 较大，下载时请保留页面。
+1. In the Colab menu choose **Runtime → Change runtime type → T4 GPU** and use a new runtime.
+2. Run from top to bottom. The default is `SMOKE_TEST=False`: training on the full public data for at most 5 epochs, stopping early when validation no longer improves.
+3. The last cells generate a ZIP and offer it for download. It contains the model, processor/tokenizer, label description, validation results and inference function.
+4. Turning on the optional Google Drive storage is recommended, so that checkpoints are not lost if the connection drops. The ZIP is large; keep the page open while downloading.
 
-公开资源无需 HF_TOKEN；如果出现缺少 token 的黄色提示，它不是错误。网络限流与鉴权错误需另行判断。
+The public resources do not need an HF_TOKEN; a yellow notice about a missing token is not an error. Rate limits and authentication errors must be judged separately.
 
-**本阶段训练任务**：给 OCR 文字标注 `ITEM_NAME`、`TOTAL` 等字段。这里的字段标签不是 DistilBERT 的 12 个消费类别。
-这是公开数据上的初始模型，不包括商品/价格关联、货币解析、DistilBERT 或完整应用。
+**Training task at this stage**: give OCR text labels such as `ITEM_NAME` and `TOTAL`. These field labels are not the 12 spending categories of DistilBERT.
+This is an initial model on public data. It does not include item/price association, currency parsing, DistilBERT or the full application.
 
-**训练输入采用公开数据提供的人工文字和位置框**，`apply_ocr=False`；不重复跑 PaddleOCR。
-因此这里的验证指标是 **given-text/boxes 条件下的字段识别**，不是“照片 → PaddleOCR → 最终记录”的成绩。
-后续应在你们自采开发集上对齐真实 OCR 并适配，冻结后再评估独立的自采测试集。
-本 notebook 不读取你们仓库中的 `testset.pdf`，不使用公开 benchmark 的 test split 作为最终测试。
+**The training input uses the human-made text and position boxes provided with the public data**, `apply_ocr=False`; PaddleOCR is not run again.
+The validation metrics here therefore measure **field recognition with given text/boxes**, not "photo → PaddleOCR → final record".
+The next step is to align and adapt to real OCR on your self-collected development set, freeze the settings, then evaluate on a separate self-collected test set.
+This notebook does not read `testset.pdf` from your repository and does not use the test split of a public benchmark as the final test.
 
-模型训练时间受 Colab GPU、网络、小票长度和提前停止影响，不预先保证具体时长。
+Training time depends on the Colab GPU, the network, receipt length and early stopping, so no exact duration is promised.
 """)
 
 md("""
-## 1. 安装固定版本依赖
+## 1. Install pinned dependencies
 
-保留 Colab 自带的 CUDA/PyTorch，不重装 GPU 驱动。只在新运行时执行一次；如果 Colab 要求重启，重启后从下一节继续。
-这里固定 Transformers 4.57.3 的 API，避免未来最新版破坏 notebook。没有 W&B 登录要求。
+Colab's own CUDA/PyTorch is kept and the GPU driver is not reinstalled. Run this only once in a new runtime; if Colab asks for a restart, continue from the next section afterwards.
+The Transformers 4.57.3 API is pinned here so that a later release does not break the notebook. No W&B login is required.
 """)
 code('''
 import os
@@ -58,15 +58,15 @@ os.environ["WANDB_DISABLED"] = "true"
 ''')
 
 md("""
-## 2. 配置（通常只需改 Drive 开关）
+## 2. Configuration (usually only the Drive switch needs changing)
 
-- `USE_WILDRECEIPT=True` 和 `USE_CORD=True`：默认使用 proposal 的两个公开训练来源。
-- WildReceipt 仅从 `train.txt` 划分 90% 训练 / 10% 验证。CORD 使用官方 train / validation。
-- `SMOKE_TEST=True` 仅供调试，限制到 32 张训练、8 张验证及 10 步；不能把它当正式模型。
-- T4 默认 batch size 1、梯度累积 16、FP16。不启用此模型版本不支持的 gradient checkpointing 开关。
-- 长小票窗口为 512 个 text tokens、重叠 128；不直接截断尾部。
-- 断线后若保存到了 Drive：保留相同 `RUN_NAME`，设 `RESUME_FROM_CHECKPOINT=True`，重新从头运行。
-- 想重做独立实验请改 `RUN_NAME`，避免覆盖或混用旧结果。
+- `USE_WILDRECEIPT=True` and `USE_CORD=True`: by default, the two public training sources from the proposal are used.
+- WildReceipt is split into 90% training / 10% validation from `train.txt` only. CORD uses its official train / validation splits.
+- `SMOKE_TEST=True` is only for debugging, limited to 32 training receipts, 8 validation receipts and 10 steps; do not treat it as a real model.
+- The T4 defaults are batch size 1, gradient accumulation 16 and FP16. The gradient checkpointing switch is not enabled because this model version does not support it.
+- Long receipts use windows of 512 text tokens with an overlap of 128; the end of the receipt is not simply cut off.
+- After a disconnect, if you saved to Drive: keep the same `RUN_NAME`, set `RESUME_FROM_CHECKPOINT=True` and run again from the start.
+- For a separate experiment, change `RUN_NAME` so that old results are not overwritten or mixed in.
 """)
 code('''
 from pathlib import Path
@@ -82,8 +82,8 @@ from transformers import (
 )
 from transformers.trainer_utils import get_last_checkpoint
 
-assert transformers.__version__ == "4.57.3", "请重启 Colab 运行时，再从本单元运行。"
-assert torch.cuda.is_available(), "请先在 Colab 的运行时类型里选择 T4 GPU。"
+assert transformers.__version__ == "4.57.3", "Restart the Colab runtime, then run again from this cell."
+assert torch.cuda.is_available(), "First choose T4 GPU as the Colab runtime type."
 print("GPU:", torch.cuda.get_device_name(0))
 print("VRAM (GiB):", round(torch.cuda.get_device_properties(0).total_memory / 2**30, 1))
 print("Python / torch:", platform.python_version(), torch.__version__)
@@ -94,10 +94,10 @@ USE_WILDRECEIPT = True
 USE_CORD = True
 SMOKE_TEST = False
 RESUME_FROM_CHECKPOINT = False
-RUN_NAME = "layoutlmv3_receipts_v3"  # 新实验请更换名字
+RUN_NAME = "layoutlmv3_receipts_v3"  # Change the name for a new experiment
 SEED = 42
 MODEL_NAME = "microsoft/layoutlmv3-base"
-MODEL_REVISION = None  # 首次运行解析为精确 commit 并保存
+MODEL_REVISION = None  # Resolved to an exact commit and saved on the first run
 CORD_REVISION = None
 MAX_LENGTH = 512
 STRIDE = 128
@@ -124,9 +124,9 @@ for directory in (RUN_DIR, CHECKPOINT_DIR, REPORT_DIR):
 
 last_checkpoint = get_last_checkpoint(str(CHECKPOINT_DIR))
 if last_checkpoint and not RESUME_FROM_CHECKPOINT:
-    raise RuntimeError("此 RUN_NAME 已有 checkpoint。续训请打开 RESUME_FROM_CHECKPOINT；新实验请换 RUN_NAME。")
+    raise RuntimeError("This RUN_NAME already has a checkpoint. To resume, turn on RESUME_FROM_CHECKPOINT; for a new experiment, change RUN_NAME.")
 if RESUME_FROM_CHECKPOINT and not last_checkpoint:
-    raise RuntimeError("没有找到 checkpoint；请检查 Drive / RUN_NAME，或关闭续训开关。")
+    raise RuntimeError("No checkpoint was found; check Drive / RUN_NAME, or turn off the resume switch.")
 
 requested_config = dict(
     seed=SEED, model_name=MODEL_NAME, use_wild=USE_WILDRECEIPT, use_cord=USE_CORD,
@@ -138,18 +138,18 @@ previous_config = None
 if RESUME_FROM_CHECKPOINT:
     previous_config = json.loads((REPORT_DIR / "run_config.json").read_text())
     if previous_config["requested"] != requested_config:
-        raise ValueError("续训配置与原运行不同；恢复原配置，或使用新的 RUN_NAME。")
+        raise ValueError("The resume configuration differs from the original run; restore the original configuration or use a new RUN_NAME.")
     MODEL_REVISION = previous_config["model_revision"]
     CORD_REVISION = previous_config.get("cord_revision")
 set_seed(SEED)
-print("运行目录:", RUN_DIR)
+print("Run directory:", RUN_DIR)
 ''')
 
 md("""
-## 3. 写入独立工具模块
+## 3. Write the standalone helper module
 
-此单元包含 notebook 所需的全部数据转换、窗口和推理代码；无需外部仓库文件。
-之后它也会进入模型 ZIP，便于在项目中加载训练好的模型。
+This cell contains all the data conversion, window and inference code the notebook needs; no files from an external repository are required.
+It is also added to the model ZIP later, which makes it easy to load the trained model in the project.
 """)
 helper_source = (ROOT / "src" / "receipt_layoutlmv3.py").read_text(encoding="utf-8")
 cells.append(nbf.v4.new_code_cell("%%writefile /content/receipt_layoutlmv3.py\n" + helper_source))
@@ -158,17 +158,17 @@ if "/content" not in sys.path:
     sys.path.insert(0, "/content")
 import importlib
 import receipt_layoutlmv3
-importlib.reload(receipt_layoutlmv3)  # 重跑第 3 节时使用刚写出的新版本，避免导入缓存
+importlib.reload(receipt_layoutlmv3)  # When section 3 is rerun, use the version just written instead of the import cache
 from receipt_layoutlmv3 import (
     LABELS, LABEL2ID, ID2LABEL, WILD_MAP, CORD_MAP, CORD_ALIASES,
     load_public_data, unique_receipts, ReceiptWindows,
     tagging_metrics, merge_window_predictions, predict_ocr_words,
     dump_json, file_sha256, decode_receipt_image,
 )
-print("字段类别数（含 O）:", len(LABELS))
+print("Number of field classes (including O):", len(LABELS))
 display(pd.DataFrame({"label_id": range(len(LABELS)), "field_label": LABELS}))
 
-# 下载真实数据前验证 CORD 的 {bytes, path} 图片存储可以解码。
+# Before downloading real data, check that CORD's {bytes, path} image storage can be decoded.
 from io import BytesIO
 from PIL import Image
 buffer = BytesIO()
@@ -176,43 +176,43 @@ Image.new("RGB", (16, 24), "white").save(buffer, format="PNG")
 decoded = decode_receipt_image({"bytes": buffer.getvalue(), "path": "not_a_local_file.png"})
 assert decoded.size == (16, 24) and decoded.mode == "RGB"
 decoded.close()
-print("CORD Parquet 图片字典解码自检通过。")
+print("CORD Parquet image dictionary decoding self-check passed.")
 ''')
 
 md("""
-## 4. 云端下载、转换和去重
+## 4. Download, convert and deduplicate in the cloud
 
-**标签语义：**
+**Label meaning:**
 
-| 原标注 | 训练标签 | 注意 |
+| Original annotation | Training label | Note |
 |---|---|---|
-| WildReceipt `Prod_price_value` | `ITEM_PRICE_UNSPECIFIED` | 原数据未明确单价/整行金额，不能假装统一成整行金额 |
-| CORD `menu.unitprice` / `menu.price` | `UNIT_PRICE` / `LINE_AMOUNT` | 保留价格语义区别 |
-| CORD `menu.itemsubtotal` | `ITEM_NET_AMOUNT` | 折扣后金额与原行金额分开 |
-| CORD discount 字段 | `*_DISCOUNT_UNSPECIFIED` | 保留原信息，不在此假设正负号或折扣数额含义 |
-| CORD submenu 字段 | `SUBITEM_*` | 保留子项目，避免混成重复主商品 |
-| 未知 / Ignore / 含糊的 Others | `-100` | 不参与损失或指标，不能误当 O |
+| WildReceipt `Prod_price_value` | `ITEM_PRICE_UNSPECIFIED` | The original data does not say whether it is a unit price or a line amount, so it must not be passed off as a line amount |
+| CORD `menu.unitprice` / `menu.price` | `UNIT_PRICE` / `LINE_AMOUNT` | Keeps the difference in price meaning |
+| CORD `menu.itemsubtotal` | `ITEM_NET_AMOUNT` | The amount after discount is separate from the original line amount |
+| CORD discount fields | `*_DISCOUNT_UNSPECIFIED` | Keeps the original information; no assumption is made here about the sign or meaning of the discount amount |
+| CORD submenu fields | `SUBITEM_*` | Keeps sub-items so that they are not mixed in as repeated main items |
+| Unknown / Ignore / ambiguous Others | `-100` | Not part of the loss or metrics, and must not be treated as O by mistake |
 
-CORD 公开版没有完整的 store/date 标注，不会为其凭空生成店名/日期标签。
-CORD 含印尼小票，与目标美国英语小票有域差异。WildReceipt 的多词框被拆成词时沿用原框，
-这是区域框的近似，代码不会伪造精确词框。位置排序只使用框，不使用人工 item/group 信息。
+The public version of CORD has no complete store/date annotations, and no store or date labels are made up for it.
+CORD contains Indonesian receipts, so there is a domain gap to the target US English receipts. When a multi-word WildReceipt box is split into words, the original box is reused.
+This approximates with region boxes; the code does not fake exact word boxes. Position sorting uses only the boxes, not the human-made item/group information.
 
-下载可能需要几分钟及数 GB 云端磁盘。WildReceipt 压缩包自带 test.txt，但代码从不读取它。
-精确图像重复会被移除，优先保留验证集；近似照片不由此自动保证去重。
+Downloading may take several minutes and several GB of cloud disk. The WildReceipt archive includes test.txt, but the code never reads it.
+Exact duplicate images are removed, keeping the validation copy first; this does not guarantee that near-duplicate photos are removed.
 
-WildReceipt 的尺寸元数据可能与实际图片不同。代码以解码图片的尺寸归一化原始像素框，
-记录差异，不因尺寸不等就中止，也不推测旋转或缩放。仅允许很小的边界裁剪；
-明显越界或无效的框会使该公开训练样本进入审计隔离列表。隔离超过 5% 时暂停，要求先检查数据。
-审计保存在 `data/wildreceipt_geometry_audit.json`，并随报告导出。
+The size metadata of WildReceipt may differ from the actual image. The code normalizes the original pixel boxes by the size of the decoded image,
+records the difference, does not stop just because the sizes differ, and does not guess a rotation or scale. Only very small border clipping is allowed;
+boxes that are clearly out of range or invalid put that public training sample on an audit quarantine list. If more than 5% are quarantined, the run pauses and asks for the data to be checked first.
+The audit is saved to `data/wildreceipt_geometry_audit.json` and exported with the reports.
 
-CORD 的 Parquet 图片可能是 PIL 对象，也可能是 `{"bytes": ..., "path": ...}` 字典。
-这里显式解码内嵌图片字节，兼容这两种返回方式，并保留与标注一致的原始像素方向。
-已下载的 Parquet 和完整的图片缓存会在同一运行时中复用。
+CORD's Parquet images may be PIL objects or `{"bytes": ..., "path": ...}` dictionaries.
+The embedded image bytes are decoded explicitly here, which supports both return types and keeps the original pixel orientation that matches the annotations.
+Downloaded Parquet files and the complete image cache are reused within the same runtime.
 
-实际标签使用 `sub_total.subtotal_price` 等名称；映射也兼容文档里的 `subtotal.*` 拼法。
-`menu.sub_nm` 与层级式 `menu.sub.nm` 会归一到相同的子商品字段。解码图片前先扫描全部
-train / validation 的文字标注，保存 `cord_schema_audit.json`，一次检查所有标签。
-未知类别不会被自动猜成 O；如果数据源未来增加类别，预检会一次列出全部缺失映射。
+The actual labels use names such as `sub_total.subtotal_price`; the mapping also accepts the `subtotal.*` spelling from the documentation.
+`menu.sub_nm` and the nested `menu.sub.nm` are normalized to the same sub-item field. Before decoding images, all
+train / validation text annotations are scanned and `cord_schema_audit.json` is saved, so every label is checked at once.
+Unknown classes are never guessed to be O; if the data source adds classes later, this check lists all missing mappings at once.
 """)
 code('''
 train_records, val_records, provenance = load_public_data(
@@ -244,7 +244,7 @@ manifest = {split: [{"id": r["id"], "source": r["source"], "image_sha256": r["im
             for split, records in (("train", train_records), ("validation", val_records))}
 if RESUME_FROM_CHECKPOINT:
     previous_manifest = json.loads((REPORT_DIR / "split_manifest.json").read_text())
-    assert previous_manifest == manifest, "续训数据划分变化，请使用新的 RUN_NAME。"
+    assert previous_manifest == manifest, "The data split changed since the original run; use a new RUN_NAME."
 dump_json(REPORT_DIR / "split_manifest.json", manifest)
 
 from collections import Counter
@@ -261,15 +261,15 @@ coverage = pd.DataFrame(coverage_rows)
 coverage.to_csv(REPORT_DIR / "label_coverage.csv", index=False)
 display(coverage.pivot_table(index="label", columns=["split", "source"], values="word_count", fill_value=0))
 train_counts = Counter(label for r in train_records for label in r["labels"])
-print("本次训练没有正例的字段:", [name for i, name in ID2LABEL.items() if i and not train_counts[i]])
-print("精确重复移除数:", len(duplicate_audit))
+print("Fields without positive examples in this training run:", [name for i, name in ID2LABEL.items() if i and not train_counts[i]])
+print("Exact duplicates removed:", len(duplicate_audit))
 ''')
 
 md("""
-## 5. 查看训练标注，检查框和标签
+## 5. Look at the training annotations and check boxes and labels
 
-先检查下面的叠加图及文字表。颜色只区分字段，不表示预测。
-这一步用于发现坐标或映射错误；如有问题应先修复再训练。
+First check the overlay images and the text table below. Colors only separate the fields and do not show predictions.
+This step is for finding coordinate or mapping errors; fix any problem before training.
 """)
 code('''
 from PIL import Image, ImageDraw
@@ -304,11 +304,11 @@ for source in sorted({r["source"] for r in train_records}):
 ''')
 
 md("""
-## 6. 加载预训练模型并建立长小票窗口
+## 6. Load the pretrained model and build windows for long receipts
 
-下载的是预训练 base 模型；新字段分类头随机初始化的提示是正常现象。
-窗口按全局词 ID 合并，同一个词只在一个拥有最多上下文的窗口参与损失和计分。
-重复购买保留不同 ID，不按文字去重。词被切到窗口边界时，其后半段不会被误标为新词。
+The download is the pretrained base model; the notice that the new field classification head is randomly initialized is normal.
+Windows are merged by global word ID, and each word counts in the loss and score only in the window that gives it the most context.
+Repeated purchases keep different IDs and are not deduplicated by text. When a word is cut at a window border, its second half is not mislabeled as a new word.
 """)
 code('''
 from huggingface_hub import HfApi
@@ -321,11 +321,11 @@ model = LayoutLMv3ForTokenClassification.from_pretrained(
 model.to("cuda")
 train_dataset = ReceiptWindows(train_records, processor, MAX_LENGTH, STRIDE, training=True)
 val_dataset = ReceiptWindows(val_records, processor, MAX_LENGTH, STRIDE, training=False)
-print("训练 / 验证窗口数:", len(train_dataset), len(val_dataset))
-print("训练中丢弃无监督窗口数:", train_dataset.dropped_unlabeled_windows)
+print("Training / validation windows:", len(train_dataset), len(val_dataset))
+print("Unsupervised windows dropped from training:", train_dataset.dropped_unlabeled_windows)
 assert sum(sum(y != -100 for y in w["labels"]) for w in val_dataset.windows) == sum(
     sum(y != -100 for y in r["labels"]) for r in val_records
-), "验证词不能因窗口重叠重复计分"
+), "Validation words must not be scored twice because of overlapping windows"
 
 run_config = {
     "requested": requested_config,
@@ -342,14 +342,14 @@ dump_json(REPORT_DIR / "run_config.json", run_config)
     subprocess.check_output([sys.executable, "-m", "pip", "freeze"], text=True), encoding="utf-8"
 )
 
-# 先做一次前向/反向检查，不更新权重。
+# Run one forward/backward check first, without updating the weights.
 batch = {k: v.to("cuda") for k, v in default_data_collator([train_dataset[0]]).items()}
 model.train()
 with torch.autocast(device_type="cuda", dtype=torch.float16):
     check_loss = model(**batch).loss
-assert torch.isfinite(check_loss), "非有限 loss，先检查训练标签和输入"
+assert torch.isfinite(check_loss), "Non-finite loss; check the training labels and inputs first"
 check_loss.backward()
-print("前向/反向通过，初始 loss:", float(check_loss.detach()))
+print("Forward/backward pass OK, initial loss:", float(check_loss.detach()))
 model.zero_grad(set_to_none=True)
 del batch, check_loss
 gc.collect()
@@ -358,14 +358,14 @@ set_seed(SEED)
 ''')
 
 md("""
-## 7. 训练并选择公开验证集上最好的 checkpoint
+## 7. Train and choose the best checkpoint on the public validation set
 
-选模指标为 **field micro-F1（排除 O 标签，忽略 -100）**。这是词级字段分类指标，
-**不是 proposal 中按“商品名＋精确金额”匹配的 item F1**。公开训练阶段先用此指标，
-后续自采开发集适配应增加 item 解码与 item-F1 选模。
+The selection metric is **field micro-F1 (without the O label, ignoring -100)**. This is a word-level field classification metric,
+**not the item F1 in the proposal, which matches "item name + exact amount"**. It is used first during public training;
+later adaptation on the self-collected development set should add item decoding and model selection by item F1.
 
-FP16＋batch 1 适合 T4 的内存预算。如果仍 OOM，先重启释放旧模型；再把 `MAX_LENGTH=384, STRIDE=96`
-并换一个 RUN_NAME 重新建立窗口。不要只把梯度累积调大来试图解决单批次 OOM。
+FP16 + batch 1 fits the memory budget of a T4. If it still runs out of memory, restart first to release the old model; then set `MAX_LENGTH=384, STRIDE=96`
+and use a new RUN_NAME to rebuild the windows. Raising gradient accumulation alone does not fix an out-of-memory error on a single batch.
 """)
 code('''
 def compute_metrics(evaluation):
@@ -374,11 +374,11 @@ def compute_metrics(evaluation):
 def compact_logits(logits, labels):
     if isinstance(logits, tuple):
         logits = logits[0]
-    return logits.argmax(dim=-1)  # 不在 CPU 累积所有浮点 logits
+    return logits.argmax(dim=-1)  # Do not accumulate all floating-point logits on the CPU
 
 class ReceiptTrainer(Trainer):
     def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
-        # 验证时保留全未知窗口用于完整推理，防止 all -100 的 CE 产生 NaN。
+        # Keep windows with only unknown labels during validation for complete inference, and prevent NaN from the CE when everything is -100.
         if "labels" in inputs and not (inputs["labels"] != -100).any():
             outputs = model(**{k: v for k, v in inputs.items() if k != "labels"})
             loss = outputs.logits.sum() * 0.0
@@ -421,11 +421,11 @@ print("Best public-validation field micro-F1:", trainer.state.best_metric)
 ''')
 
 md("""
-## 8. 验证结果、按来源分析和窗口合并
+## 8. Validation results, analysis by source and window merging
 
-每个原始词只计分一次。报告包括各字段支持数、precision/recall/F1、混淆矩阵，以及 WildReceipt/CORD 分开统计。
-`field_macro_f1_fixed_schema` 包含所有非 O 字段，无正例字段按 0 计；请同时看支持数。
-这不是 12 类消费分类，也不是完整项目的最终测试。不要拿这里的数替代自采评估。
+Each original word is scored once. The report includes the support, precision/recall/F1 of each field, the confusion matrix, and separate statistics for WildReceipt/CORD.
+`field_macro_f1_fixed_schema` includes all non-O fields, and fields without positive examples count as 0; look at the support as well.
+This is not the 12-category spending classification and not the final test of the whole project. Do not use these numbers in place of the self-collected evaluation.
 """)
 code('''
 from sklearn.metrics import classification_report, confusion_matrix
@@ -490,10 +490,10 @@ plt.show()
 ''')
 
 md("""
-## 9. 看一张公开验证小票的实际预测
+## 9. Look at actual predictions on a public validation receipt
 
-下面用的是数据集文字/框，不是现场 OCR；用于检查字段预测。这里只显示前 80 个词，
-完整预测保存在报告 JSON 中，不会因显示长度限制而删掉长小票尾部。
+The text/boxes below come from the dataset, not from live OCR; they are for checking field predictions. Only the first 80 words are shown here.
+The full predictions are saved in the report JSON, and the end of long receipts is not removed because of the display limit.
 """)
 code('''
 example_index = 0
@@ -507,16 +507,16 @@ display(pd.DataFrame({
 ''')
 
 md("""
-## 10. 导出最佳模型、processor 和可复用推理函数
+## 10. Export the best model, processor and reusable inference function
 
-ZIP 中的 `model/` 可直接 `from_pretrained(本地目录)` 加载，包含 safetensors、config、词表和预处理配置。
-`receipt_layoutlmv3.py` 提供 `predict_ocr_words`，输入图片以及同一坐标系的 OCR 文字/框。
-输出是带字段、框和置信度的词；商品金额配对和 DistilBERT 分类还要在下一阶段实现。
+`model/` in the ZIP can be loaded directly with `from_pretrained(local directory)` and contains the safetensors, config, vocabulary and preprocessing configuration.
+`receipt_layoutlmv3.py` provides `predict_ocr_words`, which takes an image and OCR text/boxes in the same coordinate system.
+The output is words with fields, boxes and confidence; item and amount pairing and DistilBERT classification are implemented in the next stage.
 """)
 code('''
 MODEL_DIR = EXPORT_DIR / "model"
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
-trainer.save_model(str(MODEL_DIR))  # load_best_model_at_end=True，因此是验证集最优模型
+trainer.save_model(str(MODEL_DIR))  # load_best_model_at_end=True, so this is the best model on the validation set
 processor.save_pretrained(str(MODEL_DIR))
 shutil.copy2("/content/receipt_layoutlmv3.py", EXPORT_DIR / "receipt_layoutlmv3.py")
 shutil.copytree(REPORT_DIR, EXPORT_DIR / "reports", dirs_exist_ok=True)
@@ -549,7 +549,7 @@ No claim is made that public-data metrics generalize to the team's own receipts.
 """
 (EXPORT_DIR / "SOURCES_AND_SCOPE.txt").write_text(source_notes, encoding="utf-8")
 
-# 确认导出模型可离线重新加载；不发起新的模型下载。
+# Check that the exported model can be reloaded offline, without starting a new model download.
 reloaded_processor = AutoProcessor.from_pretrained(MODEL_DIR, apply_ocr=False, local_files_only=True)
 reloaded_model = LayoutLMv3ForTokenClassification.from_pretrained(
     MODEL_DIR, local_files_only=True, use_safetensors=True
@@ -560,14 +560,14 @@ for key, value in model.classifier.state_dict().items():
     assert torch.equal(value.detach().cpu(), reloaded_model.classifier.state_dict()[key])
 del reloaded_model, reloaded_processor
 gc.collect()
-print("离线重新加载检查通过:", MODEL_DIR)
+print("Offline reload check passed:", MODEL_DIR)
 ''')
 
 md("""
-## 11. 下载 ZIP
+## 11. Download the ZIP
 
-模型下载完成后保留原 ZIP。没有开启 Drive 时，Colab 断线可能丢失 `/content` 下的文件。
-如果浏览器未自动开始下载，可点击输出链接或在 Colab 左侧 Files 中手动下载 ZIP。
+Keep the original ZIP after the model is downloaded. If Drive is not turned on, files under `/content` may be lost when Colab disconnects.
+If the browser does not start the download automatically, click the output link or download the ZIP by hand from Files on the left side of Colab.
 """)
 code('''
 archive_name = RUN_NAME + ("_SMOKE_ONLY" if SMOKE_TEST else "") + "_model"
@@ -575,7 +575,7 @@ ZIP_PATH = Path(shutil.make_archive(str(WORK_DIR / archive_name), "zip", root_di
 print("ZIP:", ZIP_PATH, "size (MiB):", round(ZIP_PATH.stat().st_size / 2**20, 1))
 if USE_GOOGLE_DRIVE:
     shutil.copy2(ZIP_PATH, RUN_DIR / ZIP_PATH.name)
-    print("Drive 中也已保存:", RUN_DIR / ZIP_PATH.name)
+    print("Also saved to Drive:", RUN_DIR / ZIP_PATH.name)
 from IPython.display import FileLink
 display(FileLink(str(ZIP_PATH)))
 from google.colab import files
@@ -583,9 +583,9 @@ files.download(str(ZIP_PATH))
 ''')
 
 md('''
-## 12. 下载后如何使用（示例，不会在 notebook 中自动执行）
+## 12. How to use it after downloading (example, not run automatically in the notebook)
 
-解压 ZIP，在该文件夹里运行：
+Unzip the ZIP and run in that folder:
 
 ```python
 import torch
@@ -596,30 +596,30 @@ processor = AutoProcessor.from_pretrained("model", apply_ocr=False, local_files_
 model = LayoutLMv3ForTokenClassification.from_pretrained("model", local_files_only=True)
 model.to("cuda" if torch.cuda.is_available() else "cpu")
 
-# words / boxes 来自你运行 PaddleOCR 的结果；以下仅为格式示例。
-# 必须使用 OCR 实际处理的那张图片及其坐标系，尤其注意旋转/去畸变。
+# words / boxes come from your own PaddleOCR run; the following only shows the format.
+# You must use the exact image that OCR processed and its coordinate system; watch out for rotation/unwarping in particular.
 words = ["WALMART", "GV WHL MLK 1GAL", "3.48"]
 boxes = [[20, 10, 180, 40], [20, 100, 200, 125], [260, 100, 310, 125]]
 predictions = predict_ocr_words(model, processor, "receipt.jpg", words, boxes, box_space="pixels")
 print(predictions)
 ```
 
-PaddleOCR 可能输出文字行框；本函数按空白拆词，并让词继承原框。若一个框混合商品名和价格，
-位置粒度仍不够精细，这是需要在自采开发集分析的误差来源。
-置信度是未校准 softmax 分数，不直接保证“90% 自动接受准确率”。
+PaddleOCR may output boxes for whole text lines; this function splits words at spaces and each word inherits the original box. If one box mixes an item name and a price,
+the position detail is still not fine enough; this is a source of error to analyze on the self-collected development set.
+The confidence is an uncalibrated softmax score and does not directly guarantee "90% accuracy for automatic acceptance".
 
-**下一阶段：**真实 OCR 对齐与少量自采训练数据适配 → 商品/价格配对 → DistilBERT 分类 → 自采测试集端到端评估。
-类别与字段不能混淆；`ITEM_PRICE_UNSPECIFIED` 需要结合上下文或人工确认后才能当作整行金额。
-金额转换还要处理数据来源的货币与小数格式，本 notebook 不把印尼金额误转为美元 cents。
+**Next stage:** align real OCR and adapt with a small amount of self-collected training data → item/price pairing → DistilBERT classification → end-to-end evaluation on the self-collected test set.
+Categories and fields must not be confused; `ITEM_PRICE_UNSPECIFIED` can be treated as a line amount only after considering the context or a manual confirmation.
+Amount conversion must also handle the currency and decimal format of the data source; this notebook does not convert Indonesian amounts to US cents by mistake.
 
-参考资料：
-- [WildReceipt 官方准备说明](https://mmocr.readthedocs.io/en/stable/user_guides/data_prepare/kie.html)
-- [WildReceipt 标签定义](https://github.com/open-mmlab/mmocr/blob/main/mmocr/datasets/wildreceipt_dataset.py)
-- [CORD 原始说明与字段定义](https://github.com/clovaai/cord)
-- [CORD v2 数据](https://huggingface.co/datasets/naver-clova-ix/cord-v2)
-- [CORD 已发布的 30 类标签配置（去掉 BIO 前缀）](https://huggingface.co/nielsr/layoutlmv3-finetuned-cord/raw/main/config.json)
-- [Hugging Face 图片对象与 bytes/path 存储](https://huggingface.co/docs/datasets/image_load)
-- [LayoutLMv3 模型](https://huggingface.co/microsoft/layoutlmv3-base)
+References:
+- [Official WildReceipt preparation guide](https://mmocr.readthedocs.io/en/stable/user_guides/data_prepare/kie.html)
+- [WildReceipt label definitions](https://github.com/open-mmlab/mmocr/blob/main/mmocr/datasets/wildreceipt_dataset.py)
+- [Original CORD description and field definitions](https://github.com/clovaai/cord)
+- [CORD v2 data](https://huggingface.co/datasets/naver-clova-ix/cord-v2)
+- [Published 30-class CORD label configuration (without the BIO prefixes)](https://huggingface.co/nielsr/layoutlmv3-finetuned-cord/raw/main/config.json)
+- [Hugging Face image objects and bytes/path storage](https://huggingface.co/docs/datasets/image_load)
+- [LayoutLMv3 model](https://huggingface.co/microsoft/layoutlmv3-base)
 - [Transformers 4.57.3 Trainer](https://huggingface.co/docs/transformers/v4.57.3/en/main_classes/trainer)
 ''')
 

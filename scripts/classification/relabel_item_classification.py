@@ -197,7 +197,7 @@ def main():
         a,b = [{key(r[field]) for r in out[s]} for s in SPLITS]
         assert not a & b,field
     labels = json.loads((BASE/"manifest.json").read_text(encoding="utf8"))["labels"]
-    labels["7"]["name"]="果汁、饮用水、汽水与酒水"
+    labels["7"]["name"]="Juice, drinking water, soda and alcohol"
     stats={}
     for s,rows in out.items():
         assert not blocked & {r["group"] for r in rows if r["source"]=="wildreceipt"}

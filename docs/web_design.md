@@ -1,133 +1,133 @@
-# Snap-and-Track 网页设计思路与步骤
+# Snap-and-Track web design: ideas and steps
 
-本文说明网页要解决什么问题、为什么这样划分界面、每个界面有哪些组件，以及建议的实现顺序。
+This document explains which problem the web page solves, why the screens are divided this way, which components each screen has, and the suggested order of implementation.
 
-## 1. 设计出发点
+## 1. Starting points
 
-网页的目标用一句话概括：**用户拍一张小票，得到一份可修改的分类账单，并能看到自己的消费去向。**
+The goal of the web page in one sentence: **the user photographs a receipt, gets an editable bill sorted by category, and can see where their money goes.**
 
-设计时依据三个事实：
+The design is based on three facts:
 
-1. **流程已经确定。** 后端是四个阶段：OCR → LayoutLMv3 字段识别 → 商品与金额配对 → DistilBERT 分到 12 类。网页只是把这条流程的输入和输出呈现出来，不需要另外设计业务逻辑。
-2. **模型会出错，而且不少。** 最终版分类器（v12）在 452 条真实小票商品上的准确率是 75.3%，每四件约有一件分错。所以网页不能只展示结果，必须让用户能快速发现并改正错误。这一点决定了结果页是整个网页的重心。
-3. **项目名有两半。** “Snap” 是识别，“Track” 是统计。只有识别没有统计，项目就只是一个识别器，所以统计页不能省。
+1. **The pipeline is already fixed.** The backend has four steps: OCR → LayoutLMv3 field recognition → pairing items with amounts → DistilBERT classification into 12 categories. The web page only presents the input and output of this pipeline and needs no extra business logic.
+2. **The models make mistakes, and quite a few.** The final classifier (v12) has 75.3% accuracy on 452 real receipt items, so about one item in four is wrong. The page cannot just show results; it must let users find and fix errors quickly. This makes the result page the center of the whole web app.
+3. **The project name has two halves.** "Snap" is recognition and "Track" is statistics. With recognition but no statistics, the project is only a recognizer, so the statistics page cannot be left out.
 
-由此得到三条设计原则：
+This leads to three design principles:
 
-- **每个界面只做一件事**，用户不需要学习就知道下一步做什么。
-- **结果可核对、可修改**：图片与识别结果并排显示，模型没把握的地方主动标出来。
-- **诚实展示模型能力**：置信度、已知弱项都展示出来，不把预测当成事实。
+- **Each screen does one thing**, so users know the next step without learning anything.
+- **Results can be checked and changed**: the image and the recognized results are shown side by side, and uncertain places are marked.
+- **Show honestly what the model can do**: confidence and known weak points are shown, and predictions are not presented as facts.
 
-## 2. 用户流程
+## 2. User flow
 
 ```text
-上传小票 ──> 等待处理 ──> 核对并修改结果 ──> 保存 ──> 查看统计
+Upload receipt ──> Wait for processing ──> Check and edit results ──> Save ──> View statistics
                                               │
-                                              └──> 历史记录（可重新编辑）
+                                              └──> History (can be edited again)
 ```
 
-主路径只有四步。历史记录和模型说明是旁支，不在主路径上。
+The main path has only four steps. History and the model page are side branches, not part of the main path.
 
-## 3. 界面与组件
+## 3. Screens and components
 
-共 5 个界面。前 4 个面向使用者，第 5 个面向课程展示。
+There are 5 screens. The first 4 are for users and the 5th is for the course presentation.
 
-### 3.1 上传页（首页）
+### 3.1 Upload page (home)
 
-用户只做一件事：交一张小票。
+The user does one thing: hand in a receipt.
 
-| 组件 | 说明 |
+| Component | Description |
 | --- | --- |
-| 上传区 | 拖拽或选择文件；手机端直接调用相机。支持 JPG、PNG、HEIC、PDF |
-| 示例小票按钮 | 两三张内置样例，演示时不用现场拍照 |
-| 处理进度条 | 分步显示“OCR → 字段识别 → 商品分类”，让等待有反馈 |
-| 最近记录 | 最近几张小票的缩略图、店名、日期、总额，点击进入结果页 |
+| Upload area | Drag in or choose a file; on a phone it opens the camera directly. Supports JPG, PNG, HEIC and PDF |
+| Sample receipt button | Two or three built-in samples, so a demo does not need a live photo |
+| Progress bar | Shows "OCR → field recognition → item classification" step by step, so waiting users get feedback |
+| Recent records | Thumbnail, store name, date and total of the latest receipts; click to open the result page |
 
-### 3.2 识别结果页（最重要）
+### 3.2 Result page (most important)
 
-左右分栏：左边是小票图片，右边是可编辑的结果。
+Two columns: the receipt image on the left and the editable results on the right.
 
-**左栏：小票图片**
+**Left column: receipt image**
 
-| 组件 | 说明 |
+| Component | Description |
 | --- | --- |
-| 图片查看器 | 可缩放、拖动 |
-| 识别框叠加层 | 在图上画出各字段的位置框，效果同现有的 `field_boxes.png` |
-| 双向高亮 | 点图上的框，右侧对应行高亮；点右侧的行，图上对应框高亮 |
+| Image viewer | Can be zoomed and dragged |
+| Recognition box overlay | Draws the position box of each field on the image, like the existing `field_boxes.png` |
+| Two-way highlighting | Clicking a box in the image highlights the matching row on the right; clicking a row highlights the matching box |
 
-**右栏：识别结果**
+**Right column: recognized results**
 
-| 组件 | 说明 |
+| Component | Description |
 | --- | --- |
-| 小票信息 | 店名、日期、小计、税、总额，均可编辑 |
-| 商品表格 | 每行：商品名（OCR 原文，可编辑）、金额、类别下拉框、置信度标记 |
-| 低置信度提示 | 置信度低的行标黄并排在前面，引导用户优先检查 |
-| 金额核对提示 | 商品金额之和与小票小计是否一致，不一致时提示 |
-| 行操作 | 增加、删除商品行 |
-| 确认保存按钮 | 保存后进入统计或历史 |
+| Receipt information | Store name, date, subtotal, tax and total, all editable |
+| Item table | Each row: item name (original OCR text, editable), amount, category dropdown, confidence mark |
+| Low confidence notice | Rows with low confidence are marked yellow and placed first, so users check them first |
+| Amount check notice | Whether the sum of the item amounts matches the receipt subtotal; shows a notice if not |
+| Row actions | Add and delete item rows |
+| Confirm and save button | After saving, go to statistics or history |
 
-类别下拉框默认选中模型的预测。用户改过的类别要单独存下来，这些修改可以作为后续的训练数据。
+The category dropdown selects the model's prediction by default. Categories changed by the user are stored separately and can serve as later training data.
 
-### 3.3 消费统计页
+### 3.3 Spending statistics page
 
-| 组件 | 说明 |
+| Component | Description |
 | --- | --- |
-| 时间范围选择 | 本周、本月、自定义 |
-| 汇总卡片 | 总支出、小票数、支出最多的类别 |
-| 类别占比图 | 12 类的金额占比。类别多，用横向条形图，不用饼图 |
-| 趋势图 | 按周或月的支出，可按类别筛选 |
-| 明细表 | 点击某个类别，列出其下所有商品和所属小票 |
+| Time range | This week, this month, custom |
+| Summary cards | Total spending, number of receipts, category with the most spending |
+| Category share chart | Share of spending in the 12 categories. With this many categories, use a horizontal bar chart, not a pie chart |
+| Trend chart | Spending by week or month, can be filtered by category |
+| Detail table | Click a category to list all its items and the receipts they belong to |
 
-### 3.4 历史记录页
+### 3.4 History page
 
-| 组件 | 说明 |
+| Component | Description |
 | --- | --- |
-| 小票列表 | 缩略图、店名、日期、总额、商品数、是否已人工确认 |
-| 搜索与筛选 | 按店名、日期、类别 |
-| 操作 | 查看、重新编辑、删除、导出 CSV |
+| Receipt list | Thumbnail, store name, date, total, number of items, whether a person confirmed it |
+| Search and filter | By store name, date and category |
+| Actions | View, edit again, delete, export CSV |
 
-### 3.5 模型说明页
+### 3.5 Model page
 
-| 组件 | 说明 |
+| Component | Description |
 | --- | --- |
-| 流程图 | 四个阶段各做什么 |
-| 指标 | LayoutLMv3 的字段 F1；分类器在真实小票上的准确率、各类别结果、混淆矩阵 |
-| 版本对比 | 基线 v5 → 补充数据 v11 → 加入店名 v12，真实小票准确率 69.2% → 73.5% → 75.3%，说明见 [experiment_summary.md](experiment_summary.md) |
-| 已知局限 | 面包谷物（N06）、甜点（N07）、包装食品（N08）和调味品（N10）较弱 |
+| Flow chart | What each of the four steps does |
+| Metrics | Field F1 of LayoutLMv3; accuracy of the classifier on real receipts, results per category, confusion matrix |
+| Version comparison | Baseline v5 → added data v11 → added store name v12, accuracy on real receipts 69.2% → 73.5% → 75.3%; see [experiment_summary.md](experiment_summary.md) |
+| Known limitations | Bread and grains (N06), desserts (N07), packaged food (N08) and condiments (N10) are weaker |
 
-## 4. 12 个类别
+## 4. The 12 categories
 
-类别下拉框和统计图都用这 12 类。完整名称较长，界面上建议用短名，鼠标悬停时显示完整定义。定义见 [label_scheme_v4.md](label_scheme_v4.md)，英文名见 [backend_design.md](backend_design.md)。
+The category dropdown and the charts all use these 12 categories. The full names are long, so short names are suggested in the interface, with the full definition shown on hover. See [label_scheme_v4.md](label_scheme_v4.md) for the definitions and [backend_design.md](backend_design.md) for the English names.
 
-| 编号 | 完整名称 | 建议短名 |
+| ID | Full name | Suggested short name |
 | --- | --- | --- |
-| N01 | 新鲜水果 | 水果 |
-| N02 | 新鲜蔬菜 | 蔬菜 |
-| N03 | 冷冻蔬菜 | 冷冻蔬菜 |
-| N04 | 肉禽水产 | 肉禽水产 |
-| N05 | 乳制品、鸡蛋与豆腐 | 乳蛋豆腐 |
-| N06 | 面包、谷物与粮食 | 面包粮食 |
-| N07 | 甜点、糖果与冰淇淋 | 甜点糖果 |
-| N08 | 方便面、面食、罐头（含鱼罐头）与零食 | 包装食品 |
-| N09 | 饮料（含酒类） | 饮料 |
-| N10 | 调味品、酱料与食用油 | 调味品 |
-| N11 | 熟食与餐食 | 熟食餐食 |
-| N12 | 非食品 | 非食品 |
+| N01 | Fresh fruit | Fruit |
+| N02 | Fresh vegetables | Vegetables |
+| N03 | Frozen vegetables | Frozen vegetables |
+| N04 | Meat, poultry and seafood | Meat & seafood |
+| N05 | Dairy, eggs and tofu | Dairy, eggs & tofu |
+| N06 | Bread, cereal and grains | Bread & grains |
+| N07 | Desserts, candy and ice cream | Desserts & candy |
+| N08 | Instant noodles, pasta, canned food (including canned fish) and snacks | Packaged food |
+| N09 | Drinks (including alcohol) | Drinks |
+| N10 | Condiments, sauces and cooking oil | Condiments |
+| N11 | Prepared food and meals | Prepared meals |
+| N12 | Non-food | Non-food |
 
-## 5. 实现步骤
+## 5. Implementation steps
 
-按依赖关系排序，每一步完成后都能独立演示。
+The steps are ordered by dependency, and each one can be demonstrated on its own when finished.
 
-### 第 1 步：确认后端能给出什么
+### Step 1: confirm what the backend can provide
 
-动手做界面之前先确认两件事，它们决定界面能做到什么程度：
+Before building the screens, confirm two things that decide how far the interface can go:
 
-- **商品与金额配对是否可用。** `main` 分支上已有配对代码，但目前大部分商品配不到金额，见 [backend_design.md](backend_design.md) 第 5 节。结果页的金额列和整个统计页都依赖它。
-- **一张小票的处理耗时。** 耗时决定上传后是直接等待还是需要后台任务加轮询。
+- **Whether pairing items with amounts is usable.** The `main` branch already has pairing code, but most items currently get no amount; see section 5 of [backend_design.md](backend_design.md). The amount column on the result page and the whole statistics page depend on it.
+- **How long one receipt takes to process.** This decides whether users simply wait after uploading or a background job with polling is needed.
 
-### 第 2 步：定义一张小票的数据结构
+### Step 2: define the data structure of a receipt
 
-前后端先约定好一份 JSON，后面所有界面都围绕它。建议包含：
+The frontend and backend first agree on one JSON, and all later screens are built around it. It should include:
 
 ```json
 {
@@ -152,52 +152,52 @@
 }
 ```
 
-`predicted_category` 和 `final_category` 要分开存：前者是模型的输出，后者是用户确认后的结果。两者不同的行就是模型的错误记录。
+`predicted_category` and `final_category` are stored separately: the first is the model output and the second is the result confirmed by the user. Rows where they differ are a record of model errors.
 
-### 第 3 步：把流程包成一个接口
+### Step 3: wrap the pipeline in one API endpoint
 
-后端提供一个“输入图片，输出上面那份 JSON”的接口，内部依次调用 OCR、LayoutLMv3、配对和分类器。再加上保存、读取、列表、删除四个接口，供结果页和历史页使用。
+The backend provides an endpoint that takes an image and returns the JSON above, calling OCR, LayoutLMv3, pairing and the classifier in turn. Add four more endpoints for save, read, list and delete, used by the result and history pages.
 
-### 第 4 步：做上传页和结果页
+### Step 4: build the upload page and the result page
 
-这两页完成后就能完整演示“拍照到分类”的主流程。顺序建议：
+With these two pages, the main flow from photo to categories can be demonstrated in full. Suggested order:
 
-1. 上传并显示返回的商品表格（先不做图片联动）。
-2. 类别下拉框、编辑、保存。
-3. 低置信度标黄和排序。
-4. 图片上的识别框和双向高亮。
+1. Upload and show the returned item table (without linking to the image yet).
+2. Category dropdown, editing and saving.
+3. Yellow marking and sorting for low confidence.
+4. Recognition boxes on the image and two-way highlighting.
 
-### 第 5 步：做统计页
+### Step 5: build the statistics page
 
-依赖已保存的小票数据。先做汇总卡片和类别占比图，再做趋势图和明细表。开发时可以把现有的 154 页测试小票导入作为演示数据。
+This depends on saved receipt data. Build the summary cards and category share chart first, then the trend chart and detail table. During development, the existing 154 test receipt pages can be imported as demo data.
 
-### 第 6 步：做历史记录页
+### Step 6: build the history page
 
-列表、筛选、重新编辑、删除、导出。重新编辑直接复用结果页。
+List, filter, edit again, delete and export. Editing again reuses the result page.
 
-### 第 7 步：做模型说明页
+### Step 7: build the model page
 
-静态页面，内容来自 `results/` 下已有的指标和图表。
+A static page, with content from the existing metrics and charts in `results/`.
 
-### 第 8 步：真实小票试用
+### Step 8: try it with real receipts
 
-用几张没参与过开发的小票从头到尾走一遍，重点看三件事：等待时间是否可接受、错误是否容易被发现、改一个类别需要几次点击。
+Go through the whole flow with a few receipts that were not used in development and look at three things: whether the waiting time is acceptable, whether errors are easy to notice, and how many clicks it takes to change a category.
 
-## 6. 优先级
+## 6. Priorities
 
-时间紧张时按此顺序取舍：
+If time is short, work in this order:
 
-1. 结果页
-2. 上传页
-3. 统计页
-4. 历史记录页
-5. 模型说明页
+1. Result page
+2. Upload page
+3. Statistics page
+4. History page
+5. Model page
 
-前两页构成最小可演示版本；加上统计页，项目名的两半就都有了。
+The first two pages form the smallest version that can be demonstrated; with the statistics page, both halves of the project name are covered.
 
-## 7. 待确认的问题
+## 7. Open questions
 
-- 商品与金额配对的完成情况（影响金额列和统计页）。
-- 是否需要多用户和登录。课程演示可以不做，用单用户本地存储即可。
-- 部署方式：模型在本地还是服务器上运行，是否需要 GPU。
-- 界面语言：小票是英文的，界面用中文还是英文。
+- How complete the pairing of items with amounts is (affects the amount column and the statistics page).
+- Whether multiple users and login are needed. A course demo can do without them and use local storage for a single user.
+- Deployment: whether the models run locally or on a server, and whether a GPU is needed.
+- Interface language: the receipts are in English; should the interface be in Chinese or English?

@@ -2,51 +2,51 @@
   "labels": {
     "0": {
       "category_id": "N01",
-      "name": "新鲜水果"
+      "name": "Fresh fruit"
     },
     "1": {
       "category_id": "N02",
-      "name": "新鲜蔬菜"
+      "name": "Fresh vegetables"
     },
     "2": {
       "category_id": "N03",
-      "name": "冷冻蔬菜"
+      "name": "Frozen vegetables"
     },
     "3": {
       "category_id": "N04",
-      "name": "肉禽水产"
+      "name": "Meat, poultry and seafood"
     },
     "4": {
       "category_id": "N05",
-      "name": "乳制品、鸡蛋与豆腐"
+      "name": "Dairy, eggs and tofu"
     },
     "5": {
       "category_id": "N06",
-      "name": "面包、谷物与粮食"
+      "name": "Bread, cereal and grains"
     },
     "6": {
       "category_id": "N07",
-      "name": "甜点、糖果与冰淇淋"
+      "name": "Desserts, candy and ice cream"
     },
     "7": {
       "category_id": "N08",
-      "name": "方便面、面食、罐头与零食"
+      "name": "Instant noodles, pasta, canned food and snacks"
     },
     "8": {
       "category_id": "N09",
-      "name": "饮料"
+      "name": "Drinks"
     },
     "9": {
       "category_id": "N10",
-      "name": "调味品、酱料与食用油"
+      "name": "Condiments, sauces and cooking oil"
     },
     "10": {
       "category_id": "N11",
-      "name": "熟食与餐食"
+      "name": "Prepared food and meals"
     },
     "11": {
       "category_id": "N12",
-      "name": "非食品"
+      "name": "Non-food"
     }
   },
   "off_revision": "ad4fac0b6fe881a333e5984388f4bbfb08fa4efa",

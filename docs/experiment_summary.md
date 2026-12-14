@@ -1,212 +1,212 @@
-# 商品分类实验总结与最终方法
+# Item classification: experiment summary and final method
 
-## 1. 结论
+## 1. Conclusion
 
-最终版本是 **v12**：DistilBERT 读取“商品名 + 店名”，预测之后再用价格、品牌词典和小票上下文修正结果。
+The final version is **v12**: DistilBERT reads "item name + store name", and after prediction, price, a brand dictionary and receipt context correct the result.
 
-基线和最终方法使用相同的输入（商品名 + 店名）和相同的训练数据，在 452 条真实小票商品上比较：
+The baselines and the final method use the same input (item name + store name) and the same training data. They are compared on 452 real receipt items:
 
-| 方法 | 准确率 | Macro-F1 |
+| Method | Accuracy | Macro-F1 |
 |---|---:|---:|
-| 基线：TF-IDF + 逻辑回归 | 64.2% | 0.574 |
-| v12，仅模型 | 71.5% | 0.668 |
-| **v12，加预测后修正（最终方法）** | **75.3%** | **0.706** |
-| 对照：最终方法去掉店名 | 72.5% | 0.703 |
+| Baseline: TF-IDF + logistic regression | 64.2% | 0.574 |
+| v12, model only | 71.5% | 0.668 |
+| **v12 with corrections after prediction (final method)** | **75.3%** | **0.706** |
+| Control: final method without the store name | 72.5% | 0.703 |
 
-v12 的成绩是 3 个随机种子的平均。最终方法比基线高 11.1 个百分点（95% 置信区间 [+6.3, +15.9]）。
+The v12 scores are the mean of 3 random seeds. The final method is 11.1 percentage points above the baseline (95% confidence interval [+6.3, +15.9]).
 
-**引用 75.3% 时要一并说明版本是怎么选的。** 训练 v12 之前定下的规则是：在验证集上比 v11 高至少 1 个百分点才采用。v12 只高 0.2 个百分点，没有达到。它在测试集上高 1.8 个百分点，项目组看到这个结果后决定采用 v12，所以 75.3% 略偏乐观。按事先规则选出的是 v11，成绩为 73.5%，Macro-F1 0.704。
+**When quoting 75.3%, also explain how the version was chosen.** The rule set before training v12 was to adopt it only if it beat v11 by at least 1 percentage point on the validation set. v12 was only 0.2 points higher and did not meet the rule. It was 1.8 points higher on the test set, and the team decided to adopt v12 after seeing that result, so 75.3% is slightly optimistic. The version chosen by the rule set in advance is v11, with 73.5% and Macro-F1 0.704.
 
-## 2. 任务与数据
+## 2. Task and data
 
-**任务：** 把小票上的一行商品（如 `GV CUT OKRA`）分到 12 类。类别定义见 [label_scheme_v4.md](label_scheme_v4.md)。
+**Task:** assign one item line on a receipt (such as `GV CUT OKRA`) to one of 12 categories. See [label_scheme_v4.md](label_scheme_v4.md) for the definitions.
 
-| | 条数 | 用途 |
+| | Rows | Purpose |
 |---|---:|---|
-| 训练集 | 49,294 | 训练模型，统计价格规律 |
-| 验证集 | 1,276（557 条来自真实小票，719 条来自商品目录） | 选训练轮次、比较版本 |
-| 测试集 | 452（143 页自己收集的小票） | 报告成绩 |
+| Training set | 49,294 | Train the model and collect price statistics |
+| Validation set | 1,276 (557 from real receipts, 719 from product catalogs) | Choose the training epoch and compare versions |
+| Test set | 452 (143 self-collected receipt pages) | Report scores |
 
-以上是 v11 和 v12 的数据。同一张小票的商品只出现在训练集或验证集的其中一个。
+This is the data for v11 and v12. Items from the same receipt appear in only one of the training and validation sets.
 
-**标签怎么来的：** Open Food Facts 按商品目录的分类转换；lxe 的标签由其作者用大语言模型标注，我们再映射到 12 类。后来补充的 WildReceipt 商品（超市 572 条、亚洲餐馆等 246 条）由 AI 助手逐条标注，尚未经过全面的人工复核。测试集中有争议的商品由人工裁定，见 `runs/paddle_layout_20261209_202137_053ddb/receipt154_review_60.md`。
+**Where the labels come from:** Open Food Facts labels are converted from its catalog categories; the lxe labels were made by its author with a large language model, and we mapped them to the 12 categories. The WildReceipt items added later (572 from supermarkets, 246 from Asian restaurants and others) were labeled one by one by an AI assistant and have not had a full human review. Disputed items in the test set were decided by a person; see `runs/paddle_layout_20261209_202137_053ddb/receipt154_review_60.md`.
 
-**训练集的四个来源（v12）：**
+**The four sources of the training set (v12):**
 
-| 来源 | 行数 | 内容 |
+| Source | Rows | Content |
 |---|---:|---|
-| [lxe/receipt-line-items-taxonomy](https://huggingface.co/datasets/lxe/receipt-line-items-taxonomy)（MIT） | 27,320 | 真实小票行 3,204 条，其余为合成的小票缩写 |
-| Open Food Facts | 15,336 | 商品目录名称，加上模仿小票写法的副本 |
-| WildReceipt | 4,984 | 真实小票商品，加上副本 |
-| [lxe/receipt-household-lines-odbl](https://huggingface.co/datasets/lxe/receipt-household-lines-odbl)（ODbL） | 1,654 | 合成的小票缩写 |
+| [lxe/receipt-line-items-taxonomy](https://huggingface.co/datasets/lxe/receipt-line-items-taxonomy) (MIT) | 27,320 | 3,204 real receipt lines; the rest are synthetic receipt abbreviations |
+| Open Food Facts | 15,336 | Product catalog names, plus copies that imitate receipt style |
+| WildReceipt | 4,984 | Real receipt items, plus copies |
+| [lxe/receipt-household-lines-odbl](https://huggingface.co/datasets/lxe/receipt-household-lines-odbl) (ODbL) | 1,654 | Synthetic receipt abbreviations |
 
-“模仿小票写法的副本”指对商品名做缩写、截断、加入识别错误，例如把 `Just Juice Pineapple` 变成 `GV JUST JU1CE PNPPL`。
+"Copies that imitate receipt style" are item names that were abbreviated, truncated or given recognition errors, for example turning `Just Juice Pineapple` into `GV JUST JU1CE PNPPL`.
 
-## 3. 实验怎么进行
+## 3. How the experiments were run
 
-### 3.1 基线
+### 3.1 Baselines
 
-三个基线都用 v12 的训练集训练，测试时输入 `商品名 [SEP] 店名`，不使用价格、品牌词典和小票上下文：
+All three baselines are trained on the v12 training set and tested with the input `item name [SEP] store name`. They do not use price, the brand dictionary or receipt context:
 
-- **查表：** 在训练集中找完全相同的文字，找不到时判为最多的一类（熟食与餐食）。
-- **SBERT + 逻辑回归：** 用 `all-MiniLM-L6-v2` 把文字转成向量，再分类。
-- **TF-IDF + 逻辑回归：** 按单词和相邻两个单词的频率分类。
+- **Lookup:** finds identical text in the training set; if there is none, it predicts the largest category (prepared food and meals).
+- **SBERT + logistic regression:** turns the text into a vector with `all-MiniLM-L6-v2`, then classifies it.
+- **TF-IDF + logistic regression:** classifies by the frequency of single words and pairs of adjacent words.
 
-### 3.2 DistilBERT 各版本
+### 3.2 DistilBERT versions
 
-所有版本用同一套训练设置，只改变数据或输入：
+All versions use the same training settings; only the data or the input changes:
 
-- 基础模型 `distilbert-base-uncased`，4 轮，学习率 2e-5，batch 16，梯度累积 2，最长 96 个 token。
-- 损失按类别频率加权，减轻类别不均衡。
-- 每轮在验证集上计算 Macro-F1，保留最好的一轮。
-- 每个版本用随机种子 441、442、443 各训练一次，报告平均值。
+- Base model `distilbert-base-uncased`, 4 epochs, learning rate 2e-5, batch 16, gradient accumulation 2, at most 96 tokens.
+- The loss is weighted by category frequency to reduce the effect of class imbalance.
+- Macro-F1 is computed on the validation set after each epoch, and the best epoch is kept.
+- Each version is trained once with each of the random seeds 441, 442 and 443, and the mean is reported.
 
-保留的六个版本，每个都有明确的对照对象：
+Six versions are kept, each with a clear comparison:
 
-| 版本 | 与谁对照 | 改变了什么 | 要回答的问题 |
+| Version | Compared with | What changed | Question |
 |---|---|---|---|
-| **v5_aug** | 起始版本 | Open Food Facts + WildReceipt，19,788 行 | — |
-| **v9_lxe** | v9_mix | 只用 lxe 的两个数据集，26,615 行 | 新数据能否取代原有数据？ |
-| **v9_mix** | v5_aug | v5 + lxe，46,221 行 | 加入大量小票缩写有没有用？ |
-| **v10_mix** | v9_mix | 572 条新标注的超市商品按小票分入训练集和验证集，47,044 行 | 只保留训练、验证、测试三个集合后，成绩是否稳定？ |
-| **v11_mix** | v10_mix | 去掉 1,907 行无关数据，针对弱项补 4,157 行，49,294 行 | 按弱项补数据有没有用？ |
-| **v12** | v11_mix | 商品和标签不变，输入加上店名 | 店名放进模型有没有用？ |
+| **v5_aug** | Starting version | Open Food Facts + WildReceipt, 19,788 rows | — |
+| **v9_lxe** | v9_mix | Only the two lxe datasets, 26,615 rows | Can the new data replace the existing data? |
+| **v9_mix** | v5_aug | v5 + lxe, 46,221 rows | Does adding many receipt abbreviations help? |
+| **v10_mix** | v9_mix | 572 newly labeled supermarket items split by receipt into training and validation, 47,044 rows | Are the scores stable with only training, validation and test sets? |
+| **v11_mix** | v10_mix | Removed 1,907 irrelevant rows and added 4,157 rows for weak areas, 49,294 rows | Does adding data for weak areas help? |
+| **v12** | v11_mix | Same items and labels, with the store name added to the input | Does giving the model the store name help? |
 
-v5 到 v11 的模型只读取商品名，店名只用于预测后的小票上下文；v12 的模型同时读取店名。
+The v5 to v11 models read only the item name, and the store name is used only for receipt context after prediction; the v12 model also reads the store name.
 
-### 3.3 去掉店名的对照
+### 3.3 Control without the store name
 
-使用同一组 v12 模型，不重新训练。测试时模型只读取商品名，小票上下文也不使用店名，只看同一张小票上的其他商品。
+This uses the same v12 models without retraining. At test time the model reads only the item name, and receipt context does not use the store name either; it looks only at the other items on the same receipt.
 
-## 4. 结果
+## 4. Results
 
-### 4.1 与基线比较
+### 4.1 Comparison with the baselines
 
-测试集 452 条，输入都是商品名 + 店名。DistilBERT 为三个种子的平均。
+452 test items, all with the input item name + store name. DistilBERT is the mean of three seeds.
 
-| 方法 | 答对 | 准确率 | Macro-F1 |
+| Method | Correct | Accuracy | Macro-F1 |
 |---|---:|---:|---:|
-| 查表 | 150 | 33.2% | 0.161 |
-| SBERT + 逻辑回归 | 248 | 54.9% | 0.428 |
-| TF-IDF + 逻辑回归 | 290 | 64.2% | 0.574 |
-| DistilBERT v12，仅模型 | 323 | 71.5% | 0.668 |
-| **DistilBERT v12，加预测后修正** | **340** | **75.3%** | **0.706** |
+| Lookup | 150 | 33.2% | 0.161 |
+| SBERT + logistic regression | 248 | 54.9% | 0.428 |
+| TF-IDF + logistic regression | 290 | 64.2% | 0.574 |
+| DistilBERT v12, model only | 323 | 71.5% | 0.668 |
+| **DistilBERT v12 with corrections after prediction** | **340** | **75.3%** | **0.706** |
 
-v12 仅模型比 TF-IDF 高 7.4 个百分点（置信区间 [+2.9, +12.0]），加修正后高 11.1 个百分点（[+6.3, +15.9]）。
+v12 alone is 7.4 percentage points above TF-IDF (confidence interval [+2.9, +12.0]), and with the corrections it is 11.1 points above ([+6.3, +15.9]).
 
-### 4.2 去掉店名会怎样
+### 4.2 What happens without the store name
 
-| v12，三个种子 | 有店名 | 去掉店名 | 差值 | 置信区间 |
+| v12, three seeds | With store name | Without store name | Difference | Confidence interval |
 |---|---|---|---:|---|
-| 仅模型 | 328 / 319 / 323，71.5%，0.668 | 310 / 311 / 303，68.1%，0.656 | −3.4 点 | [−6.4, −0.7] |
-| 加预测后修正 | 342 / 339 / 340，75.3%，0.706 | 321 / 329 / 333，72.5%，0.703 | −2.8 点 | [−5.8, −0.1] |
+| Model only | 328 / 319 / 323, 71.5%, 0.668 | 310 / 311 / 303, 68.1%, 0.656 | −3.4 points | [−6.4, −0.7] |
+| With corrections | 342 / 339 / 340, 75.3%, 0.706 | 321 / 329 / 333, 72.5%, 0.703 | −2.8 points | [−5.8, −0.1] |
 
-**去掉店名后准确率下降，原因是熟食变差：** 加修正后，熟食从 80.4% 降到 64.8%，其他类别从 73.4% 升到 75.4%。例如 `Classica Herbal Beef Bone Broth` 被判为肉禽水产，`White Rice` 被判为粮食；有店名时，模型知道它们来自餐馆，三个种子都判对。受影响的商品集中在少数几家餐馆。因为只有熟食一类受损，其他类别略有改善，Macro-F1 变化很小。
+**Accuracy drops without the store name because prepared food gets worse:** with the corrections, prepared food falls from 80.4% to 64.8%, while the other categories rise from 73.4% to 75.4%. For example, `Classica Herbal Beef Bone Broth` is predicted as meat, poultry and seafood, and `White Rice` as grains; with the store name, the model knows they come from a restaurant, and all three seeds are correct. The affected items are concentrated in a few restaurants. Only prepared food gets worse and the other categories improve slightly, so Macro-F1 changes very little.
 
-### 4.3 预测后修正的逐步消融
+### 4.3 Step-by-step ablation of the corrections
 
-使用同一组 v12 模型，不重新训练，数据集不变。从只用 DistilBERT 开始，每次加一个部分。输入都是商品名 + 店名。
+This uses the same v12 models without retraining and the same dataset. It starts from DistilBERT alone and adds one part at a time. The input is always item name + store name.
 
-| 方法 | 三个种子答对 | 准确率 | 这一步提高（95% 置信区间） | Macro-F1 |
+| Method | Correct, three seeds | Accuracy | Gain of this step (95% confidence interval) | Macro-F1 |
 |---|---|---:|---|---:|
-| 只用 DistilBERT | 328 / 319 / 323 | 71.5% | — | 0.668 |
-| + 品牌词典 | 332 / 326 / 330 | 72.9% | +1.3 点 [+0.2, +3.0] | 0.690 |
-| + 小票上下文 | 335 / 332 / 337 | 74.0% | +1.2 点 [+0.4, +2.1] | 0.696 |
-| + 价格（最终方法） | 342 / 339 / 340 | **75.3%** | +1.3 点 [+0.4, +2.3] | **0.706** |
+| DistilBERT only | 328 / 319 / 323 | 71.5% | — | 0.668 |
+| + brand dictionary | 332 / 326 / 330 | 72.9% | +1.3 points [+0.2, +3.0] | 0.690 |
+| + receipt context | 335 / 332 / 337 | 74.0% | +1.2 points [+0.4, +2.1] | 0.696 |
+| + price (final method) | 342 / 339 / 340 | **75.3%** | +1.3 points [+0.4, +2.3] | **0.706** |
 
-三步各提高约 1.2–1.3 个百分点，合计 +3.8 个百分点（置信区间 [+1.9, +6.3]）。各步的提高与加入顺序有关。品牌词典只匹配到 452 条中的 29 条，它的系数参考了测试集，见第 7 节。
+Each of the three steps adds about 1.2–1.3 percentage points, +3.8 points in total (confidence interval [+1.9, +6.3]). The gain of each step depends on the order in which they are added. The brand dictionary matches only 29 of the 452 items, and its factor was chosen with reference to the test set; see section 7.
 
-### 4.4 各版本比较
+### 4.4 Comparison of versions
 
-测试集 452 条，每格为三个种子答对的条数、平均准确率和 Macro-F1。
+452 test items. Each cell shows the number correct for three seeds, the mean accuracy and Macro-F1.
 
-| 版本 | 仅模型 | 加价格、品牌词典和小票上下文 |
+| Version | Model only | With price, brand dictionary and receipt context |
 |---|---|---|
-| v5_aug | 286 / 283 / 285，63.0%，0.584 | 313 / 312 / 313，69.2%，0.645 |
-| v9_lxe | 282 / 277 / 278，61.7%，0.557 | 299 / 291 / 301，65.7%，0.600 |
-| v9_mix | 296 / 309 / 312，67.6%，0.644 | 319 / 322 / 325，71.2%，0.685 |
-| v10_mix | 311 / 301 / 314，68.3%，0.643 | 327 / 314 / 323，71.1%，0.679 |
-| v11_mix | 310 / 317 / 316，69.5%，0.663 | 328 / 333 / 336，73.5%，0.704 |
-| **v12** | 328 / 319 / 323，71.5%，0.668 | 342 / 339 / 340，**75.3%**，**0.706** |
+| v5_aug | 286 / 283 / 285, 63.0%, 0.584 | 313 / 312 / 313, 69.2%, 0.645 |
+| v9_lxe | 282 / 277 / 278, 61.7%, 0.557 | 299 / 291 / 301, 65.7%, 0.600 |
+| v9_mix | 296 / 309 / 312, 67.6%, 0.644 | 319 / 322 / 325, 71.2%, 0.685 |
+| v10_mix | 311 / 301 / 314, 68.3%, 0.643 | 327 / 314 / 323, 71.1%, 0.679 |
+| v11_mix | 310 / 317 / 316, 69.5%, 0.663 | 328 / 333 / 336, 73.5%, 0.704 |
+| **v12** | 328 / 319 / 323, 71.5%, 0.668 | 342 / 339 / 340, **75.3%**, **0.706** |
 
-加全部修正后，相邻版本的差值和 95% 置信区间（按小票重抽样）：
+With all corrections, the differences between adjacent versions and their 95% confidence intervals (resampled by receipt):
 
-| 对比 | 差值 | 置信区间 | 能否确定有提升 |
+| Comparison | Difference | Confidence interval | Clear improvement? |
 |---|---:|---|---|
-| v9_lxe → v9_mix | +5.5 点 | [+1.8, +9.3] | 能 |
-| v5 → v9_mix | +2.1 点 | [−0.9, +5.0] | 不能 |
-| v9_mix → v10_mix | −0.1 点 | [−1.4, +1.1] | 基本持平 |
-| v10_mix → v11_mix | +2.4 点 | [+1.0, +3.9] | 能 |
-| v11_mix → v12 | +1.8 点 | [−0.6, +4.4] | 不能 |
-| **v5 → v12** | **+6.1 点** | [+2.4, +10.0] | **能** |
+| v9_lxe → v9_mix | +5.5 points | [+1.8, +9.3] | Yes |
+| v5 → v9_mix | +2.1 points | [−0.9, +5.0] | No |
+| v9_mix → v10_mix | −0.1 points | [−1.4, +1.1] | About the same |
+| v10_mix → v11_mix | +2.4 points | [+1.0, +3.9] | Yes |
+| v11_mix → v12 | +1.8 points | [−0.6, +4.4] | No |
+| **v5 → v12** | **+6.1 points** | [+2.4, +10.0] | **Yes** |
 
-**每个实验得到的结论：**
+**What each experiment showed:**
 
-1. **小票缩写数据有用，但不能单独使用。** v9_mix 仅模型比 v5 高 4.6 点（置信区间 [+1.1, +8.3]）。只用 lxe 时，冷冻蔬菜只有 258 条训练数据，该类 F1 只有 0.36。
-2. **取消额外的开发集没有损失成绩。** v10 与 v9 持平，因此最终只保留三个集合。
-3. **按弱项补数据有效。** v11 在验证集上高 2.4 点（置信区间 [+0.6, +4.1]）。详见 [targeted_report.md](../results/distilbert_items_v11_mix/targeted_report.md)。
-4. **店名主要帮助判断熟食。** 与 v11 相比，v12 的熟食从 68.0% 升到 80.4%，其他类别从 75.6% 降到 73.4%，与 4.2 节一致。增益集中在两家中餐馆，去掉它们后 v12 比 v11 少对约 4 条。详见 [store_input_report.md](../results/distilbert_items_v12/store_input_report.md)。
+1. **Receipt abbreviation data helps, but not on its own.** The v9_mix model alone is 4.6 points above v5 (confidence interval [+1.1, +8.3]). With lxe only, frozen vegetables have just 258 training rows, and the F1 of that category is only 0.36.
+2. **Dropping the extra development set did not lower the scores.** v10 is level with v9, so only three sets are kept in the end.
+3. **Adding data for weak areas works.** v11 is 2.4 points higher on the validation set (confidence interval [+0.6, +4.1]). See [targeted_report.md](../results/distilbert_items_v11_mix/targeted_report.md).
+4. **The store name mainly helps with prepared food.** Compared with v11, prepared food in v12 rises from 68.0% to 80.4%, while the other categories fall from 75.6% to 73.4%, which agrees with section 4.2. The gain is concentrated in two Chinese restaurants; without them, v12 gets about 4 fewer items right than v11. See [store_input_report.md](../results/distilbert_items_v12/store_input_report.md).
 
-## 5. 最终方法
+## 5. Final method
 
 ```text
-商品名 + 店名 ──> DistilBERT ──> 12 类概率 ──> 价格 ──> 品牌词典 ──> 小票上下文 ──> 类别与置信度
+item name + store name ──> DistilBERT ──> 12 category probabilities ──> price ──> brand dictionary ──> receipt context ──> category and confidence
 ```
 
-**第 1 步：模型预测。** 输入为 `商品名 [SEP] 店名`，例如 `GV CUT OKRA [SEP] Walmart`。识别不出店名时只输入商品名。训练时随机去掉了一半店名，所以缺少店名也能工作。
+**Step 1: model prediction.** The input is `item name [SEP] store name`, for example `GV CUT OKRA [SEP] Walmart`. If no store name is recognized, only the item name is used. Half of the store names were removed at random during training, so the model also works without one.
 
-后面三步都是把某些类别的概率乘以一个系数，再重新归一化。没有相应信息时跳过该步。
+Each of the next three steps multiplies the probabilities of some categories by a factor and then normalizes them again. A step is skipped when its information is missing.
 
-**第 2 步：价格。** 从 WildReceipt 训练小票的 1,007 个价格中，统计每一类商品在各个价位出现的多少。价格更常见于哪一类，就调高哪一类的概率。例如 19.95 美元的 `Crispy Pork In Sweet & Sour Glaze` 更像一道菜，而不是生肉。
+**Step 2: price.** From 1,007 prices on WildReceipt training receipts, we count how often each category appears at each price level. The probability is raised for the categories where the price is more common. For example, `Crispy Pork In Sweet & Sour Glaze` at 19.95 dollars looks more like a dish than raw meat.
 
-**第 3 步：品牌词典。** 词典有 4,818 个品牌，由 Open Food Facts 自动统计：至少 20 个商品，且 70% 以上属于同一类。商品名中出现这些品牌时，对应类别的概率乘以 30。例如 `NISSIN CUP` 没有写明是什么，词典知道 Nissin 主要是方便面。
+**Step 3: brand dictionary.** The dictionary has 4,818 brands, collected automatically from Open Food Facts: at least 20 products, with at least 70% in the same category. When one of these brands appears in the item name, the probability of its category is multiplied by 30. For example, `NISSIN CUP` does not say what it is, but the dictionary knows that Nissin is mainly instant noodles.
 
-**第 4 步：小票上下文。** 判断小票来自餐馆还是超市，只调整“熟食与餐食”的概率：餐馆乘以 5，超市乘以 0.3。先查店名中的 19 个关键词（如 bistro、sushi、walmart）；查不到时，看同一张小票上其他商品像不像熟食。
+**Step 4: receipt context.** This decides whether the receipt comes from a restaurant or a supermarket and adjusts only the probability of "prepared food and meals": multiplied by 5 for a restaurant and by 0.3 for a supermarket. It first looks for 19 keywords in the store name (such as bistro, sushi, walmart); if none is found, it checks whether the other items on the same receipt look like prepared food.
 
-## 6. 最终版本的表现
+## 6. Performance of the final version
 
-**各类别 F1（3 种子平均）：**
+**F1 per category (mean of 3 seeds):**
 
-| 类别 | 测试条数 | v5 | v12 |
+| Category | Test items | v5 | v12 |
 |---|---:|---:|---:|
-| N01 新鲜水果 | 27 | 0.80 | 0.87 |
-| N02 新鲜蔬菜 | 36 | 0.89 | 0.92 |
-| N03 冷冻蔬菜 | 16 | 0.71 | 0.71 |
-| N04 肉禽水产 | 36 | 0.56 | 0.72 |
-| N05 乳制品、鸡蛋与豆腐 | 39 | 0.69 | 0.79 |
-| N06 面包、谷物与粮食 | 14 | 0.51 | 0.53 |
-| N07 甜点、糖果与冰淇淋 | 31 | 0.61 | 0.55 |
-| N08 方便面、面食、罐头与零食 | 21 | 0.50 | 0.53 |
-| N09 饮料 | 38 | 0.76 | 0.76 |
-| N10 调味品、酱料与食用油 | 10 | 0.28 | 0.54 |
-| N11 熟食与餐食 | 124 | 0.75 | 0.83 |
-| N12 非食品 | 60 | 0.67 | 0.72 |
+| N01 Fresh fruit | 27 | 0.80 | 0.87 |
+| N02 Fresh vegetables | 36 | 0.89 | 0.92 |
+| N03 Frozen vegetables | 16 | 0.71 | 0.71 |
+| N04 Meat, poultry and seafood | 36 | 0.56 | 0.72 |
+| N05 Dairy, eggs and tofu | 39 | 0.69 | 0.79 |
+| N06 Bread, cereal and grains | 14 | 0.51 | 0.53 |
+| N07 Desserts, candy and ice cream | 31 | 0.61 | 0.55 |
+| N08 Instant noodles, pasta, canned food and snacks | 21 | 0.50 | 0.53 |
+| N09 Drinks | 38 | 0.76 | 0.76 |
+| N10 Condiments, sauces and cooking oil | 10 | 0.28 | 0.54 |
+| N11 Prepared food and meals | 124 | 0.75 | 0.83 |
+| N12 Non-food | 60 | 0.67 | 0.72 |
 
-较弱的是 N06、N07、N08 和 N10，F1 都在 0.55 左右或以下。N06 和 N10 的测试条数很少，数字波动较大。
+The weaker categories are N06, N07, N08 and N10, with F1 around 0.55 or below. N06 and N10 have very few test items, so their numbers vary more.
 
-**置信度可以用来筛选需要人工核对的商品。** 以种子 443 为例，置信度达到 0.85 的商品：
+**Confidence can be used to pick out the items that need a manual check.** Using seed 443 as an example, items with confidence of at least 0.85:
 
-| | 占全部商品 | 其中分类正确 |
+| | Share of all items | Of these, correct |
 |---|---:|---:|
-| 验证集（真实小票） | 73% | 92.7% |
-| 测试集 | 69% | 91.1% |
+| Validation set (real receipts) | 73% | 92.7% |
+| Test set | 69% | 91.1% |
 
-Proposal 的目标是自动接受的结果至少 90% 正确，且至少接受 50%。商品分类这一部分达到了这个目标。
+The proposal's goal is that automatically accepted results are at least 90% correct and that at least 50% are accepted. The item classification part meets this goal.
 
-## 7. 解读成绩时的限制
+## 7. Limitations when reading the scores
 
-- **这不是端到端成绩。** 测试用的商品行由 OCR 和 LayoutLMv3 提取，但人工去掉了不是商品的行，并合并了被拆开的商品名。没有人工整理时，实际效果会更差。
-- **测试集对方法有影响。** v11 补哪些类型的数据，参考了测试集的错误分析；品牌词典的系数 30 是在测试集上比较 3 和 30 后选的；采用 v12 也参考了测试成绩。
-- **有少量文字重合。** 27 条测试商品（如 `MILK`、`BANANAS`）与训练集中的通用商品名相同，准确率 97.5%；其余 425 条为 73.9%。
-- **小票来源集中。** 测试小票多来自同一地区的几家店，同一家店的商品会一起对或一起错。
-- **需要无偏的成绩时**，应另外收集 20–30 张新小票，只测一次。
+- **This is not an end-to-end score.** The test item lines were extracted by OCR and LayoutLMv3, but lines that are not items were removed by hand and split item names were joined. Without this manual cleanup, real performance would be worse.
+- **The test set influenced the method.** The error analysis on the test set guided which data was added in v11; the brand dictionary factor of 30 was chosen after comparing 3 and 30 on the test set; the choice of v12 also considered the test score.
+- **A small amount of text overlaps.** 27 test items (such as `MILK`, `BANANAS`) are identical to generic item names in the training set, with 97.5% accuracy; the other 425 have 73.9%.
+- **The receipts come from few sources.** Most test receipts are from a few stores in the same area, and items from the same store tend to be right or wrong together.
+- **For an unbiased score**, collect another 20–30 new receipts and test only once.
 
-## 8. 复现
+## 8. Reproduction
 
-在仓库根目录运行，需要 CUDA GPU。RTX 3050 上每个种子约 13–23 分钟。各版本的数据已保留在本地，只重新训练或测试时跳过前两组命令；这些命令会覆盖同名的数据和表格，并需要仓库同级目录下的 `openfoodfacts/` 和 `wildreceipt/`。
+Run from the repository root; a CUDA GPU is required. Each seed takes about 13–23 minutes on an RTX 3050. The data of each version is kept locally, so skip the first two groups of commands if you only retrain or test; those commands overwrite data and tables with the same names, and need `openfoodfacts/` and `wildreceipt/` next to the repository folder.
 
 ```powershell
-# v5 → v10 → v11 → v12 的数据
+# Data for v5 → v10 → v11 → v12
 python scripts/classification/build_label_scheme_v4.py
 python scripts/classification/add_wildreceipt_items.py
 python scripts/classification/add_wildreceipt_items.py --base data/classification_v5 --added data/classification_v7/wildreceipt_added.jsonl --out data/classification_v10 --new-receipts validation
@@ -215,39 +215,39 @@ python scripts/classification/build_lxe_items.py --out data/classification_v10_m
 python scripts/classification/build_targeted_items.py
 python scripts/classification/build_store_input.py
 
-# 修正步骤用到的表
+# Tables used by the correction steps
 python scripts/classification/build_brand_table.py
 python scripts/classification/build_store_types.py --no-seed --out data/store_types/store_keywords_learned.json
 python scripts/classification/item_prices.py
 
-# 训练一个种子（另外两个把 443 换成 441、442）
+# Train one seed (for the other two, replace 443 with 441 and 442)
 python scripts/classification/tokenize_item_classification.py --data data/classification_v12 --tokenizer models/distilbert-base-uncased
-python scripts/classification/train_item_classifier.py --run <新的运行名> --data data/classification_v12 --seed 443
+python scripts/classification/train_item_classifier.py --run <new run name> --data data/classification_v12 --seed 443
 
-# 测试
+# Test
 python scripts/classification/evaluate_postprocess.py --run distilbert_items_v12_s443 --store-input --stores data/store_types/store_keywords_learned.json --prices data/price_table/prices.json
 ```
 
-最后一条命令应输出 `price+brand+context 340/452`。评估 v11 及更早的版本时去掉 `--store-input`。
+The last command should print `price+brand+context 340/452`. Leave out `--store-input` when evaluating v11 and earlier versions.
 
 ```powershell
-# 去掉店名的对照：在上面的测试命令后加 --no-store，应输出 333/452
+# Control without the store name: add --no-store to the test command above; it should print 333/452
 
-# 基线
+# Baselines
 python scripts/classification/train_baselines.py --data data/classification_v12 --test-154 runs/paddle_layout_20261209_202137_053ddb/receipt154_item_reference_v4.jsonl --store-input --out results/baselines_v12_store --models-dir models/baselines_v12
 ```
 
-- `build_store_types.py` 会用到 v5 的模型，所以需要先有 v5。
-- v5 和 v9 的训练数据 `classification_v5_aug`、`classification_v9_lxe`、`classification_v9_mix` 保留在本地，构建方法见 [lxe_report.md](../results/distilbert_items_v9_mix/lxe_report.md)。
+- `build_store_types.py` uses the v5 model, so v5 must exist first.
+- The training data of v5 and v9, `classification_v5_aug`, `classification_v9_lxe` and `classification_v9_mix`, is kept locally; see [lxe_report.md](../results/distilbert_items_v9_mix/lxe_report.md) for how it was built.
 
-## 9. 文件位置
+## 9. File locations
 
-| 内容 | 位置 |
+| Content | Location |
 |---|---|
-| 模型权重（本地，不进 Git） | `models/distilbert_items_<版本>`，另外两个种子带后缀 `_s442`、`_s443` |
-| 成绩；逐条预测（含小票文字，只存本地） | `results/distilbert_items_<版本>/receipt154_v4/postprocess_store_keywords_learned_price/` |
-| 基线成绩 | `results/baselines_v12_store/` |
-| 去掉店名的成绩 | `results/distilbert_items_v12*/receipt154_v4/postprocess_store_keywords_learned_price_no_store/` |
-| 测试集标签 | `runs/paddle_layout_20261209_202137_053ddb/receipt154_item_reference_v4.jsonl` |
-| 已删除版本的成绩 | [version_history.md](../results/version_history.md) |
-| 怎样接入网页后端 | [backend_design.md](backend_design.md) |
+| Model weights (local, not in Git) | `models/distilbert_items_<version>`; the other two seeds have the suffixes `_s442` and `_s443` |
+| Scores; per-item predictions (contain receipt text, local only) | `results/distilbert_items_<version>/receipt154_v4/postprocess_store_keywords_learned_price/` |
+| Baseline scores | `results/baselines_v12_store/` |
+| Scores without the store name | `results/distilbert_items_v12*/receipt154_v4/postprocess_store_keywords_learned_price_no_store/` |
+| Test set labels | `runs/paddle_layout_20261209_202137_053ddb/receipt154_item_reference_v4.jsonl` |
+| Scores of deleted versions | [version_history.md](../results/version_history.md) |
+| How to connect to the web backend | [backend_design.md](backend_design.md) |

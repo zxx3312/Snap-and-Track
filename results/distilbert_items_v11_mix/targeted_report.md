@@ -1,77 +1,77 @@
-# 按弱项替换训练数据（v11）实验记录
+# Experiment record: replacing training data by weak points (v11)
 
-**结论：采用 v11_mix。** 验证集真实小票商品的准确率从 76.4% 升到 78.8%；测试集加全部后处理后从 71.1% 升到 73.5%，Macro-F1 从 0.679 升到 0.704。
+**Conclusion: adopt v11_mix.** Accuracy on real receipt items in the validation set rises from 76.4% to 78.8%; on the test set with all post-processing it rises from 71.1% to 73.5%, and Macro-F1 from 0.679 to 0.704.
 
-## 与测试集的关系
+## Relation to the test set
 
-- **补哪些类型的数据，参考了测试集的错误分析**，因此测试分数会略偏乐观。是否采用 v11 由验证集决定。
-- 没有使用测试集的文字或标签。与测试商品文字相同，或互相包含（8 个字符以上）的新增行一律剔除，共 39 行。
-- 新增行与测试商品的最高相似度不到 0.6 的有 296 条测试商品，11 条净增益中约 8 条来自这部分；相似度 0.85 以上的只有 7 条，没有增益。提升不是来自近似重复的文字。
-- 品牌词典的系数 30 在最初模拟时也参考过测试集，见 [postprocess_report.md](../distilbert_items_v5_aug/receipt154_v4/postprocess_report.md)。
+- **The choice of which data types to add was informed by the error analysis on the test set**, so the test scores are slightly optimistic. Whether to adopt v11 was decided by the validation set.
+- No text or labels from the test set were used. New rows whose text equals a test item, or where one contains the other (8 characters or more), were all removed, 39 rows in total.
+- For 296 test items, the highest similarity to any new row is below 0.6, and about 8 of the net gain of 11 items come from this part; only 7 items have a similarity of 0.85 or more, with no gain. The improvement does not come from near-duplicate text.
+- The brand dictionary factor of 30 was also chosen with reference to the test set in the first simulation; see [postprocess_report.md](../distilbert_items_v5_aug/receipt154_v4/postprocess_report.md).
 
-## 数据
+## Data
 
-脚本为 [build_targeted_items.py](../../scripts/classification/build_targeted_items.py)，在 v10_mix 上修改。训练集从 47,044 行变为 49,294 行。
+The script is [build_targeted_items.py](../../scripts/classification/build_targeted_items.py), which modifies v10_mix. The training set goes from 47,044 to 49,294 rows.
 
-| 改动 | 行数 |
+| Change | Rows |
 |---|---:|
-| 去掉外文和英国商品名 | −996 |
-| 去掉过多的酒类（啤酒、葡萄酒、烈酒各保留 100 行） | −780 |
-| 去掉过多的烟草（保留 50 行） | −131 |
-| 亚洲餐馆菜名：WildReceipt 逐条标注 191 行（AI 助手标注，未经人工全面复核），小票化副本 512 行 | +703 |
-| 亚洲菜名（lxe） | +269 |
-| 其他餐馆与快餐（lxe） | +752 |
-| 冷冻蔬菜缩写（lxe） | +532 |
-| 自有品牌的肉类和乳制品缩写（lxe） | +523 |
-| 纸品、胶带、运动用品（lxe） | +700 |
-| 只有品牌名的商品 | +498 |
-| 甜点、亚洲超市食品 | +180 |
+| Remove foreign-language and UK product names | −996 |
+| Remove excess alcohol (keep 100 rows each of beer, wine and spirits) | −780 |
+| Remove excess tobacco (keep 50 rows) | −131 |
+| Asian restaurant dishes: 191 WildReceipt rows labeled one by one (labeled by an AI assistant, without a full manual review), plus 512 copies that imitate receipt style | +703 |
+| Asian dishes (lxe) | +269 |
+| Other restaurants and fast food (lxe) | +752 |
+| Frozen vegetable abbreviations (lxe) | +532 |
+| Store-brand meat and dairy abbreviations (lxe) | +523 |
+| Paper products, tape, sporting goods (lxe) | +700 |
+| Items with only a brand name | +498 |
+| Desserts, Asian supermarket food | +180 |
 
-验证集增加 51 条亚洲餐馆商品，来自 21 张未进入训练集的小票，合计 1,276 行，其中真实小票商品 557 行。
+The validation set gains 51 Asian restaurant items from 21 receipts that are not in the training set, for a total of 1,276 rows, of which 557 are real receipt items.
 
-## 验证集（真实小票商品，仅模型，3 种子平均）
+## Validation set (real receipt items, model only, mean of 3 seeds)
 
-| | 条数 | v10_mix | v11_mix | 差值（按小票重抽样的 95% 置信区间） |
+| | Items | v10_mix | v11_mix | Difference (95% confidence interval, resampling by receipt) |
 |---|---:|---:|---:|---|
-| 全部 | 557 | 76.4% | **78.8%** | +2.4 点 [+0.6, +4.1] |
-| 原有商品 | 506 | 76.9% | 78.7% | +1.8 点 [−0.2, +3.6] |
-| 新增的亚洲餐馆商品 | 51 | 71.9% | 79.7% | +7.8 点 [+2.8, +14.0] |
+| All | 557 | 76.4% | **78.8%** | +2.4 points [+0.6, +4.1] |
+| Existing items | 506 | 76.9% | 78.7% | +1.8 points [−0.2, +3.6] |
+| New Asian restaurant items | 51 | 71.9% | 79.7% | +7.8 points [+2.8, +14.0] |
 
-## 测试集（452 条，种子 441 / 442 / 443）
+## Test set (452 items, seeds 441 / 442 / 443)
 
 | | v10_mix | v11_mix |
 |---|---|---|
-| 仅模型 | 311 / 301 / 314，68.3%，F1 0.643 | 310 / 317 / 316，69.5%，F1 0.663 |
-| + 品牌词典与小票上下文 | 321 / 313 / 314，69.9%，F1 0.667 | 315 / 327 / 323，71.2%，F1 0.683 |
-| + 价格、品牌词典与小票上下文 | 327 / 314 / 323，71.1%，F1 0.679 | 328 / 333 / 336，**73.5%**，F1 **0.704** |
+| Model only | 311 / 301 / 314, 68.3%, F1 0.643 | 310 / 317 / 316, 69.5%, F1 0.663 |
+| + brand dictionary and receipt context | 321 / 313 / 314, 69.9%, F1 0.667 | 315 / 327 / 323, 71.2%, F1 0.683 |
+| + price, brand dictionary and receipt context | 327 / 314 / 323, 71.1%, F1 0.679 | 328 / 333 / 336, **73.5%**, F1 **0.704** |
 
-v11 减 v10 的差值，按小票重抽样的 95% 置信区间：仅模型 +1.3 点 [−0.6, +3.2]；加全部后处理 +2.4 点 [+1.0, +3.9]。区间不含更换随机种子带来的波动。
+Difference of v11 minus v10, 95% confidence interval from resampling by receipt: model only +1.3 points [−0.6, +3.2]; with all post-processing +2.4 points [+1.0, +3.9]. The intervals do not include the variation from changing the random seed.
 
-加全部后处理时，各类商品被判对的比例（召回率，3 种子平均）：
+Share of items classified correctly in each category with all post-processing (recall, mean of 3 seeds):
 
 | | N01 | N02 | N03 | N04 | N05 | N06 | N07 | N08 | N09 | N10 | N11 | N12 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 条数 | 27 | 36 | 16 | 36 | 39 | 14 | 31 | 21 | 38 | 10 | 124 | 60 |
+| Items | 27 | 36 | 16 | 36 | 39 | 14 | 31 | 21 | 38 | 10 | 124 | 60 |
 | v10_mix | 89% | 96% | 75% | 77% | 69% | 57% | 51% | 56% | 88% | 67% | 65% | 67% |
 | v11_mix | 89% | 90% | 81% | 79% | 74% | 57% | 54% | 60% | 86% | 67% | 68% | 74% |
 
-## 说明
+## Notes
 
-- **改善的**：非食品（`GOODWIPES`、`BOWL`）、冷冻蔬菜（`GV CAULR 12`）、乳制品（`CHO KL 4PK`）和餐食（`LG Panini`、`Ib Rich Curry`）。杨国福麻辣烫的 25 条从 56% 升到 65%。
-- **变差的**：新鲜蔬菜。补充冷冻蔬菜后，两条 `WHITE GARLIC` 在两个种子上被判为冷冻蔬菜。
-- **仍然困难的**：熟食与餐食有约三分之一判错。两个数据集里的亚洲餐馆以日餐和泰餐为主，中餐菜名很少。
-- 这份测试集已用于多次版本比较。需要无偏的数字时，应另收集一批新小票只测一次。
+- **Improved**: non-food (`GOODWIPES`, `BOWL`), frozen vegetables (`GV CAULR 12`), dairy (`CHO KL 4PK`) and meals (`LG Panini`, `Ib Rich Curry`). The 25 Yang Guo Fu Malatang items rise from 56% to 65%.
+- **Worse**: fresh vegetables. After frozen vegetables were added, two `WHITE GARLIC` items are classified as frozen vegetables with two of the seeds.
+- **Still difficult**: about one third of prepared food and meals is wrong. The Asian restaurants in both datasets are mostly Japanese and Thai, with very few Chinese dish names.
+- This test set has been used for several version comparisons. For an unbiased number, collect a new batch of receipts and test on it only once.
 
-## 补充：加入连锁店名单
+## Addition: chain store list
 
-店铺关键词原来只有从 WildReceipt 学到的 19 个，认不出杨国福麻辣烫，常把它的小票误当成超市。这里加入 OpenStreetMap 的 [Name Suggestion Index](https://github.com/osmlab/name-suggestion-index)（BSD-3，2026-12-11 下载）中的连锁店名：餐厅和快餐 1,800 个，超市、便利店、药店等 2,139 个，杨国福在餐厅之列。脚本为 [build_chain_stores.py](../../scripts/classification/build_chain_stores.py)，输出 `data/store_types/store_keywords_chains.json`。模型没有重新训练。
+Originally there were only 19 store keywords, learned from WildReceipt. They did not recognize Yang Guo Fu Malatang and often treated its receipts as supermarket receipts. Here the chain names from the OpenStreetMap [Name Suggestion Index](https://github.com/osmlab/name-suggestion-index) (BSD-3, downloaded 2026-12-11) are added: 1,800 restaurants and fast food chains, and 2,139 supermarkets, convenience stores, pharmacies and similar. Yang Guo Fu is among the restaurants. The script is [build_chain_stores.py](../../scripts/classification/build_chain_stores.py) and the output is `data/store_types/store_keywords_chains.json`. The model was not retrained.
 
-| v11_mix，3 种子 | 现有 19 个关键词 | 只加杨国福 | 加全部连锁店名单 |
+| v11_mix, 3 seeds | Existing 19 keywords | Only Yang Guo Fu added | Full chain list added |
 |---|---|---|---|
-| 验证集真实小票（词典 + 上下文） | 79.7% | 79.7% | 79.9%（改对 3 条次，改错 0） |
-| 测试集（词典 + 上下文） | 315 / 327 / 323，71.2% | 326 / 329 / 329，72.6% | 324 / 330 / 329，72.5% |
-| 测试集（价格 + 词典 + 上下文） | 328 / 333 / 336，73.5%，F1 0.704 | 339 / 341 / 337，75.0%，F1 0.712 | 338 / 342 / 333，**74.7%**，F1 **0.711** |
+| Validation real receipts (dictionary + context) | 79.7% | 79.7% | 79.9% (3 corrections over all seeds, 0 new errors) |
+| Test set (dictionary + context) | 315 / 327 / 323, 71.2% | 326 / 329 / 329, 72.6% | 324 / 330 / 329, 72.5% |
+| Test set (price + dictionary + context) | 328 / 333 / 336, 73.5%, F1 0.704 | 339 / 341 / 337, 75.0%, F1 0.712 | 338 / 342 / 333, **74.7%**, F1 **0.711** |
 
-- **增益几乎都来自一家店。** 测试集有 13 张杨国福小票、25 条商品，准确率从 65.3% 升到 92.0%；其余商品没有净增益。整体差值 +1.2 点，95% 置信区间 [−0.1, +2.5]。
-- **参考了测试集。** 查找名单是因为看到杨国福判错；名单里的全名是 Yangguofu Spicy Hot Pot，小票上印的是 Yangguofu Malatang，“首个单词足够独特时可代表全名”这条匹配规则也因此而加。验证集里没有杨国福，只能说明名单没有副作用，不能证明这部分增益。
-- **有误匹配。** `Lawson` 是日本便利店，而测试小票上有店员姓 Lawson，因此 `CHEF SPECIAL` 等被改错。去掉它可得 75.1%，但这是看了测试集才发现的，所以没有去掉。
+- **Almost all of the gain comes from one store.** The test set has 13 Yang Guo Fu receipts with 25 items, and their accuracy rises from 65.3% to 92.0%; the other items have no net gain. The overall difference is +1.2 points, 95% confidence interval [−0.1, +2.5].
+- **The test set was consulted.** The list was looked up because the errors on Yang Guo Fu were seen; the full name in the list is Yangguofu Spicy Hot Pot while the receipt prints Yangguofu Malatang, and the matching rule "a sufficiently distinctive first word can stand for the full name" was also added for this reason. The validation set has no Yang Guo Fu receipts, so it can only show that the list has no side effects; it cannot prove this gain.
+- **There are false matches.** `Lawson` is a Japanese convenience store, but one test receipt has a cashier with the surname Lawson, so `CHEF SPECIAL` and other items were changed to a wrong category. Removing it gives 75.1%, but this was found only by looking at the test set, so it was not removed.

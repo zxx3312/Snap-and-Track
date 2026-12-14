@@ -1,36 +1,36 @@
-# 已删除的分类模型版本记录
+# Record of deleted classification model versions
 
-2026-12-11 整理目录时删除了以下早期版本的模型权重、增强数据和结果目录，只保留这里的关键数字。v1、v1_1 的结果目录和 `data/classification_v2` 已提交到 git，仍然保留。
+When the directories were cleaned up on 2026-12-11, the model weights, augmented data and result directories of the early versions below were deleted, and only the key numbers are kept here. The result directories of v1 and v1_1 and `data/classification_v2` had been committed to git and are still kept.
 
-所有版本都是 DistilBERT，batch 16，梯度累积 2，最长 96 token，按验证集 Macro-F1 选最佳轮次。测试为 143 张小票上的 452 条计分商品。
+All versions are DistilBERT with batch size 16, gradient accumulation 2 and at most 96 tokens; the best epoch is chosen by validation Macro-F1. The test uses 452 scored items on 143 receipts.
 
-| 版本 | 训练数据 | 轮数 / 学习率 | 验证准确率 | 验证 Macro-F1 | 测试正确数 | 测试准确率 | 测试 Macro-F1 | 测试标签 |
+| Version | Training data | Epochs / learning rate | Validation accuracy | Validation Macro-F1 | Test correct | Test accuracy | Test Macro-F1 | Test labels |
 |---|---|---|---|---|---|---|---|---|
 | v1_1 | classification_v1_1 | 4 / 2e-5 | 92.2% | 0.842 | 159/452 | 35.2% | 0.308 | v2 (C01–C12) |
 | v2 | classification_v2 | 4 / 2e-5 | 89.9% | 0.810 | 163/452 | 36.1% | 0.318 | v2 (C01–C12) |
 | v2_e8 | classification_v2 | 8 / 2e-5 | 92.3% | 0.864 | 170/452 | 37.6% | 0.354 | v2 (C01–C12) |
-| v2_e8_lr1e5 | classification_v2 | 8 / 1e-5 | 90.7% | 0.840 | 未测 | — | — | — |
-| v3_space | v2 + WildReceipt 分词修复 | 4 / 2e-5 | 93.2% | 0.903 | 207/452 | 45.8% | 0.403 | v2 (C01–C12) |
-| v3_aug | v3_space + 小票化增强 | 4 / 2e-5 | 94.7% | 0.922 | 235/452 | 52.0% | 0.500 | v2 (C01–C12) |
-| v4_aug | v4 标签方案 + 小票化增强 | 4 / 2e-5 | 95.0% | 0.948 | 270/452 | 59.7% | 0.578 | v4 (N01–N12) |
-| v5_aug（保留） | v4 + 558 条 WildReceipt 商品 | 4 / 2e-5 | 91.9% | 0.918 | 286/452 | 63.3% | 0.579 | v4 (N01–N12) |
+| v2_e8_lr1e5 | classification_v2 | 8 / 1e-5 | 90.7% | 0.840 | Not tested | — | — | — |
+| v3_space | v2 + WildReceipt word splitting fix | 4 / 2e-5 | 93.2% | 0.903 | 207/452 | 45.8% | 0.403 | v2 (C01–C12) |
+| v3_aug | v3_space + receipt-style augmentation | 4 / 2e-5 | 94.7% | 0.922 | 235/452 | 52.0% | 0.500 | v2 (C01–C12) |
+| v4_aug | v4 label scheme + receipt-style augmentation | 4 / 2e-5 | 95.0% | 0.948 | 270/452 | 59.7% | 0.578 | v4 (N01–N12) |
+| v5_aug (kept) | v4 + 558 WildReceipt items | 4 / 2e-5 | 91.9% | 0.918 | 286/452 | 63.3% | 0.579 | v4 (N01–N12) |
 
-- v4 之前用 C01–C12 标签，之后用 N01–N12 标签，两段的测试数字不能直接比较。
-- 验证集各段不同：v1_1 为 666 条，v2–v3 为同一份 675 条，v4 为 807 条，v5 为 881 条。只有同一份验证集内的数字可以直接比较。
-- v5 三个种子的平均和后处理结果见 `distilbert_items_v5_aug/receipt154_v4/postprocess_report.md`。
+- Versions before v4 use the C01–C12 labels and later ones use N01–N12, so the test numbers of the two parts cannot be compared directly.
+- The validation sets differ: 666 rows for v1_1, the same 675 rows for v2–v3, 807 rows for v4 and 881 rows for v5. Only numbers from the same validation set can be compared directly.
+- For the mean over three seeds and the post-processing results of v5, see `distilbert_items_v5_aug/receipt154_v4/postprocess_report.md`.
 
-## 2026-12-12 删除的版本
+## Versions deleted on 2026-12-12
 
-最终版本确定为 v12 后，只保留能作为对照的 v5_aug、v9_lxe、v9_mix、v10_mix、v11_mix 和 v12，见 [实验总结](../docs/experiment_summary.md)。下列版本的模型、结果和专用数据已删除，生成脚本仍保留，需要时可以重建。
+After v12 was confirmed as the final version, only v5_aug, v9_lxe, v9_mix, v10_mix, v11_mix and v12 are kept, which can serve as comparisons; see the [experiment summary](../docs/experiment_summary.md). The models, results and dedicated data of the versions below were deleted; the build scripts are kept, so they can be rebuilt if needed.
 
-测试列为 452 条中答对的条数；多个数字对应种子 441 / 442 / 443。后处理指品牌词典加小票上下文，不含价格。
+The test columns give the number of correct items out of 452; several numbers correspond to seeds 441 / 442 / 443. Post-processing means the brand dictionary plus receipt context, without price.
 
-| 版本 | 改变了什么 | 仅模型 | 加后处理 | 删除原因 |
+| Version | What changed | Model only | With post-processing | Reason for deletion |
 |---|---|---|---|---|
-| v6_aug | v5 + 120 条测试小票商品 | 只在其余 332 条上测试，208 条正确（62.7%） | 66.3% | 训练用过部分测试小票，不能与其他版本比较 |
-| v7_aug | v5 + 572 条 WildReceipt 超市商品 | 282 / 276 / 281 | 302 / 295 / 295 | 没有提升；这些商品已并入 v10 |
-| v8_p50_aug | v5 + 删去品类词的副本（抽取 50%）和只含品牌名的样本 | 282 / 276 / 286 | 293 / 289 / 290 | 低于 v5（306 / 299 / 304） |
-| v8_p25_aug、v8_p100_aug | 同上，抽取 25% 和 100% | 未测 | 未测 | 只用于选抽取比例 |
-| v9_mixmed | v9_mix + 中等置信度的 lxe 标签 | 未测 | 未测 | 只用于选配置；572 条超市商品上为 71.9%，v9_mix 为 72.2% |
+| v6_aug | v5 + 120 test receipt items | Tested only on the other 332 items, 208 correct (62.7%) | 66.3% | Training used part of the test receipts, so it cannot be compared with other versions |
+| v7_aug | v5 + 572 WildReceipt supermarket items | 282 / 276 / 281 | 302 / 295 / 295 | No improvement; these items were merged into v10 |
+| v8_p50_aug | v5 + copies with the category word removed (50% sampled) and samples with only a brand name | 282 / 276 / 286 | 293 / 289 / 290 | Below v5 (306 / 299 / 304) |
+| v8_p25_aug, v8_p100_aug | Same as above, with 25% and 100% sampled | Not tested | Not tested | Only used to choose the sampling rate |
+| v9_mixmed | v9_mix + lxe labels with medium confidence | Not tested | Not tested | Only used to choose the configuration; 71.9% on the 572 supermarket items, against 72.2% for v9_mix |
 
-v8 没有提升的原因：模型从新样本中学到了品牌信息，与品牌词典重复；同时更容易把餐馆菜名判成包装商品。测试集上熟食的错误（三个种子合计）从 158 条增至 175 条。
+Why v8 brought no improvement: the model learned brand information from the new samples, which duplicates the brand dictionary; it also became more likely to classify restaurant dishes as packaged products. Errors on prepared food in the test set (three seeds combined) rose from 158 to 175.

@@ -1,51 +1,51 @@
-# 把店名放进模型输入（v12）实验记录
+# Experiment record: adding the store name to the model input (v12)
 
-**结论：按训练前定下的规则，v12 没有达到采用标准；项目组在看到测试结果后决定采用 v12 作为最终版本（2026-12-12）。**
+**Conclusion: under the rule set before training, v12 did not meet the adoption criterion; after seeing the test results, the project team decided to adopt v12 as the final version (2026-12-12).**
 
-- 规则是验证集准确率至少高 1 点，且 Macro-F1 不下降。v12 只高 0.2 点，Macro-F1 低 0.009。
-- v12 在测试集上高 1.8 点。由于这个结果影响了选择，v12 的 75.3% 略偏乐观，报告中应同时给出按规则选出的 v11 的 73.5%。
+- The rule was that validation accuracy must be at least 1 point higher and Macro-F1 must not drop. v12 is only 0.2 points higher, and its Macro-F1 is 0.009 lower.
+- v12 is 1.8 points higher on the test set. Because this result influenced the choice, the 75.3% of v12 is slightly optimistic, and the report should also give the 73.5% of v11, which the rule selects.
 
-## 做法
+## Method
 
-脚本为 [build_store_input.py](../../scripts/classification/build_store_input.py) 和 [compare_store_input.py](../../scripts/classification/compare_store_input.py)。
+The scripts are [build_store_input.py](../../scripts/classification/build_store_input.py) and [compare_store_input.py](../../scripts/classification/compare_store_input.py).
 
-- 输入从“商品名”改为“商品名 [SEP] 店名”。商品、标签、训练参数和三个种子与 v11 相同。
-- 训练集 49,294 行中有 32,752 行能找到店名（66%），随机去掉一半，最终 16,207 行带店名，其中约一半加入模拟识别错误。带店名的行中熟食占 14.9%，其余行占 14.4%。
-- 验证集的店名是人工标注的，比较时加入模拟识别错误，取 5 次模拟的平均。
-- 价格、品牌词典和小票上下文仍在预测后使用。
+- The input changes from "item name" to "item name [SEP] store name". The items, labels, training settings and three seeds are the same as in v11.
+- Of the 49,294 training rows, a store name can be found for 32,752 (66%); half of them were dropped at random, and in the end 16,207 rows have a store name, about half of them with simulated recognition errors. Prepared food makes up 14.9% of the rows with a store name and 14.4% of the other rows.
+- The store names in the validation set are labeled by hand; simulated recognition errors are added for the comparison, and the mean of 5 simulations is used.
+- Price, brand dictionary and receipt context are still applied after the prediction.
 
-## 验证集（真实小票商品 557 条，3 种子平均，店名带模拟错误）
-
-| | v11_mix | v12 |
-|---|---|---|
-| 仅模型 | 78.8%，F1 0.778 | 79.3%，F1 0.770 |
-| + 价格、品牌词典与小票上下文 | 79.9%，F1 0.788 | 80.1%，F1 0.779 |
-| 其中熟食与餐食 114 条 | 80.9% | 82.7% |
-| 其中其他类别 443 条 | 79.6% | 79.4% |
-
-差值 +0.2 点，按小票重抽样的 95% 置信区间 [−1.4, +1.9]。
-
-v12 仅用模型时，给出干净店名为 79.6%，不给店名为 78.5%，与 v11 的 78.8% 接近，说明随机去掉店名后，缺少店名时也能正常工作。相反，v11 训练时没有见过店名，测试时硬加店名会降到 73.7%。
-
-## 测试集（452 条，种子 441 / 442 / 443，验证集得出结论后只计算一次）
+## Validation set (557 real receipt items, mean of 3 seeds, store names with simulated errors)
 
 | | v11_mix | v12 |
 |---|---|---|
-| 仅模型 | 310 / 317 / 316，69.5%，F1 0.663 | 328 / 319 / 323，71.5%，F1 0.668 |
-| + 品牌词典与小票上下文 | 315 / 327 / 323，71.2%，F1 0.683 | 335 / 332 / 337，74.0%，F1 0.696 |
-| + 价格、品牌词典与小票上下文 | 328 / 333 / 336，73.5%，F1 0.704 | 342 / 339 / 340，75.3%，F1 0.706 |
+| Model only | 78.8%, F1 0.778 | 79.3%, F1 0.770 |
+| + price, brand dictionary and receipt context | 79.9%, F1 0.788 | 80.1%, F1 0.779 |
+| of which prepared food and meals, 114 items | 80.9% | 82.7% |
+| of which other categories, 443 items | 79.6% | 79.4% |
 
-加全部后处理的差值为 +1.8 点，95% 置信区间 [−0.7, +4.4]，不能排除没有差别。
+The difference is +0.2 points, 95% confidence interval from resampling by receipt [−1.4, +1.9].
 
-| 店铺（加全部后处理） | 条数 | v11_mix | v12 | 平均每个种子多对的条数 |
+With the model only, v12 reaches 79.6% with clean store names and 78.5% without store names, close to the 78.8% of v11. This shows that, because store names were dropped at random in training, it also works normally when the store name is missing. In contrast, v11 never saw store names in training, and forcing them into its input at test time lowers it to 73.7%.
+
+## Test set (452 items, seeds 441 / 442 / 443, computed only once after the validation conclusion)
+
+| | v11_mix | v12 |
+|---|---|---|
+| Model only | 310 / 317 / 316, 69.5%, F1 0.663 | 328 / 319 / 323, 71.5%, F1 0.668 |
+| + brand dictionary and receipt context | 315 / 327 / 323, 71.2%, F1 0.683 | 335 / 332 / 337, 74.0%, F1 0.696 |
+| + price, brand dictionary and receipt context | 328 / 333 / 336, 73.5%, F1 0.704 | 342 / 339 / 340, 75.3%, F1 0.706 |
+
+The difference with all post-processing is +1.8 points, 95% confidence interval [−0.7, +4.4], so no difference cannot be ruled out.
+
+| Store (with all post-processing) | Items | v11_mix | v12 | Extra correct items per seed, mean |
 |---|---:|---:|---:|---:|
-| 杨国福麻辣烫 | 25 | 65.3% | 97.3% | +8.0 |
+| Yang Guo Fu Malatang | 25 | 65.3% | 97.3% | +8.0 |
 | Chili Bistro | 20 | 80.0% | 100.0% | +4.0 |
 | Target | 60 | 72.2% | 63.9% | −5.0 |
-| 其余 | 347 | 74.0% | 74.3% | +1.0 |
+| Others | 347 | 74.0% | 74.3% | +1.0 |
 
-## 说明
+## Notes
 
-- **店名主要帮助判断熟食。** 测试集中熟食从 68.0% 升到 80.4%，其他类别从 75.6% 降到 73.4%。增益集中在两家中餐馆，去掉它们后 v12 比 v11 少对约 4 条。
-- **两个数据集结论不同的原因**：测试集中熟食占 27%，验证集占 20%，而且测试集有多张来自同一家餐馆的小票，验证集的餐馆各不相同。
-- 模拟的识别错误是按常见情况设计的，设计前看过测试小票店名的样子，没有使用测试标签。
+- **The store name mainly helps to recognize prepared food.** On the test set, prepared food rises from 68.0% to 80.4%, while the other categories drop from 75.6% to 73.4%. The gain is concentrated in two Chinese restaurants; without them, v12 gets about 4 fewer items right than v11.
+- **Why the two datasets give different conclusions**: prepared food makes up 27% of the test set and 20% of the validation set, and the test set has several receipts from the same restaurant while the restaurants in the validation set are all different.
+- The simulated recognition errors were designed from common cases. The appearance of store names on test receipts was seen before the design; no test labels were used.

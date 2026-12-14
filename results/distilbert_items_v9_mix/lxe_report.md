@@ -1,46 +1,46 @@
-# 加入 lxe 小票缩写数据（v9）实验记录
+# Experiment record: adding lxe receipt abbreviation data (v9)
 
-**结论：采用 v9_mix（v5 + lxe 数据）+ 后处理，测试准确率 69.8%，Macro-F1 0.674，为目前最佳。** 只用 lxe 数据（v9_lxe）低于 v5，不采用。
+**Conclusion: adopt v9_mix (v5 + lxe data) with post-processing, test accuracy 69.8%, Macro-F1 0.674, the best so far.** Using only lxe data (v9_lxe) is below v5 and is not adopted.
 
-## 数据
+## Data
 
-- [lxe/receipt-line-items-taxonomy](https://huggingface.co/datasets/lxe/receipt-line-items-taxonomy)（MIT）：7,420 行真实小票，约 80% 为餐馆；另有约 14.2 万行合成小票行。
-- [lxe/receipt-household-lines-odbl](https://huggingface.co/datasets/lxe/receipt-household-lines-odbl)（ODbL）：约 1.7 万行，由 Open Food Facts 系列商品生成。公开发布由它衍生的数据集时，须沿用 ODbL 并注明来源。
+- [lxe/receipt-line-items-taxonomy](https://huggingface.co/datasets/lxe/receipt-line-items-taxonomy) (MIT): 7,420 real receipt lines, about 80% from restaurants; plus about 142,000 synthetic receipt lines.
+- [lxe/receipt-household-lines-odbl](https://huggingface.co/datasets/lxe/receipt-household-lines-odbl) (ODbL): about 17,000 lines generated from products of the Open Food Facts family. A public release of a dataset derived from it must also use ODbL and name the source.
 
-每行含小票文字、完整商品名和 39 类标签。标签全部由 LLM 标注，作者估计约 8% 有错；连锁店缩写也是按各店风格合成的，不是真实小票。
+Each row has the receipt text, the full product name and a label from 39 classes. All labels were made by an LLM, and the author estimates that about 8% are wrong; the chain store abbreviations are also synthesized in the style of each store and are not real receipts.
 
-## 标签转换
+## Label conversion
 
-脚本为 [build_lxe_items.py](../../scripts/classification/build_lxe_items.py)，标签仍为 N01–N12。
+The script is [build_lxe_items.py](../../scripts/classification/build_lxe_items.py), and the labels are still N01–N12.
 
-- 能直接对应的类别整体映射。Produce、Frozen、Pantry 等混合类按完整商品名中最靠右的商品词拆分。
-- v4 方案未覆盖的商品（糖、植物奶、谷物棒、高汤、干果、冷冻水果等）剔除。
-- 与测试集、开发集、验证集文字相同的行剔除。来源小票中没有一张与测试小票共享两行以上文字。
-- 只用高置信度的行，每类最多 2,500 条，在各来源类别间均匀抽取。N03 只有 258 条。
+- Classes with a direct equivalent are mapped as a whole. Mixed classes such as Produce, Frozen and Pantry are split by the rightmost product word in the full product name.
+- Products not covered by the v4 scheme (sugar, plant milk, cereal bars, broth, dried fruit, frozen fruit and similar) are removed.
+- Rows whose text equals an item in the test, development or validation set are removed. No source receipt shares two or more lines of text with a test receipt.
+- Only high-confidence rows are used, at most 2,500 per category, drawn evenly across the source classes. N03 has only 258 rows.
 
-与本项目人工标签在相同文字上的一致率为 93.4%（295/316）。
+For identical text, the agreement with this project's manual labels is 93.4% (295/316).
 
-## 选配置（开发集，种子 441，仅模型）
+## Choosing the configuration (development set, seed 441, model only)
 
-| 配置 | 训练行数 | 超市商品 572 条 | 其中无品类词 332 条 |
+| Configuration | Training rows | 572 supermarket items | of which 332 without a category word |
 |---|---:|---:|---:|
-| v5（3 种子范围） | — | 53.8–55.6% | 41.9–43.7% |
-| v9_lxe：只用 lxe | 26,615 | 68.7% | 61.4% |
-| **v9_mix：v5 + lxe** | 46,221 | **72.2%** | **63.3%** |
-| v9_mixmed：再加中等置信度 | 47,517 | 71.9% | 63.0% |
+| v5 (range over 3 seeds) | — | 53.8–55.6% | 41.9–43.7% |
+| v9_lxe: lxe only | 26,615 | 68.7% | 61.4% |
+| **v9_mix: v5 + lxe** | 46,221 | **72.2%** | **63.3%** |
+| v9_mixmed: plus medium confidence | 47,517 | 71.9% | 63.0% |
 
-## 测试集（452 条，3 种子）
+## Test set (452 items, 3 seeds)
 
 | | v5 | v9_lxe | v9_mix |
 |---|---|---|---|
-| 仅模型 | 286 / 283 / 285，63.0%，F1 0.584 | 282 / 277 / 278，61.7%，F1 0.557 | 296 / 309 / 312，**67.6%**，F1 0.644 |
-| + 品牌词典 | 65.2%，F1 0.621 | 62.8%，F1 0.568 | 69.2%，F1 0.668 |
-| + 小票上下文 | 65.1%，F1 0.598 | 62.6%，F1 0.567 | 68.3%，F1 0.650 |
-| + 两者 | 306 / 299 / 304，67.0%，F1 0.631 | 293 / 282 / 288，63.6%，F1 0.578 | 314 / 319 / 314，**69.8%**，F1 0.674 |
+| Model only | 286 / 283 / 285, 63.0%, F1 0.584 | 282 / 277 / 278, 61.7%, F1 0.557 | 296 / 309 / 312, **67.6%**, F1 0.644 |
+| + brand dictionary | 65.2%, F1 0.621 | 62.8%, F1 0.568 | 69.2%, F1 0.668 |
+| + receipt context | 65.1%, F1 0.598 | 62.6%, F1 0.567 | 68.3%, F1 0.650 |
+| + both | 306 / 299 / 304, 67.0%, F1 0.631 | 293 / 282 / 288, 63.6%, F1 0.578 | 314 / 319 / 314, **69.8%**, F1 0.674 |
 
-v9_mix 减 v5 的差值，按小票重抽样的 95% 置信区间：仅模型 +4.6 点 [+1.1, +8.3]；加后处理 +2.8 点 [−0.2, +5.9]。
+Difference of v9_mix minus v5, 95% confidence interval from resampling by receipt: model only +4.6 points [+1.1, +8.3]; with post-processing +2.8 points [−0.2, +5.9].
 
-加后处理时各类 F1（3 种子平均）：
+F1 per category with post-processing (mean of 3 seeds):
 
 | | N01 | N02 | N03 | N04 | N05 | N06 | N07 | N08 | N09 | N10 | N11 | N12 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -48,9 +48,9 @@ v9_mix 减 v5 的差值，按小票重抽样的 95% 置信区间：仅模型 +4.
 | v9_lxe | 0.80 | 0.84 | 0.39 | 0.64 | 0.74 | 0.33 | 0.60 | 0.22 | 0.71 | 0.39 | 0.70 | 0.58 |
 | v9_mix | 0.85 | 0.92 | 0.71 | 0.68 | 0.74 | 0.43 | 0.54 | 0.50 | 0.78 | 0.54 | 0.70 | 0.69 |
 
-## 说明
+## Notes
 
-- **只用 lxe 不够**：冷冻蔬菜只有 258 条，N03 的 F1 降到 0.39；N06、N08、N12 也低于 v5。
-- **后处理的增益变小**：v5 上为 4.0 点，v9_mix 上为 2.2 点。上下文规则在种子 442、443 上分别改坏 4 条和 6 条。后处理参数沿用 v5 时的设定，没有重新调整。
-- **剩余错误**：最多的是 N11 判成 N04（3 种子合计 41 条），多为以肉或鱼命名的菜名，如 `Braised Pork Feet`。
-- 这份测试集已用于多次版本比较，绝对分数可能略偏乐观。
+- **lxe alone is not enough**: there are only 258 rows of frozen vegetables, and the F1 of N03 drops to 0.39; N06, N08 and N12 are also below v5.
+- **The gain from post-processing gets smaller**: 4.0 points on v5 and 2.2 points on v9_mix. The context rule turns 4 correct items wrong with seed 442 and 6 with seed 443. The post-processing parameters keep the values set for v5 and were not tuned again.
+- **Remaining errors**: the most common is N11 classified as N04 (41 items over 3 seeds), mostly dishes named after meat or fish, such as `Braised Pork Feet`.
+- This test set has been used for several version comparisons, so the absolute scores may be slightly optimistic.

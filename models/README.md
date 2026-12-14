@@ -1,9 +1,9 @@
-# 本地模型
+# Local models
 
-将 Colab 下载的模型包保存在这里。当前文件为 `layoutlmv3_receipts_v3_model.zip`（469,554,248 bytes）。
-除本说明外，本目录内容由 `.gitignore` 排除。不要将权重 ZIP 作为普通 Git 文件提交。
+Keep the model package downloaded from Colab here. The current file is `layoutlmv3_receipts_v3_model.zip` (469,554,248 bytes).
+Apart from this note, the content of this directory is excluded by `.gitignore`. Do not commit the weights ZIP as a regular Git file.
 
-需要共享时，将 ZIP 上传为 GitHub Release 附件或保存到 Google Drive，并在仓库根 README 添加下载链接。
-模型目前仅在本地保存；轻量验证报告已提取到 `results/layoutlmv3_v3/`。
+To share it, upload the ZIP as a GitHub Release asset or save it to Google Drive, and add the download link to the README in the repository root.
+The model is currently stored only locally; the lightweight validation reports have been extracted to `results/layoutlmv3_v3/`.
 
-解压 ZIP 后使用其中的 `model/` 和推理代码；保留原 ZIP 作为训练导出备份。
+After unzipping, use `model/` and the inference code inside it; keep the original ZIP as a backup of the training export.

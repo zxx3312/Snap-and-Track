@@ -1,9 +1,9 @@
-# data/raw/testdata：原始小票照片
+# data/raw/testdata: original receipt photos
 
-- 103 张 iPhone 拍摄的原始 HEIC 照片，文件名为手机里的原始文件名（IMG_0567.HEIC … IMG_0673.HEIC）。
-- 没有做任何图像处理：没有裁剪、旋转、压缩或重新编码。唯一的改动是按 proposal 的隐私要求删除了 GPS 定位信息；像素数据和拍摄时间、机型、方向等其余元数据都保持原样（已逐张核对解码后的像素哈希）。
-- 方向记录在 EXIF Orientation 里（大多是 6，即显示时需要顺时针转 90°），读取时请按 EXIF 转正。
-- 同一张小票可能拍了不止一张（例如 IMG_0567、IMG_0568、IMG_0569），划分训练/验证/测试集时要放在同一个划分里。
-- 照片上能看到卡号后四位、收银员名字等票面信息。
-- `/data/*` 在 .gitignore 里，这些文件是强制添加的。
-- 正式使用的裁剪图已整理到 `data/images/photo_IMG_*.jpg`；本目录只保留原始 HEIC，转换过程中的未裁剪 JPG 已清理。来源哈希与裁剪坐标见 `data/metadata/crop_manifest.json`。
+- 103 original HEIC photos taken with an iPhone; the file names are the original names on the phone (IMG_0567.HEIC … IMG_0673.HEIC).
+- No image processing at all: no cropping, rotation, compression or re-encoding. The only change was removing the GPS location, as required by the privacy section of the proposal; the pixel data and all other metadata such as capture time, device model and orientation are unchanged (the hash of the decoded pixels was checked for every photo).
+- The orientation is stored in EXIF Orientation (mostly 6, meaning the image must be rotated 90° clockwise for display); apply the EXIF rotation when reading.
+- The same receipt may have been photographed more than once (for example IMG_0567, IMG_0568, IMG_0569); keep these in the same split when dividing training/validation/test sets.
+- The photos show information printed on the receipts, such as the last four digits of card numbers and cashier names.
+- `/data/*` is in .gitignore; these files were force-added.
+- The crops used in the project are in `data/images/photo_IMG_*.jpg`; this directory keeps only the original HEIC files, and the uncropped JPGs from the conversion were removed. See `data/metadata/crop_manifest.json` for source hashes and crop coordinates.

@@ -85,7 +85,7 @@ def main():
             continue
         taken.add(key(text))
         row = record("receipt154", text, "", f'receipt154:page_{r["page"]:04d}', r["gold_label"],
-                     "154 页真实小票人工复核标签", r["item_id"])
+                     "Manually reviewed label from the 154 real receipt pages", r["item_id"])
         row["label"] = ids.index(r["gold_label"])
         added.append(row)
     splits["train"] += added
